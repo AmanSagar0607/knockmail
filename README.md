@@ -1,4 +1,16 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KnockMail
+
+A proposed free, open-source, self-hostable professional email finder, starting with job seekers.
+
+**Current status: research and planning.** The app still displays the Next.js starter. Waitlist, database, discovery, authentication, release enforcement and MCP are not implemented. Documentation describes proposed behavior unless explicitly marked observed.
+
+Start with [product vision](docs/PRODUCT_VISION.md), [requirements](docs/PRD.md), [roadmap](docs/ROADMAP.md) and [architecture](docs/ARCHITECTURE.md).
+
+**Coding agents:** read [AGENTS.md](AGENTS.md), [handoff](docs/agents/HANDOFF.md) and [context.json](docs/agents/context.json). For optional product integration see [AI and MCP design](docs/AI_MCP.md). There is no connectable KnockMail MCP server yet.
+
+Use pnpm 12.30.1 as declared in package.json: `pnpm dev`, `pnpm lint`, `pnpm exec tsc --noEmit`. Test packages exist, but no project test scripts/suites were found. The proposed `.env.example` is not consumed by runtime code yet. The project license remains undecided.
+
+The original scaffold instructions below remain applicable for local startup.
 
 ## Getting Started
 
