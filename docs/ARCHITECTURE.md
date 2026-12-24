@@ -1,6 +1,6 @@
 # Architecture
 
-Proposed: a TypeScript modular monolith in the existing Next.js app, with one codebase for all releases. No separate backend is needed for the initial waitlist.
+Phase 00 is implemented as a TypeScript modular monolith in the existing Next.js app. src/server/config-schema.ts and config.ts own validated policy; waitlist/schema.ts and store.ts own signup/storage; http.ts bounds requests. Route handlers adapt those services. Discovery/REST/MCP modules below remain proposed.
 
 ```mermaid
 flowchart TD

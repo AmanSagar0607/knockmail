@@ -1,0 +1,18 @@
+services:
+  knockmail:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      APP_RELEASE_MODE: ${APP_RELEASE_MODE:-waitlist}
+      FEATURE_WAITLIST: ${FEATURE_WAITLIST:-true}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      PRIVACY_CONTACT_EMAIL: ${PRIVACY_CONTACT_EMAIL:-}
+      ADMIN_EXPORT_TOKEN: ${ADMIN_EXPORT_TOKEN:-}
+      GITHUB_URL: ${GITHUB_URL:-}
+      TRUSTED_CLIENT_IP_HEADER: ${TRUSTED_CLIENT_IP_HEADER:-}
+    volumes:
+      - knockmail-data:/app/data
+    restart: unless-stopped
+volumes:
+  knockmail-data:

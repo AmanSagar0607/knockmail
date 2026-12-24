@@ -20,9 +20,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 Read `docs/agents/HANDOFF.md` and `docs/agents/context.json` before changing product behavior. Follow their links to relevant canonical specifications.
 
-- The supplied brief authorizes research, documentation and planning, and requires approval before product implementation. Subsequent explicit user authorization takes precedence.
+- The user approved lint fixes, release controls and Phase 00 implementation, then requested a GitHub main push. Discovery and live MCP remain future scope unless separately authorized.
 - Preserve existing user changes and the Base UI/Nova foundation. Do not reinstall dependencies without a concrete need.
-- The app is currently a starter. Proposed flags, APIs and MCP capabilities must not be described as operational.
+- Phase 00 waitlist and release controls are implemented. Discovery, beta identity and MCP remain unavailable; do not describe proposed features as operational.
 - Core discovery must work without an LLM or paid API. Optional agent adapters must use the same service policies as the UI.
 - Publicly found, inferred and mailbox verified must remain distinct. Preserve source URLs, checked timestamps and limitations in shared results.
 - Share reviewed project context only. Never share secrets, environment files, waitlist records or raw contact searches with another agent by default.

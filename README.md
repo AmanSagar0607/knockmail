@@ -1,48 +1,29 @@
 # KnockMail
 
-A proposed free, open-source, self-hostable professional email finder, starting with job seekers.
+A free, open-source professional email discovery project, initially built for job seekers. Licensed under [MIT](LICENSE). The finder is in development; this release is the self-hostable waitlist.
 
-**Current status: research and planning.** The app still displays the Next.js starter. Waitlist, database, discovery, authentication, release enforcement and MCP are not implemented. Documentation describes proposed behavior unless explicitly marked observed.
+## Run locally
 
-Start with [product vision](docs/PRODUCT_VISION.md), [requirements](docs/PRD.md), [roadmap](docs/ROADMAP.md) and [architecture](docs/ARCHITECTURE.md).
+Use Node 24.4+ and pnpm 12.30.1. Copy .env.example to .env.local and run pnpm dev. Existing dependencies are preserved; Three.js supports the user-requested Fuzzy Critter artwork.
 
-**Coding agents:** read [AGENTS.md](AGENTS.md), [handoff](docs/agents/HANDOFF.md) and [context.json](docs/agents/context.json). For optional product integration see [AI and MCP design](docs/AI_MCP.md). There is no connectable KnockMail MCP server yet.
+Checks: pnpm lint, pnpm typecheck, pnpm test, pnpm test:e2e, pnpm check:docs, pnpm build.
 
-Use pnpm 12.30.1 as declared in package.json: `pnpm dev`, `pnpm lint`, `pnpm exec tsc --noEmit`. Test packages exist, but no project test scripts/suites were found. The proposed `.env.example` is not consumed by runtime code yet. The project license remains undecided.
+Production signup requires HTTPS APP_ORIGIN and PRIVACY_CONTACT_EMAIL. SQLite needs a durable local directory. Docker recipes are supplied, but execution remains unverified because the local Docker engine is unavailable.
 
-The original scaffold instructions below remain applicable for local startup.
+## Current capabilities
 
-## Getting Started
+- / redirects to /waitlisted while waitlist mode is active; /wailsited is a compatibility redirect.
+- Persistent signup, normalized-email deduplication, privacy consent, bounded requests and abuse quotas.
+- /admin manages records, exports CSV, removes signups and changes release mode without redeploying. Admin token remains server-configured and entered into tab memory only.
+- Public mode displays a preview, not a functioning finder. Maintenance pauses public operations. Environment maintenance/private-beta pins override admin settings.
+- Light/dark themes, shared animation pause/reduced motion and silent Fuzzy Critter artwork.
 
-First, run the development server:
+No email is sent automatically. Signup confirmation promises future launch updates, not immediate delivery. Discovery, beta admission, public developer API and MCP server remain unimplemented.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Project documentation
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+[Operations](docs/OPERATIONS.md) ? [Feature policy](docs/FEATURE_FLAGS.md) ? [Product requirements](docs/PRD.md) ? [Architecture](docs/ARCHITECTURE.md) ? [Roadmap](docs/ROADMAP.md) ? [Project officer review](docs/research/PROJECT_OFFICER_REVIEW.md) ? [Third-party notices](THIRD_PARTY_NOTICES.md).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+For coding agents: read [AGENTS.md](AGENTS.md), [handoff](docs/agents/HANDOFF.md), then [context manifest](docs/agents/context.json). [AI/MCP design](docs/AI_MCP.md) distinguishes repository context sharing from future product tools. There is no live MCP connection.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Passing application checks does not complete hosting, privacy review, backup/restore, retention or public-launch duties. See operations before public deployment.

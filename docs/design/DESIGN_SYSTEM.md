@@ -1,6 +1,6 @@
 # KnockMail design system
 
-Status: proposed guidance over the existing Base UI/Nova foundation. No visual redesign or compliance audit was performed.
+Status: guidance applied to Phase 00 over the existing Base UI/Nova foundation. The latest user-approved composition uses a compact shared grid, short two-line hero, lime accent, inline desktop form, intentional Fuzzy illustration and quiet footer. A formal accessibility compliance audit has not been performed.
 
 KnockMail must have an original, minimal, search-focused identity with explicit evidence and understandable uncertainty. Preserve existing primitives; do not clone Hunter branding or duplicate shadcn components. Keep the current Geist foundation initially; the pasted Inter extraction is not evidence for changing it.
 

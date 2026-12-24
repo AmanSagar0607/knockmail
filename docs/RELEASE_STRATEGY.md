@@ -1,6 +1,6 @@
 # Release strategy
 
-Intended default: waitlist with unfinished tools disabled. Runtime enforcement is not implemented. Implement [feature policy](FEATURE_FLAGS.md) before deploying signup/discovery endpoints.
+Implemented default: waitlist with unfinished tools disabled. [Feature policy](FEATURE_FLAGS.md) controls homepage and signup handler. Missing tool pages/handlers return 404; flags cannot launch them. Production collection needs HTTPS origin and privacy contact. Admin export/removal need independent bearer authorization and are denied during maintenance.
 
 Private beta requires identity and explicit admission. Public beta requires evidence-quality checks, network safeguards, privacy/removal handling and accessible failures. Public release should follow observed beta outcomes rather than feature count.
 

@@ -2,6 +2,8 @@
 
 Status: proposed. No KnockMail MCP server, endpoint, SDK or credentials have been configured.
 
+Phase 00 update: signup/admin handlers and release controls now exist. The implementation registry exposes no discovery/MCP capability. Waitlist endpoints are not a launched developer platform. Consult the handoff/context manifest for actual checks.
+
 ## Two interfaces
 
 Coding-agent context is available now as repository files: AGENTS.md, handoff and JSON manifest. A future optional read-only context MCP server can expose reviewed files. This does not require an LLM inside KnockMail.

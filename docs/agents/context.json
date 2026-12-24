@@ -2,10 +2,25 @@
   "schemaVersion": 1,
   "project": "KnockMail",
   "reviewedAt": "2026-12-24",
-  "status": "planning",
-  "authorization": "Research, documentation and planning; product implementation awaits approval under the supplied brief.",
-  "implemented": ["Next.js starter", "Base UI/Nova component foundation", "Repository-based agent handoff documentation"],
-  "notImplemented": ["release enforcement", "waitlist", "discovery", "database", "authentication", "public API", "MCP server"],
+  "status": "phase_00_implemented_visual_iteration",
+  "authorization": "Approved Phase00, admin release/waitlist management, supplied Fuzzy artwork, visual refinement and GitHub main push. Latest composition must not modify backend behavior. No deployment requested.",
+  "implemented": [
+    "SQLite waitlist persistence/deduplication",
+    "Server release controls and persistent admin override",
+    "Protected admin list/export/removal",
+    "Bounded signup and persistent quotas",
+    "Light/dark themes and silent Fuzzy mascots",
+    "Repository-based agent handoff",
+    "Docker recipes (execution unverified)"
+  ],
+  "notImplemented": [
+    "email discovery",
+    "beta/user identity",
+    "versioned developer API",
+    "live MCP server",
+    "automatic email delivery",
+    "automatic post-launch deletion"
+  ],
   "entrypoints": {
     "instructions": "AGENTS.md",
     "handoff": "docs/agents/HANDOFF.md",
@@ -14,13 +29,44 @@
     "roadmap": "docs/ROADMAP.md",
     "mcp": "docs/AI_MCP.md",
     "research": "docs/research/REPOSITORY_AUDIT.md",
-    "designSkill": ".agents/skills/knockmail-design-system/SKILL.md"
+    "designSkill": ".agents/skills/knockmail-design-system/SKILL.md",
+    "operations": "docs/OPERATIONS.md",
+    "projectOfficerReview": "docs/research/PROJECT_OFFICER_REVIEW.md",
+    "license": "LICENSE"
   },
-  "principles": ["No mandatory LLM or paid API", "Public professional sources only", "Preserve evidence and uncertainty", "Share reviewed technical context only"],
-  "checks": [
-    {"command": "npm run lint", "status": "failed", "details": "Two existing set-state-in-effect errors in carousel.tsx and use-mobile.ts"},
-    {"command": "Documentation link/JSON validation and git diff --check", "status": "blocked", "details": "Command runner failed to start: helper_unknown_error: setup refresh had errors"}
+  "principles": [
+    "No mandatory LLM or paid API",
+    "Public professional sources only",
+    "Preserve evidence and uncertainty",
+    "Share reviewed technical context only"
   ],
-  "nextAction": "Review implementation order and deployment decisions before authorizing product features.",
-  "freshness": "Verify current revision, dirty tree and actual files; this is not live capability discovery."
+  "checks": [
+    {
+      "command": "Vitest",
+      "status": "passed",
+      "details": "34 tests before latest visual composition"
+    },
+    {
+      "command": "TypeScript and ESLint",
+      "status": "passed",
+      "details": "Before latest visual composition"
+    },
+    {
+      "command": "Browser composition matrix",
+      "status": "pending",
+      "details": "Previous run found320px overflow; rerun after current refinement"
+    },
+    {
+      "command": "Production build",
+      "status": "passed",
+      "details": "Standard/standalone before latest composition; TLS verification enabled"
+    },
+    {
+      "command": "docker info",
+      "status": "blocked",
+      "details": "Linux engine unavailable; container execution unverified"
+    }
+  ],
+  "nextAction": "Finish screenshot review/checks, commit preserved histories and push main.",
+  "freshness": "Verify actual revision and worktree. Snapshot is not live capability discovery."
 }

@@ -1,6 +1,6 @@
 # Implementation order
 
-Proposed milestones; this document does not authorize product implementation.
+The user approved milestones 1–3 as Phase 00 work and requested a GitHub main push. Application implementation is complete; owner decisions, Docker execution, backup/restore rehearsal and public-launch review remain pending. Later milestones remain proposed.
 
 1. Fix the two observed lint errors without global suppression. Establish type/build checks and meaningful test scripts. Select project license and hosting/storage target.
 2. Implement validated server-side release configuration. Test direct-route and backend denial for every mode/flag combination.

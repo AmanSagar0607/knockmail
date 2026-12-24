@@ -33,6 +33,10 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
+/data/
+/test-results/
+/playwright-report/
+/.next-e2e/
 
 # vercel
 .vercel

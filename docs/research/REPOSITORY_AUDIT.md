@@ -1,5 +1,7 @@
 # Repository audit
 
+This is the baseline inspection before Phase 00 implementation. Current capabilities and checks are recorded in docs/agents/HANDOFF.md and context.json; starter-only findings below are historical.
+
 Reviewed 2026-12-24. Inspected root instructions, package.json, lock/workspace inventory, components.json, TypeScript/ESLint/Next configuration, git status, app files, CSS tokens, component inventory and representative primitives/utilities. This was not a line-by-line audit of every generated component.
 
 Observed: Next.js 16.5.3/React 19.3.1 starter; pnpm declared; Base UI/Nova foundation; no application backend, storage or discovery. Existing modified package/lock/workspace/CSS and untracked component/helper files predated this review. They were preserved.

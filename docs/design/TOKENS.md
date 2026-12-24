@@ -1,6 +1,6 @@
 # Token specification
 
-Current source: src/app/globals.css; proposed requirements below do not modify it.
+Current source: src/app/globals.css. Phase 00 fixed the Geist mapping and added explicit focus/reduced-motion styles. Recommendations below remain specifications, not a complete accessibility-audit claim. The earlier self-reference finding below has been resolved.
 
 | Purpose | Existing semantic pair / proposed use |
 | --- | --- |

@@ -6,4 +6,4 @@ Reuse existing components and validators. The layout loads Geist, not Inter. Lig
 
 Use TypeScript services first. Compare a small HTTP parser with Crawlee after measuring needs. Reacher is an optional Rust verifier candidate; SearXNG is an optional independently operated search source. No dependencies were installed in this review.
 
-Database driver, migrations, hosting and project license remain undecided. The open-source commitment does not substitute for a LICENSE file.
+Phase 00 uses Node's built-in DatabaseSync API with SQLite for a single persistent host; no database package was added. Node 24.4+ is required. Initial tables are created idempotently. Hosted multi-instance storage and migration framework remain future decisions. The open-source commitment does not substitute for a LICENSE file.
