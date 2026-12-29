@@ -457,3 +457,61 @@
 @media (max-width: 640px) { .auth-main { padding-block: 32px 48px; } .site-navigation { gap: 12px; } }
 
 @media (max-width: 420px) { .site-header { flex-wrap: wrap; padding-block: 12px; gap: 8px; } .site-navigation { width: 100%; justify-content: space-between; } }
+
+/* Folded stationery for the tool switcher and account entry. */
+.mail-stack {
+  display: block; width: 100%; max-width: 248px; aspect-ratio: 2.08;
+  perspective: 720px; container-type: inline-size; pointer-events: none;
+}
+.mail-paper {
+  display: block; position: relative; width: 100%; height: 100%; color: #171614;
+  background:
+    linear-gradient(to top right, transparent 49%, #c6c2ba 49.6%, #fff9 50.4%, transparent 51%) left top / 51% 66% no-repeat,
+    linear-gradient(to top left, transparent 49%, #c6c2ba 49.6%, #fff9 50.4%, transparent 51%) right top / 51% 66% no-repeat,
+    linear-gradient(to bottom right, transparent 49%, #d4d0c8 50%, transparent 51%) left bottom / 39% 51% no-repeat,
+    linear-gradient(to bottom left, transparent 49%, #d4d0c8 50%, transparent 51%) right bottom / 39% 51% no-repeat,
+    linear-gradient(152deg,#fffefa,#e9e6de 72%,#faf9f5);
+  box-shadow: 0 1px #9d9992, 2px 4px #f4f0ea, 2px 5px #aaa69f, -2px 8px #e5e2da,
+    -2px 9px #99968e, 1px 13px #f5f2eb, 1px 14px #aaa69f, 4px 24px 20px -5px #1b18155c;
+  transform: rotateX(40deg) rotateZ(var(--turn,-5deg)); transition: transform .32s ease;
+}
+.mail-imprint { position:absolute; left:6%; top:10%; font-size:4cqw; font-weight:700; letter-spacing:-.06em; }
+.mail-postmark { position:absolute; width:30%; right:16%; top:12%; color:#79746b; }
+.mail-stamp {
+  display:grid; place-items:center; position:absolute; top:6%; right:4%; width:15%; aspect-ratio:.88;
+  background:#ffcd08; font-size:7cqw; font-weight:650; letter-spacing:-.08em;
+  border:2px dotted #fffdf6; transform:rotate(6deg);
+}
+.mail-hand { position:absolute; left:10%; bottom:12%; font: italic 600 13cqw/1 Georgia,serif; letter-spacing:-.075em; transform:rotate(-7deg); }
+.finder-main { padding-top:24px; }
+.finder-page-heading { position:relative; margin-bottom:20px; }
+.finder-page-heading h1, .mail-welcome p { font-size:clamp(2.35rem,6.1vw,5.6rem); font-weight:550; line-height:1; letter-spacing:-.075em; text-wrap:balance; }
+.finder-page-heading em, .mail-welcome em { color:var(--muted-foreground); font-style:normal; }
+.finder-page-heading > p { display:none; }
+.finder-page-heading > span { max-width:54ch; }
+.application-navigation { justify-content:space-evenly; gap:12px; flex-wrap:nowrap; margin:0 0 32px; }
+.application-navigation a { flex:1; max-width:310px; min-width:0; flex-direction:column; justify-content:flex-end; padding:8px 12px 14px; gap:24px; font-weight:500; }
+.application-navigation a:nth-child(2) { --turn: 3deg; }
+.application-navigation a:nth-child(3) { --turn: -2deg; }
+.application-navigation a:not([aria-current]) .mail-stamp { background:#dedbd4; }
+.application-navigation a:is(:hover,:focus-visible) .mail-paper { transform:translateY(-7px) rotateX(22deg) rotateZ(var(--turn,-5deg)); }
+.application-navigation a[aria-current] { border-color:#efbc00; }
+.finder-main .finder-submit, .auth-form button[type=submit] { border-radius:999px; background:var(--foreground); color:var(--background); min-height:48px; padding-inline:20px; }
+.finder-main .finder-submit:hover, .auth-form button[type=submit]:hover { background:#ffcd08; color:#171614; }
+.finder-main .finder-submit > svg:last-child:not(:first-child) { box-sizing:content-box; padding:6px; background:var(--background); color:var(--foreground); border-radius:50%; }
+.auth-main:has(.mail-welcome) { display:grid; grid-template-columns:1.25fr 1fr; align-items:center; gap:6%; }
+.mail-welcome .mail-stack { width:76%; max-width:410px; margin:42px auto 60px; }
+.mail-welcome em { display:block; }
+@media(max-width:800px) {
+  .auth-main:has(.mail-welcome) { display:block; }
+  .mail-welcome p { display:none; }
+  .mail-welcome .mail-stack { width:155px; margin:0 auto 40px; }
+  .application-navigation { gap:4px; }
+  .application-navigation a { padding-inline:2px; font-size:clamp(10px,2.8vw,13px); text-align:center; }
+  .mail-paper { box-shadow:0 1px #aaa,1px 3px #f2efe8,1px 4px #aaa,-1px 6px #e6e3db,2px 12px 12px #17161442; }
+  .mail-stamp { border-width:1px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .mail-paper { transition:none; }
+  .application-navigation a:is(:hover,:focus-visible) .mail-paper { transform:rotateX(40deg) rotateZ(var(--turn,-5deg)); }
+}

@@ -22,8 +22,8 @@ async function FinderPage() {
   if (!featureAvailable(config, "EMAIL_FINDER")) notFound();
   await requireSession("/email-finder");
   return <><SiteHeader /><main id="main" className="finder-main page-container">
+    <div className="finder-page-heading"><p>Email discovery</p><h1>Find your next <em>introduction.</em></h1><span>Professional contact information, with the public sources to back it up.</span></div>
     <ApplicationNavigation finder verifier={featureAvailable(config, "EMAIL_VERIFIER")} domainSearch={featureAvailable(config, "DOMAIN_SEARCH")} active="finder" />
-    <div className="finder-page-heading"><p>Email discovery</p><h1>Find your next introduction.</h1><span>Professional contact information, with the public sources to back it up.</span></div>
     <EmailFinder verifierEnabled={featureAvailable(config, "EMAIL_VERIFIER")} smtpEnabled={config.verification.smtpEnabled} />
   </main><SiteFooter githubUrl={config.githubUrl} /></>;
 }

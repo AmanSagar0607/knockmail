@@ -17,8 +17,8 @@ async function Verifier() {
   if (!featureAvailable(config, "EMAIL_VERIFIER")) notFound();
   await requireSession("/email-verifier");
   return <><SiteHeader /><main id="main" className="finder-main page-container">
+    <div className="finder-page-heading"><p>Email verification</p><h1>Know what an address <em>can tell you.</em></h1><span>Separate address format, mail routing and mailbox findings, with clear limits for every check.</span></div>
     <ApplicationNavigation finder={featureAvailable(config, "EMAIL_FINDER")} verifier domainSearch={featureAvailable(config, "DOMAIN_SEARCH")} active="verifier" />
-    <div className="finder-page-heading"><p>Email verification</p><h1>Know what an address can tell you.</h1><span>Separate address format, mail routing and mailbox findings, with clear limits for every check.</span></div>
     <EmailVerifier smtpEnabled={config.verification.smtpEnabled} />
   </main><SiteFooter githubUrl={config.githubUrl} /></>;
 }

@@ -17,8 +17,8 @@ async function SearchPage() {
   if (!featureAvailable(config, "DOMAIN_SEARCH")) notFound();
   await requireSession("/domain-search");
   return <><SiteHeader /><main id="main" className="finder-main page-container">
+    <div className="finder-page-heading"><p>Domain search</p><h1>Find the addresses <em>a company publishes.</em></h1><span>A domain, a bounded search of its public website, and a source for every returned address.</span></div>
     <ApplicationNavigation finder={featureAvailable(config, "EMAIL_FINDER")} verifier={featureAvailable(config, "EMAIL_VERIFIER")} domainSearch active="domain" />
-    <div className="finder-page-heading"><p>Domain search</p><h1>Find the addresses a company publishes.</h1><span>A domain, a bounded search of its public website, and a source for every returned address.</span></div>
     <DomainSearch verifierEnabled={featureAvailable(config, "EMAIL_VERIFIER")} smtpEnabled={config.verification.smtpEnabled} />
   </main><SiteFooter githubUrl={config.githubUrl} /></>;
 }
