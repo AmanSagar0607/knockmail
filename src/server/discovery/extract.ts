@@ -84,13 +84,14 @@ function extractContacts(html: string, pageUrl: string, fullName: string | null,
   };
   const contacts = new Map<string, string>();
   const links = new Map<string, number>();
-  const queue: { node: Node; depth: number }[] = [{ node: document, depth: 0 }];
+  const queue: { node: Node; depth: number; linksOnly?: boolean }[] = [{ node: document, depth: 0 }];
   let visited = 0;
   let examined = 0;
   while (queue.length && ++visited <= 20_000) {
-    const { node, depth } = queue.pop()!;
-    if (depth > 64 || (element(node) && hidden(node))) continue;
-    const candidates = element(node) ? mailto(node) : "value" in node ? node.value.match(emailPattern) ?? [] : [];
+    const { node, depth, linksOnly } = queue.pop()!;
+    if (depth > 64 || (element(node) && hiddenContent(node))) continue;
+    const skipContacts = linksOnly || (element(node) && hidden(node));
+    const candidates = skipContacts ? [] : element(node) ? mailto(node) : "value" in node ? node.value.match(emailPattern) ?? [] : [];
     for (const candidate of candidates) {
       if (++examined > 200) break;
       const email = eligibleEmail(candidate);
@@ -103,15 +104,17 @@ function extractContacts(html: string, pageUrl: string, fullName: string | null,
         url.hash = "";
         assertPublicUrl(url, domain);
         const label = `${url.pathname} ${text(node)}`;
-        if (/team|people|staff|leadership|directory|about|contact|profile|bio/i.test(label) && !/logout|login|sign.?in|delete|remove/i.test(label)) {
-          links.set(url.href, /team|people|staff|directory|leadership/i.test(label) ? 2 : 1);
+        const named = !!fullName && canonical(text(node)) === canonical(fullName);
+        if ((named || /team|people|staff|leadership|directory|about|contact|profile|bio/i.test(label)) && !/logout|login|sign.?in|delete|remove/i.test(label)) {
+          links.set(url.href, named ? 3 : /team|people|staff|directory|leadership/i.test(label) ? 2 : 1);
         }
       } catch { /* Ignore off-site, non-HTTPS and action links. */ }
     }
-    if ("childNodes" in node) for (const child of node.childNodes) queue.push({ node: child, depth: depth + 1 });
+    if ("childNodes" in node) for (const child of node.childNodes) queue.push({ node: child, depth: depth + 1, linksOnly: skipContacts });
   }
   return {
     contacts: [...contacts].slice(0, domainSearch ? 26 : 5).map(([email, excerpt]) => ({ email, excerpt })),
+    preferred: [...links].find(([, rank]) => rank === 3)?.[0],
     links: [...links].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([url]) => url),
   };
 }

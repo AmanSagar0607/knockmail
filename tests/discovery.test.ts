@@ -79,6 +79,17 @@ describe("bounded discovery engine", () => {
     expect(fixture.calls.filter(path => path === "/robots.txt")).toHaveLength(1);
     expect(result.sourcesChecked).toHaveLength(2);
   });
+  it("follows navigation to a named profile without attributing navigation addresses", async () => {
+    const fixture = fixtureTransport({
+      "/": '<nav><a href="/staff">Staff</a><p>Alex Morgan wrong@example.org</p></nav>',
+      "/staff": '<a href="/person/42">Alex Morgan</a>',
+      "/person/42": profile,
+    });
+    const result = await runDiscovery(person, AbortSignal.timeout(5000), { transport: fixture.transport, mx: async () => "present" });
+    expect(result.results).toHaveLength(1);
+    expect(result.results[0].evidence[0].url).toBe("https://example.org/person/42");
+    expect(result.coverage).toMatchObject({ checkedPages: 3, attemptedPages: 5, incomplete: true });
+  });
   it("checks mail records for the actual email domain", async () => {
     const fixture = fixtureTransport({ "/": "<p>Alex Morgan alex@mail.example.org</p>" });
     const mx = vi.fn(async () => "missing" as const);

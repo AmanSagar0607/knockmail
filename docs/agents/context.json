@@ -260,5 +260,6 @@
     "commit": "cce5958",
     "pushedTo": "origin/main",
     "nextIncrement": "Reproducible local setup and complete integrated regression checks"
-  }
+  },
+  "finderCoverage": "Finder follows visible navigation and footer links up to two levels, prioritizing exact name links within five attempts. Navigation and footer addresses remain excluded. Coverage reports attempted and checked pages and flags incomplete searches. 110 unit tests, four finder browser tests, lint and typecheck passed. Live coverage varies. Next step is evaluation on an authorized corpus."
 }

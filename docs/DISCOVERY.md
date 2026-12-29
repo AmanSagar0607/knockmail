@@ -69,3 +69,7 @@ Run npm test, npm run typecheck and npm run lint. Run npm run test:e2e:discovery
 Browser success cards use clearly synthetic evidence fixtures. They are not claims about live people or measured discovery accuracy. No precision, recall or mailbox-delivery claims have been established.
 
 Added dependencies are parse5 8.1.1, ipaddr.js 2.5.0 and robots-parser 3.1.2, all reporting MIT licenses in their installed package metadata. Exact transitive versions are recorded in pnpm-lock.yaml. Existing dependency notices remain applicable.
+
+## Finder coverage update
+
+Finder follows visible navigation and footer links up to two levels, prioritizing exact name links within five attempts. Navigation and footer addresses remain excluded. Coverage reports attempted and checked pages and flags incomplete searches. 110 unit tests, four finder browser tests, lint and typecheck passed. Live coverage varies. Next step is evaluation on an authorized corpus.

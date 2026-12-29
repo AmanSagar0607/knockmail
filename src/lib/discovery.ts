@@ -14,6 +14,7 @@ export type DiscoveryResponse = {
   status: "found" | "not_found" | "needs_domain";
   query: { fullName: string; domain?: string; companyName?: string };
   results: DiscoveryResult[];
+  coverage?: { checkedPages: number; attemptedPages: number; pageLimit: number; incomplete: boolean };
   sourcesChecked: { url: string; observedAt: string }[];
   checkedAt: string;
   limitations: string[];

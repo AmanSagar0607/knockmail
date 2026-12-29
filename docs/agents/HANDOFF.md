@@ -147,3 +147,7 @@ Core MVP was committed and pushed to origin/main as cce5958. Added pnpm setup:lo
 Final checks passed 109 unit tests, TypeScript, ESLint, documentation links and isolated production builds. Current browser regressions passed five domain-search, four finder, five verifier, four authentication and eleven waitlist/public-page tests (29 total). Authentication tests now share the compiled-server option and explicitly isolated feature settings. The preview at http://localhost:3102 uses its separate existing database, all three core tools and SMTP explicitly off. The user's localhost3000 settings and records were preserved. No production deployment occurred.
 
 The reviewed core MVP is complete for accounts, public-source discovery, domain search, independent verification and waitlist/release administration. Remaining future scope and launch limitations above still apply. Next authorized action is user review of the local MVP and further requested product increments, with timely reviewed pushes.
+
+## Finder coverage update
+
+Finder follows visible navigation and footer links up to two levels, prioritizing exact name links within five attempts. Navigation and footer addresses remain excluded. Coverage reports attempted and checked pages and flags incomplete searches. 110 unit tests, four finder browser tests, lint and typecheck passed. Live coverage varies. Next step is evaluation on an authorized corpus.

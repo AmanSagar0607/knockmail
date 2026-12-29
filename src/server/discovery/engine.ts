@@ -30,7 +30,7 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
   const domain = input.domain;
   const results = new Map<string, { email: string; evidence: DiscoveryResponse["results"][number]["evidence"] }>();
   const report = await crawlPublicSite(domain, signal, {
-    pageLimit: 5, depthLimit: 1, transport: dependencies?.transport, now,
+    pageLimit: 5, depthLimit: 2, transport: dependencies?.transport, now,
     visit: page => {
       const extracted = extractPublicContacts(page.body, page.url, input.fullName, domain);
       for (const { email, excerpt } of extracted.contacts) {
@@ -38,10 +38,14 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
         if (!result.evidence.some(item => item.url === page.url)) result.evidence.push({ url: page.url, observedAt: page.observedAt, excerpt });
         results.set(email, result);
       }
-      return { links: extracted.links };
+      return { links: extracted.links, preferred: extracted.preferred };
     },
   });
   response.sourcesChecked = report.sourcesChecked;
+  response.coverage = {
+    checkedPages: report.sourcesChecked.length, attemptedPages: report.attemptedPages,
+    pageLimit: report.pageLimit, incomplete: report.incomplete,
+  };
   response.limitations.push(...report.limitations);
   const mailDomains = [...new Set([...results.values()].map(result => result.email.split("@")[1]))].slice(0, 5);
   const mailChecks = new Map(await Promise.all(mailDomains.map(async mailDomain =>

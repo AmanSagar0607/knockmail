@@ -5,7 +5,7 @@ import { assertPublicUrl, CRAWLER_AGENT, createPublicTransport, PublicWebError, 
 export type SitePage = { url: string; body: string; observedAt: string };
 export async function crawlPublicSite(domain: string, signal: AbortSignal, options: {
   pageLimit: number; depthLimit: number;
-  visit: (page: SitePage) => { links: string[] };
+  visit: (page: SitePage) => { links: string[]; preferred?: string };
   transport?: PublicTransport; now?: () => Date; fallbackOnFailure?: boolean;
 }) {
   const pageLimit = Math.max(1, Math.min(8, options.pageLimit));
@@ -71,7 +71,11 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
           const observedAt = now().toISOString();
           sourcesChecked.push({ url: page.url, observedAt });
           const extracted = options.visit({ url: page.url, body: page.body, observedAt });
-          if (current.depth < depthLimit) for (const link of extracted.links.slice(0, 12)) enqueue(link, current.depth + 1);
+          if (current.depth < depthLimit) {
+            for (const link of extracted.links.slice(0, 12)) enqueue(link, current.depth + 1);
+            const priority = queue.findIndex(item => item.url === extracted.preferred);
+            if (priority > 0) queue.unshift(...queue.splice(priority, 1));
+          }
         }
       }
     } catch (error) {

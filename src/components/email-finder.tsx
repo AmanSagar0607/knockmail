@@ -22,6 +22,7 @@ export function EmailFinder({ verifierEnabled = false, smtpEnabled = false }: { 
   const domainRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const companyRef = useRef<HTMLInputElement>(null);
+  const emptyTitle = result?.coverage?.incomplete ? "No match in the pages checked." : "No public email address found.";
   const needsDomain = result?.status === "needs_domain";
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => {
@@ -100,7 +101,7 @@ export function EmailFinder({ verifierEnabled = false, smtpEnabled = false }: { 
 
     <section className="finder-results" aria-labelledby="finder-results-heading" aria-busy={pending}>
       <div className="finder-results-header"><h2 id="finder-results-heading">Discovery results</h2><span>Public sources</span></div>
-      <p role="status" aria-live="polite" className="sr-only">{pending ? "Searching public company pages. This can take up to 20 seconds." : result?.status === "found" ? `${result.results.length} published ${result.results.length === 1 ? "address" : "addresses"} found. Mailboxes have not been checked.` : result?.status === "not_found" ? "No public email address found." : needsDomain ? "Confirm the company's official domain to continue." : ""}</p>
+      <p role="status" aria-live="polite" className="sr-only">{pending ? "Searching public company pages. This can take up to 20 seconds." : result?.status === "found" ? `${result.results.length} published ${result.results.length === 1 ? "address" : "addresses"} found. Mailboxes have not been checked.` : result?.status === "not_found" ? emptyTitle : needsDomain ? "Confirm the company's official domain to continue." : ""}</p>
       {pending ? <div className="finder-empty">
         <span className="finder-state-icon"><LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" /></span>
         <h3>Checking public company pages</h3><p>Looking for the person’s name alongside a published address. This can take up to 20 seconds.</p>
@@ -112,7 +113,10 @@ export function EmailFinder({ verifierEnabled = false, smtpEnabled = false }: { 
         <p>Enter the official domain for <strong>{result.query.companyName}</strong> in the form. Companies with similar names can have different websites.</p>
       </div> : <>
         <p className="finder-query">Results for <strong>{result.query.fullName}</strong> at <strong>{result.query.domain}</strong></p>
-        {result.status === "not_found" ? <div className="finder-empty"><SearchIcon aria-hidden="true" /><h3>No public email address found.</h3><p>No matching published address was found in the pages checked. Review the company website or try another confirmed domain.</p></div> :
+        {result.coverage && <p className="finder-help">{result.coverage.incomplete && <strong>Partial search. </strong>}
+          Checked {result.coverage.checkedPages} of {result.coverage.attemptedPages} attempted pages.
+        </p>}
+        {result.status === "not_found" ? <div className="finder-empty"><SearchIcon aria-hidden="true" /><h3>{emptyTitle}</h3><p>We could not find the name and a published address together. This search only covers public company pages. An employee directory may require sign-in.</p><p>Check the spelling or try another confirmed company domain.</p></div> :
           <div className="finder-result-list">{result.results.map(item => <article key={item.email} className="finder-result">
             <div className="finder-result-labels"><span className="finder-public-label">Publicly found</span><span>Mailbox not checked</span></div>
             <div className="finder-address-row"><h3>{item.email.split("@")[0]}<wbr />@{item.email.split("@")[1]}</h3><Button type="button" variant="outline" size="sm" aria-label={`Copy ${item.email}`} onClick={async () => {
