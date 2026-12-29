@@ -17,7 +17,8 @@
     "preview:discovery": "node scripts/discovery-preview.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "test:e2e:auth": "playwright test --config playwright.auth.config.ts",
-    "test:auth:local": "node scripts/check-local-auth.mjs"
+    "test:auth:local": "node scripts/check-local-auth.mjs",
+    "setup:local": "node scripts/setup-local.mjs"
   },
   "engines": {
     "node": ">=24.4.0"

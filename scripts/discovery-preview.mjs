@@ -9,6 +9,7 @@ Object.assign(process.env, {
   FEATURE_EMAIL_FINDER: "true",
   FEATURE_EMAIL_VERIFIER: "true",
   FEATURE_DOMAIN_SEARCH: "true",
+  VERIFICATION_SMTP_ENABLED: "false",
   WAITLIST_DB_PATH: "./data/discovery-preview.sqlite",
   TRUSTED_CLIENT_IP_HEADER: "",
   PORT: "3102",

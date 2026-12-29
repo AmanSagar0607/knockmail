@@ -4,7 +4,17 @@ A free, open-source professional email discovery project, initially built for jo
 
 ## Run locally
 
-Use Node 24.4+ and pnpm 12.30.1. Copy .env.example to .env.local, generate a unique BETTER_AUTH_SECRET of at least 32 random characters, run pnpm exec auth migrate, then run pnpm dev. See the authentication procedure in docs/OPERATIONS.md. Never commit local environment files. Existing dependencies are preserved; Three.js supports the user-requested Fuzzy Critter artwork.
+Use Node 24.4+ and pnpm 12.30.1.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm setup:local
+pnpm dev
+```
+
+Open http://localhost:3000, create an account, then use the finder, domain search or verifier. Core discovery needs an official domain and works without an LLM or paid API.
+
+Setup copies .env.example into an ignored .env.local only when no local environment exists, generates missing authentication/admin credentials and migrates the account tables in SQLite. Reruns preserve credentials, existing release settings and records. Nonempty credentials shorter than 32 characters must be corrected manually. The admin token stays in your ignored environment file; enter it at /admin when needed. Never commit local environment files. Existing dependencies and the Three.js artwork are preserved. See [Operations](docs/OPERATIONS.md) for deployment and database procedures.
 
 Checks: pnpm lint, pnpm typecheck, pnpm test, pnpm test:e2e, pnpm check:docs, pnpm build.
 

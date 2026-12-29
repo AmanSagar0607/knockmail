@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "KnockMail",
   "reviewedAt": "2026-12-29",
-  "status": "core_mvp_domain_search_implemented",
+  "status": "core_mvp_implemented_and_verified",
   "authorization": "User authorized the main application with discovery, verification, domain search, a full core MVP and timely reviewed GitHub pushes. No production deployment requested.",
   "implemented": [
     "Anchored waitlist privacy notice and branded missing-page recovery with shared mailroom art",
@@ -240,14 +240,25 @@
     "resultLimit": 25,
     "budgetSeconds": 20,
     "checks": [
-      "106 unit tests passed",
-      "5 domain-search browser tests passed",
-      "TypeScript, ESLint and isolated production builds passed"
+      "109 unit tests passed",
+      "5 domain-search, 4 finder, 5 verifier, 4 auth and 11 public/waitlist browser tests passed",
+      "TypeScript, ESLint, docs and isolated production builds passed"
     ],
     "limitations": [
       "Bounded public-site coverage",
       "Mailbox unchecked during discovery",
       "No inferred person identity or saved results"
     ]
+  },
+  "localSetup": {
+    "command": "pnpm setup:local",
+    "credentials": "Generated only when missing; stored in ignored environment; never printed",
+    "database": "Migrates configured SQLite authentication tables and preserves records",
+    "checks": "109 unit tests, TypeScript, ESLint, docs, builds and 29 browser tests passed"
+  },
+  "repositoryMilestone": {
+    "commit": "cce5958",
+    "pushedTo": "origin/main",
+    "nextIncrement": "Reproducible local setup and complete integrated regression checks"
   }
 }
