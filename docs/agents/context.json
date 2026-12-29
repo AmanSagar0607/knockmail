@@ -1,4 +1,5 @@
 {
+  "mailInteraction": "Interactive 3D envelopes now open on click with a hinged flap and sliding letter. Login toggles, tools navigate after opening. Lint, typecheck, preview build and pointer plus reduced-motion keyboard navigation passed. Physical-device review pending.",
   "schemaVersion": 1,
   "project": "KnockMail",
   "reviewedAt": "2026-12-29",

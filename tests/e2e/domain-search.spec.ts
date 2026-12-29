@@ -127,3 +127,16 @@ test("verifies a selected address without changing published evidence or putting
   await expect(page.getByText("Publicly found", { exact: true })).toBeVisible();
   expect(page.url()).not.toContain("support");
 });
+
+test("envelope navigation supports pointer and reduced-motion keyboard activation", async ({ page }) => {
+  await page.goto("/domain-search");
+  const nav = page.getByRole("navigation", { name: "Email tools" });
+  const finder = nav.getByRole("link", { name: "Email finder" });
+  await expect(finder.locator("canvas[data-ready]")).toHaveCount(1);
+  await finder.hover();
+  await finder.click();
+  await expect(page).toHaveURL(/\/email-finder$/);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await nav.getByRole("link", { name: "Email verifier" }).press("Enter");
+  await expect(page).toHaveURL(/\/email-verifier$/);
+});

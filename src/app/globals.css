@@ -521,3 +521,7 @@
 .mail-model { position:absolute; left:-7%; top:-19%; width:114%; height:145%; opacity:0; filter:drop-shadow(3px 13px 8px #19171445); }
 .mail-model[data-ready] { opacity:1; }
 .mail-model[data-ready] + .mail-paper { visibility:hidden; }
+
+.mail-opener { display:block; width:100%; cursor:pointer; border-radius:16px; }
+.mail-opener:focus-visible { outline:2px solid var(--foreground); outline-offset:4px; }
+.mail-model { height:200%; top:-47%; pointer-events:none; }

@@ -1,5 +1,7 @@
 # Coding-agent handoff
 
+Interactive 3D envelopes now open on click with a hinged flap and sliding letter. Login toggles, tools navigate after opening. Lint, typecheck, preview build and pointer plus reduced-motion keyboard navigation passed. Physical-device review pending.
+
 Current application capabilities are described in [Email discovery](../DISCOVERY.md) and [Email verification](../VERIFICATION.md). The latest implementation summaries supersede earlier snapshots that described those tools as unavailable. The address verifier is separate from account email-confirmation delivery.
 
 Updated 2026-12-29. Verify current revision and dirty tree; this is a reviewed snapshot, not live capability discovery.

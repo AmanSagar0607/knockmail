@@ -13,9 +13,9 @@ export async function AuthPage({ mode, searchParams }: { mode: "login" | "signup
   if (await auth.api.getSession({ headers: await headers() })) redirect(destination);
   const signup = mode === "signup";
   return <><SiteHeader /><main id="main" className="auth-main page-container">
-    <div className="mail-welcome" aria-hidden="true">
+    <div className="mail-welcome">
       <p>Find your next <em>introduction.</em></p>
-      <MailStack number="K" title={signup ? "Hello!" : "For you."} />
+      <button type="button" className="mail-opener" aria-label="Open envelope" aria-pressed="false"><MailStack number="K" title={signup ? "Hello!" : "For you."} /></button>
     </div>
     <section className="auth-panel" aria-labelledby="auth-heading">
       <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">← Back to KnockMail</Link>
