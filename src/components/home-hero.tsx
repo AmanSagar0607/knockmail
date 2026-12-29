@@ -1,4 +1,5 @@
 import "./home-paper.css";
+import { FooterCrowd } from "./footer-crowd";
 import Link from "next/link";
 import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -62,5 +63,5 @@ export function HomeHero({ githubUrl }: { githubUrl?: string }) {
       ].map(([question,answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
     </section>
     <section className="home-closing page-container" aria-label="Start email discovery"><p>Your next introduction<br /><span>starts with a name.</span></p><Link href="/email-finder" className="home-closing-link">Open email finder <ArrowUpRightIcon aria-hidden="true" /></Link><span className="home-closing-note">Login required. Searches and results aren’t saved.</span></section>
-  </main><SiteFooter githubUrl={githubUrl} /></>;
+  </main><FooterCrowd /><SiteFooter githubUrl={githubUrl} /></>;
 }

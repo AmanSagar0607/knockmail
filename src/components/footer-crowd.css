@@ -1,0 +1,30 @@
+.footer-crowd {
+  --stride:clamp(102px,10vw,155px);
+  position:relative; height:calc(var(--stride)*1.95); overflow:hidden; isolation:isolate;
+  margin-top:clamp(-80px,-5vw,-22px); border-bottom:1px solid var(--border);
+}
+.footer-crowd button {
+  position:absolute; top:4px; right:max(20px,calc((100% - 1120px)/2)); z-index:3;
+  display:grid; place-items:center; width:44px; height:44px; border-radius:50%;
+  border:1px solid var(--border); background:var(--background); cursor:pointer;
+}
+.footer-crowd button:is(:hover,:focus-visible) { background:#ffcd08; color:#161512; }
+.crowd-lane { position:absolute; display:flex; width:max-content; bottom:calc(var(--stride)*-.54); pointer-events:none; animation:crowd-pass 36s linear infinite; }
+.crowd-lane:first-of-type { bottom:calc(var(--stride)*-.1); opacity:.35; filter:blur(1px); animation-duration:55s; animation-direction:reverse; }
+.crowd-group { display:flex; align-items:flex-end; }
+.crowd-walker { position:relative; width:var(--stride); height:calc(var(--stride)*1.92); animation:crowd-step .82s ease-in-out infinite alternate; }
+.crowd-person { position:absolute; inset:0 -21%; background:center bottom / contain no-repeat; }
+.crowd-lane:first-of-type .crowd-person { transform:scale(-.8,.8); }
+.crowd-walker:nth-child(3n) .crowd-person { scale:.9; }
+.crowd-walker:nth-child(4n) { animation-duration:.68s; }
+.crowd-post { position:absolute; top:2%; left:50%; display:grid; place-items:center; width:38px; height:30px; background:#ffcd08; color:#161512; border-radius:9px; rotate:-8deg; box-shadow:0 4px 10px #0002; animation:crowd-letter 3s ease-in-out infinite; }
+.crowd-post::after { content:""; position:absolute; bottom:-5px; width:10px; height:10px; background:inherit; rotate:45deg; }
+.footer-crowd:is(:not([data-visible]),[data-paused=true]) * { animation-play-state:paused; }
+@keyframes crowd-pass { to { transform:translateX(-50%); } }
+@keyframes crowd-step { from { translate:0 2px; rotate:-1deg; } to { translate:0 -5px; rotate:1deg; } }
+@keyframes crowd-letter { 50% { translate:0 -6px; rotate:6deg; } }
+@media(min-width:1550px) { .footer-crowd { --stride:10vw; } }
+@media(prefers-reduced-motion:reduce) {
+  .footer-crowd * { animation:none; }
+  .footer-crowd button { display:none; }
+}

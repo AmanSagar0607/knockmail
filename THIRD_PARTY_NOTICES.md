@@ -27,3 +27,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Three.js and other packages retain their own licenses and notices in installed distributions. This notice does not replace those notices or the repository's project license.
+
+## Footer crowd
+
+Adapted from the user-supplied [Cold Email Crowd Hero by Floo Design](https://21st.dev/@floodesign/components/cold-email-crowd-hero). The illustrations in public/crowd are [Open Peeps by Pablo Stanley](https://www.openpeeps.com/), CC0.
