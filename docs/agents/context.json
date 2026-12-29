@@ -301,6 +301,7 @@
   "toolVisuals": "Floo Mail visual reference applied to login, signup and three tool pages with original CSS perspective stationery, SVG postmarks, yellow stamps and two-tone type. No template code imported. Lint, compiled builds and 13 auth, finder and domain browser tests passed. Reviewed desktop light and 320px dark navigation. Physical devices and screen readers remain untested. Next review the preview.",
   "envelope3D": "Three.js now renders individual paper layers and folded envelopes on account entry and tool links. Pointer and focus tilt settle on demand. CSS fallback retained. Login hover and disabled WebGL fallback checked in Chromium. Lint and typecheck passed. Physical GPU testing pending.",
   "homepage": {
+    "sorting": "Twelve CSS 3D letters lift, receive stamps and sort with scroll into three interactive Three.js piles. Keyboard skip, reverse scroll and reduced motion tested in local Chromium at 1280 and 390px. Physical devices pending.",
     "route": "/",
     "type": "Public paper-envelope hero when finder is enabled",
     "cta": "Open email finder → /email-finder",
