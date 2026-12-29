@@ -1,3 +1,4 @@
+import { HomeHero } from "./home-hero";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { getRuntimeConfig } from "@/server/runtime-config";
@@ -10,7 +11,7 @@ import { HeroMailScene } from "./hero-mail-scene";
 export async function Landing({ page = "home" }: { page?: "home" | "waitlisted" }) {
   await connection();
   const config = getRuntimeConfig();
-  if (page === "home" && featureAvailable(config, "EMAIL_FINDER")) redirect("/email-finder");
+  if (page === "home" && featureAvailable(config, "EMAIL_FINDER")) return <HomeHero githubUrl={config.githubUrl} />;
   if (page === "home" && featureAvailable(config, "EMAIL_VERIFIER")) redirect("/email-verifier");
   if (page === "home" && featureAvailable(config, "DOMAIN_SEARCH")) redirect("/domain-search");
   if (config.mode === "waitlist" && page === "home") redirect("/waitlisted");

@@ -10,6 +10,12 @@ export function EnvelopeCanvas({ number, title }: { number: string; title: strin
     const surface = canvas.current;
     const target = surface?.closest("a,button") ?? surface?.parentElement;
     if (!surface || !target) return;
+    const toggleFallback = () => {
+      if (!surface.dataset.ready && target instanceof HTMLButtonElement) {
+        target.setAttribute("aria-pressed", String(target.getAttribute("aria-pressed") !== "true"));
+      }
+    };
+    target.addEventListener("click", toggleFallback);
     let stopped = false;
     let dispose = () => {};
     import("three").then(T => {
@@ -70,7 +76,7 @@ export function EnvelopeCanvas({ number, title }: { number: string; title: strin
       ink.fillRect(0,0,880,18);
       ink.fillStyle = "#191917";
       ink.font = "bold 56px Arial";
-      ink.fillText(target instanceof HTMLButtonElement ? "Hello from KnockMail." : target.querySelector(":scope > span:last-child")?.textContent || "KnockMail", 48, 105, 780);
+      ink.fillText(target instanceof HTMLButtonElement ? target.querySelector(".folio")?.textContent?.slice(2).trim() || "Hello from KnockMail." : target.querySelector(":scope > span:last-child")?.textContent || "KnockMail", 48, 105, 780);
       ink.fillStyle = "#cdc9c1";
       for (const [i,width] of [740,630,390].entries()) ink.fillRect(50,155+i*40,width,10);
       const stationery = new T.CanvasTexture(note);
@@ -135,7 +141,7 @@ export function EnvelopeCanvas({ number, title }: { number: string; title: strin
       cover.add(print);
       const motion = matchMedia("(prefers-reduced-motion: reduce)");
       let frame = 0, x = 0, y = 0, lift = 0, progress = 0, previous = 0;
-      let opened = false;
+      let opened = target.getAttribute("aria-pressed") === "true";
       let navigation: number | undefined;
       const angle = number === "02" ? -.045 : .055;
       stack.rotation.set(-.68, 0, angle);
@@ -240,7 +246,7 @@ export function EnvelopeCanvas({ number, title }: { number: string; title: strin
         renderer.dispose();
       };
     }).catch(() => surface.removeAttribute("data-ready"));
-    return () => { stopped = true; dispose(); };
+    return () => { stopped = true; target.removeEventListener("click", toggleFallback); dispose(); };
   }, [number, title, router]);
   return <canvas ref={canvas} className="mail-model" />;
 }

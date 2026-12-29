@@ -27,6 +27,7 @@ async function fillSearch(page: import("@playwright/test").Page) {
 
 test("real route asks for a company domain and the homepage opens the finder", async ({ page, request }) => {
   await page.goto("/");
+  await page.getByRole("link", { name: "Open email finder", exact: true }).first().click();
   await expect(page).toHaveURL(/\/email-finder$/);
   await page.getByLabel("Full name", { exact: true }).fill("Alex Morgan");
   await page.getByLabel("Company information").selectOption("company");

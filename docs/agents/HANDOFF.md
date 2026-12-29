@@ -1,5 +1,7 @@
 # Coding-agent handoff
 
+Public finder homepage uses original interactive paper stacks, scroll transitions, sample evidence and FAQ. The finder remains session protected. Checked the compiled preview at 320, 390, 768, 1024 and 1366 pixels, including FAQ and letter toggles. Reduced motion, WebGL fallback and login redirect checked. Lint passed. Physical phone testing remains pending.
+
 Interactive 3D envelopes now open on click with a hinged flap and sliding letter. Login toggles, tools navigate after opening. Lint, typecheck, preview build and pointer plus reduced-motion keyboard navigation passed. Physical-device review pending.
 
 Current application capabilities are described in [Email discovery](../DISCOVERY.md) and [Email verification](../VERIFICATION.md). The latest implementation summaries supersede earlier snapshots that described those tools as unavailable. The address verifier is separate from account email-confirmation delivery.
