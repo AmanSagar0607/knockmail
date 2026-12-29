@@ -78,6 +78,7 @@ describe("bounded discovery engine", () => {
     });
     expect(fixture.calls.filter(path => path === "/robots.txt")).toHaveLength(1);
     expect(result.sourcesChecked).toHaveLength(2);
+    expect(result.coverage?.skippedPages).toEqual({ "HTTP 404": 2 });
   });
   it("follows navigation to a named profile without attributing navigation addresses", async () => {
     const fixture = fixtureTransport({
@@ -103,6 +104,8 @@ describe("bounded discovery engine", () => {
     });
     expect(result.results).toHaveLength(1);
     expect(result.results[0].evidence.map(item => item.url)).toEqual(["https://github.com/alex"]);
+    expect(result.profiles?.[0].skipped).toEqual({ "Full name differs": 1, "Different email domain": 1 });
+    expect(result.profiles?.[1].issue).toContain("Rate limit");
     expect(result.profiles?.[1].status).toBe("unavailable");
     expect(result.coverage?.incomplete).toBe(true);
   });
@@ -117,6 +120,7 @@ describe("bounded discovery engine", () => {
     const result = await runDiscovery({ ...person, publicProfiles: true }, AbortSignal.timeout(5000), {
       profileFetch, transport: fixture.transport, mx: async () => "present",
     });
+    expect(result.profiles?.[1].skipped).toEqual({ "Masked address": 1, "Shared address": 1 });
     expect(result.profiles?.[1]).toMatchObject({ matched: 1, checked: 3 });
     expect(result.results.flatMap(item => item.evidence.map(e => e.url))).toContain("https://gitlab.com/alex3");
   });

@@ -8,6 +8,8 @@ const githubList = z.object({ total_count: z.number(), incomplete_results: z.boo
 const gitlabList = z.array(z.object({ id: z.number().int().positive(), username: handle, name: z.string() }));
 const profile = z.object({ name: z.string().nullable(), email: z.string().nullish(), public_email: z.string().nullish() });
 
+class ProviderError extends Error {}
+
 async function read(url: string, signal: AbortSignal, request: typeof fetch) {
   const response = await request(url, { signal, redirect: "error", cache: "no-store", credentials: "omit",
     headers: {
@@ -16,7 +18,9 @@ async function read(url: string, signal: AbortSignal, request: typeof fetch) {
       Accept: "application/json", "User-Agent": "KnockMail" } });
   if (!response.ok || !response.body) {
     await response.body?.cancel();
-    throw new Error("Provider unavailable");
+    throw new ProviderError(response.status === 429 || response.headers.get("x-ratelimit-remaining") === "0"
+      ? "Rate limit reached. Try later."
+      : [401, 403].includes(response.status) ? "Access denied." : "Service unavailable.");
   }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -36,6 +40,8 @@ export async function searchProfiles(provider: "GitHub" | "GitLab", name: string
   parent: AbortSignal, request: typeof fetch = fetch) {
   const signal = AbortSignal.any([parent, AbortSignal.timeout(5500)]);
   const matches: { email: string; url: string; excerpt: string }[] = [];
+  const skipped: Record<string, number> = {};
+  const skip = (reason: string) => { skipped[reason] = (skipped[reason] ?? 0) + 1; };
   let checked = 0, partial = false;
   const github = provider === "GitHub";
   const get = (path: string) => read((github ? "https://api.github.com" : "https://gitlab.com/api/v4") + path, signal, request);
@@ -57,13 +63,22 @@ export async function searchProfiles(provider: "GitHub" | "GitLab", name: string
       const record = profile.parse(await get(candidate.path));
       checked++;
       const email = github ? record.email : record.public_email;
-      if (!record.name || normalize(record.name) !== normalize(name) || !email || /[*…]/u.test(email)) continue;
+      if (!record.name || normalize(record.name) !== normalize(name)) { skip("Full name differs"); continue; }
+      if (!email) { skip("No public email"); continue; }
+      if (/[*…]/u.test(email)) { skip("Masked address"); continue; }
       const parsed = inspectSyntax(email);
-      if (parsed.status !== "valid" || parsed.domain !== domain || addressKind(parsed.email) === "role") continue;
+      if (parsed.status !== "valid") { skip("Unsupported address"); continue; }
+      if (parsed.domain !== domain) { skip("Different email domain"); continue; }
+      if (addressKind(parsed.email) === "role") { skip("Shared address"); continue; }
       matches.push({ email: parsed.email, url: candidate.url, excerpt: record.name + " - " + parsed.email });
     }
-    return { provider, checked, matches, status: partial ? "partial" : "checked" };
-  } catch {
-    return { provider, checked, matches, status: checked ? "partial" : "unavailable" };
+    return { provider, checked, matches, skipped, issue: partial ? "Only a subset of profiles was reviewed." : undefined, status: partial ? "partial" : "checked" };
+  } catch (error) {
+    let issue = signal.aborted ? "Search timed out or stopped." : "Could not complete the lookup.";
+    if (error instanceof ProviderError) issue = error.message;
+    if (!github && issue === "Access denied." && !process.env.DISCOVERY_GITLAB_TOKEN) {
+      issue = "Anonymous access denied. The operator can configure GitLab access.";
+    }
+    return { provider, checked, matches, skipped, issue, status: checked ? "partial" : "unavailable" };
   }
 }

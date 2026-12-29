@@ -119,8 +119,13 @@ export function EmailFinder({ verifierEnabled = false, smtpEnabled = false }: { 
         {result.coverage && <p className="finder-help">{result.coverage.incomplete && <strong>Partial search. </strong>}
           {result.coverage.attemptedPages ? `Checked ${result.coverage.checkedPages} of ${result.coverage.attemptedPages} attempted pages.` : "Company website unavailable."}
         </p>}
+        {Object.entries(result.coverage?.skippedPages ?? {}).map(([reason, count]) =>
+          <p key={reason} className="finder-help">{reason} ({count})</p>)}
         {result.profiles && <ul className="finder-result-limits">{result.profiles.map(source =>
-          <li key={source.provider}><strong>{source.provider}</strong> &middot; {source.status} &middot; {source.checked} profiles reviewed &middot; {source.matched} matched</li>)}</ul>}
+          <li key={source.provider}><strong>{source.provider}</strong> &middot; {source.status} &middot; {source.checked} {source.checked === 1 ? "profile" : "profiles"} reviewed &middot; {source.matched} matched
+            {Object.entries(source.skipped ?? {}).map(([reason, count]) => <div key={reason}>{reason} ({count})</div>)}
+            {source.issue && <div>{source.issue}</div>}
+          </li>)}</ul>}
         {result.status === "not_found" ? <div className="finder-empty"><SearchIcon aria-hidden="true" /><h3>{emptyTitle}</h3><p>We could not find the name and a published address together. Private directories and hidden email fields are outside this search. An employee directory may require sign-in.</p><p>Check the spelling or try another confirmed company domain.</p></div> :
           <div className="finder-result-list">{result.results.map(item => <article key={item.email} className="finder-result">
             <div className="finder-result-labels"><span className="finder-public-label">Publicly found</span><span>Mailbox not checked</span></div>

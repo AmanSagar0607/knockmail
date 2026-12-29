@@ -159,3 +159,5 @@ User requested that login/signup open the email finder instead of the account pa
 ## Public profile search
 
 Optional public profile search sends the name to GitHub and GitLab in parallel with the company crawl. Up to three profile details per service are checked within 5.5 seconds each. Only exact normalized full names and exact company email domains qualify. Profiles are self-reported and do not prove identity or deliverability. Partial failures preserve evidence. GitHub returned 200 and GitLab returned 403 for anonymous synthetic searches. Set DISCOVERY_GITLAB_TOKEN in the server environment for authorized GitLab API access and restart. Authenticated GitLab access and real-world recall remain unverified. 112 unit tests, four finder browser checks, lint and the compiled build passed. Next evaluate coverage on authorized examples.
+
+Finder reports aggregate page and profile skip reasons, rate limits and anonymous access denial without returning rejected contact data. 112 tests, lint and four compiled finder browser tests passed. Prior searches cannot be reconstructed. Next verify on authorized examples.

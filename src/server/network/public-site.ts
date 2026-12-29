@@ -54,6 +54,8 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
     } catch { /* Scope and URL rules apply to every candidate, including adapter-provided links. */ }
   };
   let attemptedPages = 0, failed = false, networkBudgetReached = false;
+  const skippedPages: Record<string, number> = {};
+  const skipPage = (reason: string) => { skippedPages[reason] = (skippedPages[reason] ?? 0) + 1; };
   while (queue.length && attemptedPages < pageLimit && !signal.aborted) {
     const current = queue.shift()!;
     attemptedPages++;
@@ -65,6 +67,7 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
       homeOrigin = actual.origin;
       if (page.status !== 200 || !/^(text\/html|application\/xhtml\+xml)/.test(page.contentType)) {
         failed = true;
+        skipPage(page.status === 200 ? "Unsupported page type" : "HTTP " + page.status);
       } else {
         successful = true;
         if (!sourcesChecked.some(source => source.url === page.url)) {
@@ -76,9 +79,11 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
             const priority = queue.findIndex(item => item.url === extracted.preferred);
             if (priority > 0) queue.unshift(...queue.splice(priority, 1));
           }
-        }
+        } else skipPage("Duplicate destination");
       }
     } catch (error) {
+      if (!successful) skipPage(error instanceof PublicWebError && error.code === "blocked" ? "Access restricted"
+        : signal.aborted ? "Search stopped" : "Request failed");
       failed = true;
       if (error instanceof PublicWebError && error.code === "blocked") limitations.add("Some pages could not be accessed under public-network or robots.txt restrictions.");
       if (error instanceof PublicWebError && error.code === "budget") networkBudgetReached = true;
@@ -95,5 +100,5 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
   if (failed || signal.aborted) limitations.add("Some pages were unavailable or could not be checked within the search limits.");
   if (pageLimitReached) limitations.add(`The ${pageLimit === 5 ? "five" : pageLimit === 8 ? "eight" : pageLimit}-page search limit was reached. Other public pages may contain additional information.`);
   if (networkBudgetReached) limitations.add("The total network-request budget was reached.");
-  return { sourcesChecked, attemptedPages, pageLimit, limitations: [...limitations], incomplete: failed || signal.aborted || pageLimitReached || networkBudgetReached };
+  return { skippedPages, sourcesChecked, attemptedPages, pageLimit, limitations: [...limitations], incomplete: failed || signal.aborted || pageLimitReached || networkBudgetReached };
 }

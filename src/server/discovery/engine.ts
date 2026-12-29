@@ -52,7 +52,7 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
     }
     response.profiles = [];
     for (const source of reports) {
-      response.profiles.push({ provider: source.provider, checked: source.checked, matched: source.matches.length, status: source.status });
+      response.profiles.push({ provider: source.provider, checked: source.checked, matched: source.matches.length, skipped: source.skipped, issue: source.issue, status: source.status });
       for (const { email, url, excerpt } of source.matches) {
         const item = results.get(email) ?? { email, evidence: [] };
         item.evidence.push({ url, excerpt, observedAt: now().toISOString() });
@@ -64,7 +64,7 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
   response.sourcesChecked = report.sourcesChecked;
   response.coverage = {
     checkedPages: report.sourcesChecked.length, attemptedPages: report.attemptedPages,
-    pageLimit: report.pageLimit, incomplete: report.incomplete || !!response.profiles?.some(source => source.status !== "checked"),
+    skippedPages: report.skippedPages, pageLimit: report.pageLimit, incomplete: report.incomplete || !!response.profiles?.some(source => source.status !== "checked"),
   };
   response.limitations.push(...report.limitations);
   const mailDomains = [...new Set([...results.values()].map(result => result.email.split("@")[1]))].slice(0, 5);
