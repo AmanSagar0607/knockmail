@@ -6,7 +6,7 @@ export type SitePage = { url: string; body: string; observedAt: string };
 export async function crawlPublicSite(domain: string, signal: AbortSignal, options: {
   pageLimit: number; depthLimit: number;
   visit: (page: SitePage) => { links: string[]; preferred?: string };
-  transport?: PublicTransport; now?: () => Date; fallbackOnFailure?: boolean;
+  transport?: PublicTransport; now?: () => Date; fallbackOnFailure?: boolean; allowEmptyReport?: boolean;
 }) {
   const pageLimit = Math.max(1, Math.min(8, options.pageLimit));
   const depthLimit = Math.max(0, Math.min(2, options.depthLimit));
@@ -90,7 +90,7 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
     if (networkBudgetReached) break;
   }
   if (signal.aborted && !sourcesChecked.length) throw new HttpError(408, "The search timed out. Try again later.");
-  if (!sourcesChecked.length && failed) throw new HttpError(503, "Public company pages could not be checked. Check the official domain or try again later.");
+  if (!options.allowEmptyReport && !sourcesChecked.length && failed) throw new HttpError(503, "Public company pages could not be checked. Check the official domain or try again later.");
   const pageLimitReached = attemptedPages >= pageLimit && queue.length > 0;
   if (failed || signal.aborted) limitations.add("Some pages were unavailable or could not be checked within the search limits.");
   if (pageLimitReached) limitations.add(`The ${pageLimit === 5 ? "five" : pageLimit === 8 ? "eight" : pageLimit}-page search limit was reached. Other public pages may contain additional information.`);

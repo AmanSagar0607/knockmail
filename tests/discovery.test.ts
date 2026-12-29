@@ -90,6 +90,36 @@ describe("bounded discovery engine", () => {
     expect(result.results[0].evidence[0].url).toBe("https://example.org/person/42");
     expect(result.coverage).toMatchObject({ checkedPages: 3, attemptedPages: 5, incomplete: true });
   });
+  it("keeps exact public profile matches when company pages and another provider fail", async () => {
+    const profileFetch = vi.fn(async (url: Parameters<typeof fetch>[0]) => {
+      if (String(url).includes("gitlab.com")) return new Response(null, { status: 429 });
+      if (String(url).includes("/search/")) return Response.json({ total_count: 3, incomplete_results: false,
+        items: ["alex", "other", "wrong"].map(login => ({ login })) });
+      return Response.json({ name: String(url).endsWith("wrong") ? "Alex Morgan Jr" : "Alex Morgan",
+        email: String(url).endsWith("other") ? "alex@other.org" : "alex@example.org" });
+    });
+    const result = await runDiscovery({ ...person, publicProfiles: true }, AbortSignal.timeout(5000), {
+      profileFetch, transport: async () => { throw new PublicWebError("unavailable"); }, mx: async () => "present",
+    });
+    expect(result.results).toHaveLength(1);
+    expect(result.results[0].evidence.map(item => item.url)).toEqual(["https://github.com/alex"]);
+    expect(result.profiles?.[1].status).toBe("unavailable");
+    expect(result.coverage?.incomplete).toBe(true);
+  });
+  it("uses only public GitLab addresses and ignores masked and shared contacts", async () => {
+    const profileFetch = vi.fn(async (url: Parameters<typeof fetch>[0]) => {
+      if (String(url).includes("github.com")) return new Response(null, { status: 403 });
+      if (String(url).includes("?")) return Response.json([1, 2, 3].map(id => ({ id, username: "alex" + id, name: "Alex Morgan" })));
+      return Response.json({ name: "Alex Morgan", email: "private@example.org",
+        public_email: ["", "a***x@example.org", "support@example.org", "alex@example.org"][Number(String(url).slice(-1))] });
+    });
+    const fixture = fixtureTransport({ "/": profile });
+    const result = await runDiscovery({ ...person, publicProfiles: true }, AbortSignal.timeout(5000), {
+      profileFetch, transport: fixture.transport, mx: async () => "present",
+    });
+    expect(result.profiles?.[1]).toMatchObject({ matched: 1, checked: 3 });
+    expect(result.results.flatMap(item => item.evidence.map(e => e.url))).toContain("https://gitlab.com/alex3");
+  });
   it("checks mail records for the actual email domain", async () => {
     const fixture = fixtureTransport({ "/": "<p>Alex Morgan alex@mail.example.org</p>" });
     const mx = vi.fn(async () => "missing" as const);

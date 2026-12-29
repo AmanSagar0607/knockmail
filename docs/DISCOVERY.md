@@ -73,3 +73,7 @@ Added dependencies are parse5 8.1.1, ipaddr.js 2.5.0 and robots-parser 3.1.2, al
 ## Finder coverage update
 
 Finder follows visible navigation and footer links up to two levels, prioritizing exact name links within five attempts. Navigation and footer addresses remain excluded. Coverage reports attempted and checked pages and flags incomplete searches. 110 unit tests, four finder browser tests, lint and typecheck passed. Live coverage varies. Next step is evaluation on an authorized corpus.
+
+## Public profile search
+
+Optional public profile search sends the name to GitHub and GitLab in parallel with the company crawl. Up to three profile details per service are checked within 5.5 seconds each. Only exact normalized full names and exact company email domains qualify. Profiles are self-reported and do not prove identity or deliverability. Partial failures preserve evidence. GitHub returned 200 and GitLab returned 403 for anonymous synthetic searches. Set DISCOVERY_GITLAB_TOKEN in the server environment for authorized GitLab API access and restart. Authenticated GitLab access and real-world recall remain unverified. 112 unit tests, four finder browser checks, lint and the compiled build passed. Next evaluate coverage on authorized examples.

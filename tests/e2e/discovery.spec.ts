@@ -72,9 +72,13 @@ test("preserves inputs on failure and handles empty results without claiming ver
   await expect(page.locator("main").getByRole("alert")).toContainText("could not be checked");
   await expect(page.getByLabel("Full name", { exact: true })).toHaveValue("Alex Morgan");
   await expect(page.getByLabel("Official company domain", { exact: true })).toHaveValue("example.org");
-  await page.route("**/api/email-finder", route => route.fulfill({ json: { ...found, status: "not_found", results: [], coverage: { checkedPages: 1, attemptedPages: 4, incomplete: true, pageLimit: 5 } } }));
+  await page.getByLabel("Include public developer profiles").check();
+  await page.route("**/api/email-finder", route => route.fulfill({ json: { ...found,
+    profiles: route.request().postDataJSON().publicProfiles ? [{ provider: "GitLab", status: "unavailable", checked: 0, matched: 0 }] : [],
+    status: "not_found", results: [], coverage: { checkedPages: 1, attemptedPages: 4, incomplete: true, pageLimit: 5 } } }));
   await page.getByRole("button", { name: "Find email", exact: true }).click();
   await expect(page.getByRole("heading", { name: "No match in the pages checked." })).toBeVisible();
+  await expect(page.locator("li").filter({ hasText: /GitLab.*unavailable/ })).toBeVisible();
   await expect(page.getByText(/Partial search.*Checked 1 of 4 attempted pages/)).toBeVisible();
   await expect(page.getByText("Publicly found", { exact: true })).toHaveCount(0);
 });

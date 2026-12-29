@@ -141,7 +141,10 @@
     "tunnel": "Localhost-only requested; no ngrok tunnel required or running",
     "baseURL": "http://localhost:3000",
     "localEnvironment": "BETTER_AUTH_URL and APP_ORIGIN set in ignored .env; React client uses same origin",
-    "localSmokeTest": "pnpm test:auth:local: actual browser signup, persistent session, rejected incorrect password, keyboard login, signout invalidation and protected account denial passed on port3000; test account cleaned up"
+    "localSmokeTest": "pnpm test:auth:local: actual browser signup, persistent session, rejected incorrect password, keyboard login, signout invalidation and protected account denial passed on port3000; test account cleaned up",
+    "defaultDestination": "/email-finder",
+    "returnDestinations": "Known protected routes only; invalid/external targets fall back to /email-finder",
+    "latestLocalCheck": "Default signup and login redirect to /email-finder verified by real browser on localhost:3000; session, signout and discovery checks passed; temporary account removed"
   },
   "discovery": {
     "status": "first_bounded_increment_verified",
@@ -261,5 +264,6 @@
     "pushedTo": "origin/main",
     "nextIncrement": "Reproducible local setup and complete integrated regression checks"
   },
-  "finderCoverage": "Finder follows visible navigation and footer links up to two levels, prioritizing exact name links within five attempts. Navigation and footer addresses remain excluded. Coverage reports attempted and checked pages and flags incomplete searches. 110 unit tests, four finder browser tests, lint and typecheck passed. Live coverage varies. Next step is evaluation on an authorized corpus."
+  "finderCoverage": "Finder follows visible navigation and footer links up to two levels, prioritizing exact name links within five attempts. Navigation and footer addresses remain excluded. Coverage reports attempted and checked pages and flags incomplete searches. 110 unit tests, four finder browser tests, lint and typecheck passed. Live coverage varies. Next step is evaluation on an authorized corpus.",
+  "publicProfiles": "Optional public profile search sends the name to GitHub and GitLab in parallel with the company crawl. Up to three profile details per service are checked within 5.5 seconds each. Only exact normalized full names and exact company email domains qualify. Profiles are self-reported and do not prove identity or deliverability. Partial failures preserve evidence. GitHub returned 200 and GitLab returned 403 for anonymous synthetic searches. Set DISCOVERY_GITLAB_TOKEN in the server environment for authorized GitLab API access and restart. Authenticated GitLab access and real-world recall remain unverified. 112 unit tests, four finder browser checks, lint and the compiled build passed. Next evaluate coverage on authorized examples."
 }

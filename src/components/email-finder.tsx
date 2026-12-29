@@ -9,6 +9,7 @@ import { EmailVerifier } from "./email-verifier";
 
 export function EmailFinder({ verifierEnabled = false, smtpEnabled = false }: { verifierEnabled?: boolean; smtpEnabled?: boolean }) {
   const [fullName, setFullName] = useState("");
+  const [publicProfiles, setPublicProfiles] = useState(false);
   const [domain, setDomain] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [mode, setMode] = useState("domain");
@@ -52,7 +53,7 @@ export function EmailFinder({ verifierEnabled = false, smtpEnabled = false }: { 
         try {
           const response = await fetch("/api/email-finder", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ fullName, ...(mode === "company" ? { companyName, ...(domain ? { domain } : {}) } : { domain }) }),
+            body: JSON.stringify({ fullName, ...(publicProfiles ? { publicProfiles } : {}), ...(mode === "company" ? { companyName, ...(domain ? { domain } : {}) } : { domain }) }),
             signal: AbortSignal.any([active.signal, AbortSignal.timeout(23_000)]),
           });
           const body = await response.json();
@@ -91,6 +92,8 @@ export function EmailFinder({ verifierEnabled = false, smtpEnabled = false }: { 
             <Input ref={domainRef} id="finder-domain" name="domain" value={domain} onChange={event => setDomain(event.target.value)} required maxLength={300} autoCapitalize="none" spellCheck={false} autoComplete="off" placeholder="company.com" aria-invalid={error?.field === "domain"} aria-describedby={error?.field === "domain" ? "finder-error" : "finder-domain-help"} />
             <p id="finder-domain-help" className="finder-help">Use the company’s own website. We check public HTTPS pages on this domain.</p>
           </div>}
+          <label className="finder-help"><input type="checkbox" checked={publicProfiles} onChange={event => setPublicProfiles(event.target.checked)} /> Include public developer profiles</label>
+          <p className="finder-help">Sends the name to GitHub and GitLab. GitLab may require server configuration. Only public profiles matching the full name and exact email domain qualify.</p>
           <Button type="submit" className="finder-submit">{pending ? <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" /> : <SearchIcon aria-hidden="true" />}{pending ? "Searching public pages…" : mode === "company" && !domain ? "Confirm company" : "Find email"}{!pending && <ArrowRightIcon aria-hidden="true" />}</Button>
         </fieldset>
         {pending && <button type="button" className="finder-cancel" onClick={() => { controller.current?.abort(); }}>Cancel search</button>}
@@ -114,9 +117,11 @@ export function EmailFinder({ verifierEnabled = false, smtpEnabled = false }: { 
       </div> : <>
         <p className="finder-query">Results for <strong>{result.query.fullName}</strong> at <strong>{result.query.domain}</strong></p>
         {result.coverage && <p className="finder-help">{result.coverage.incomplete && <strong>Partial search. </strong>}
-          Checked {result.coverage.checkedPages} of {result.coverage.attemptedPages} attempted pages.
+          {result.coverage.attemptedPages ? `Checked ${result.coverage.checkedPages} of ${result.coverage.attemptedPages} attempted pages.` : "Company website unavailable."}
         </p>}
-        {result.status === "not_found" ? <div className="finder-empty"><SearchIcon aria-hidden="true" /><h3>{emptyTitle}</h3><p>We could not find the name and a published address together. This search only covers public company pages. An employee directory may require sign-in.</p><p>Check the spelling or try another confirmed company domain.</p></div> :
+        {result.profiles && <ul className="finder-result-limits">{result.profiles.map(source =>
+          <li key={source.provider}><strong>{source.provider}</strong> &middot; {source.status} &middot; {source.checked} profiles reviewed &middot; {source.matched} matched</li>)}</ul>}
+        {result.status === "not_found" ? <div className="finder-empty"><SearchIcon aria-hidden="true" /><h3>{emptyTitle}</h3><p>We could not find the name and a published address together. Private directories and hidden email fields are outside this search. An employee directory may require sign-in.</p><p>Check the spelling or try another confirmed company domain.</p></div> :
           <div className="finder-result-list">{result.results.map(item => <article key={item.email} className="finder-result">
             <div className="finder-result-labels"><span className="finder-public-label">Publicly found</span><span>Mailbox not checked</span></div>
             <div className="finder-address-row"><h3>{item.email.split("@")[0]}<wbr />@{item.email.split("@")[1]}</h3><Button type="button" variant="outline" size="sm" aria-label={`Copy ${item.email}`} onClick={async () => {

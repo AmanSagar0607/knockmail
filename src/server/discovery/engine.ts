@@ -1,3 +1,5 @@
+import { HttpError } from "../http";
+import { searchProfiles } from "./profiles";
 import { resolveMx } from "node:dns/promises";
 import type { DiscoveryResponse, MxStatus } from "@/lib/discovery";
 import { abortable, type PublicTransport } from "../network/public-web";
@@ -15,7 +17,7 @@ export async function checkMx(domain: string, signal: AbortSignal): Promise<MxSt
 }
 
 export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, dependencies?: {
-  transport?: PublicTransport; mx?: typeof checkMx; now?: () => Date;
+  profileFetch?: typeof fetch; transport?: PublicTransport; mx?: typeof checkMx; now?: () => Date;
 }): Promise<DiscoveryResponse> {
   const now = dependencies?.now ?? (() => new Date());
   const response: DiscoveryResponse = {
@@ -29,8 +31,10 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
   }
   const domain = input.domain;
   const results = new Map<string, { email: string; evidence: DiscoveryResponse["results"][number]["evidence"] }>();
+  const profiles = input.publicProfiles ? Promise.all((["GitHub", "GitLab"] as const).map(provider =>
+    searchProfiles(provider, input.fullName, domain, signal, dependencies?.profileFetch))) : undefined;
   const report = await crawlPublicSite(domain, signal, {
-    pageLimit: 5, depthLimit: 2, transport: dependencies?.transport, now,
+    allowEmptyReport: !!profiles, pageLimit: 5, depthLimit: 2, transport: dependencies?.transport, now,
     visit: page => {
       const extracted = extractPublicContacts(page.body, page.url, input.fullName, domain);
       for (const { email, excerpt } of extracted.contacts) {
@@ -41,10 +45,26 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
       return { links: extracted.links, preferred: extracted.preferred };
     },
   });
+  if (profiles) {
+    const reports = await profiles;
+    if (!report.sourcesChecked.length && !reports.some(source => source.checked || source.status === "checked")) {
+      throw new HttpError(503, "No sources were available. Please try again later.");
+    }
+    response.profiles = [];
+    for (const source of reports) {
+      response.profiles.push({ provider: source.provider, checked: source.checked, matched: source.matches.length, status: source.status });
+      for (const { email, url, excerpt } of source.matches) {
+        const item = results.get(email) ?? { email, evidence: [] };
+        item.evidence.push({ url, excerpt, observedAt: now().toISOString() });
+        results.set(email, item);
+      }
+    }
+    response.limitations.push("Public profiles are self-reported. An exact name and email domain cannot establish current employment.");
+  }
   response.sourcesChecked = report.sourcesChecked;
   response.coverage = {
     checkedPages: report.sourcesChecked.length, attemptedPages: report.attemptedPages,
-    pageLimit: report.pageLimit, incomplete: report.incomplete,
+    pageLimit: report.pageLimit, incomplete: report.incomplete || !!response.profiles?.some(source => source.status !== "checked"),
   };
   response.limitations.push(...report.limitations);
   const mailDomains = [...new Set([...results.values()].map(result => result.email.split("@")[1]))].slice(0, 5);
