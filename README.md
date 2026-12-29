@@ -22,6 +22,12 @@ Production signup requires HTTPS APP_ORIGIN and PRIVACY_CONTACT_EMAIL. SQLite ne
 
 ## Current capabilities
 
+Enable `FEATURE_COMPANY_SEARCH=true` alongside the finder to look up company websites through Wikidata. Choose **Search companies** in the finder and review the source before selecting a domain. See [discovery limits](docs/DISCOVERY.md).
+
+For optional Google snippets in Email Finder, set `HASDATA_API_KEY` in the ignored local environment file using a dedicated [HasData free account](https://hasdata.com/apis/google-serp-api). Restart the server and select **Include Google snippets via HasData**. Without a key the default finder works independently. The app limits this source to six attempts per 24-hour window per database. See [source limits](docs/DISCOVERY.md).
+
+The separate [Python snippet tutorial](examples/hasdata/README.md) includes offline fixtures and CSV lookup. Its live requests use separate credits from the same balance if you reuse a key.
+
 - / redirects to /waitlisted while waitlist mode is active; /wailsited is a compatibility redirect.
 - Persistent signup, normalized-email deduplication, privacy consent, bounded requests and abuse quotas.
 - /admin manages records, exports CSV, removes signups and changes release mode without redeploying. Admin token remains server-configured and entered into tab memory only.

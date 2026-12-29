@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth";
 import { isIP } from "node:net";
 import { featureAvailable } from "@/server/config-schema";
 import { getRuntimeConfig } from "@/server/runtime-config";
-import { DiscoveryInputError, findProfessionalEmail } from "@/server/discovery/service";
+import { DiscoveryInputError, findCompanies, findProfessionalEmail } from "@/server/discovery/service";
 import { HttpError, jsonResponse, readJson } from "@/server/http";
 import { RateLimitError } from "@/server/waitlist/store";
 
@@ -22,7 +22,12 @@ export async function POST(request: Request) {
     if (!session) return jsonResponse({ message: "Log in to use email discovery." }, 401);
     const caller = config.ipHeader ? request.headers.get(config.ipHeader)?.trim() : undefined;
     if (config.ipHeader && (!caller || !isIP(caller))) return jsonResponse({ message: "Request could not be accepted." }, 400);
-    return jsonResponse(await findProfessionalEmail(await readJson(request), { config, userId: session.user.id, caller, signal: request.signal }));
+    const input = await readJson(request);
+    const context = { config, userId: session.user.id, caller, signal: request.signal };
+    if (input && typeof input === "object" && "action" in input && input.action === "companies") {
+      return jsonResponse(await findCompanies(input, context));
+    }
+    return jsonResponse(await findProfessionalEmail(input, context));
   } catch (error) {
     if (error instanceof DiscoveryInputError) return jsonResponse({ message: error.message, field: error.field }, error.status);
     if (error instanceof RateLimitError) return jsonResponse({ message: "Search limit reached. Please try again later." }, 429, { "Retry-After": String(error.retryAfter) });

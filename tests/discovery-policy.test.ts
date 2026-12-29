@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { parseConfig } from "../src/server/config-schema";
-import { findProfessionalEmail } from "../src/server/discovery/service";
+import { findCompanies, findProfessionalEmail } from "../src/server/discovery/service";
 import { POST, GET } from "../src/app/api/email-finder/route";
 import { WaitlistStore } from "../src/server/waitlist/store";
 import type { PublicTransport } from "../src/server/network/public-web";
@@ -38,6 +38,56 @@ const config = (extra: Record<string, string> = {}) => parseConfig({
 const query = { fullName: "Alex Morgan", companyName: "Example Co" };
 const request = (body: unknown, origin = "http://localhost:3000") => new Request("http://localhost:3000/api/email-finder", {
   method: "POST", headers: { "content-type": "application/json", origin }, body: JSON.stringify(body),
+});
+
+it("only sends opted-in searches to HasData and separates snippets from live pages", async () => {
+  vi.stubEnv("HASDATA_API_KEY", "server-test-key");
+  const hit = { link: "https://example.org/team", snippet: "Alex Morgan — alex.morgan@example.org." };
+  const hasDataFetch = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ organicResults: [
+    hit, hit, { ...hit, link: "https://example.org.evil.net/" }, { ...hit, snippet: "alex.morgan@example.org" },
+    { ...hit, snippet: "Alex Morgan … amorgan@example.org" }, { ...hit, snippet: "Alex Morgan: other@example.org" },
+    { ...hit, snippet: "Alex Morgan: amorgan@example.net" }, { ...hit, snippet: "Alex Morgan: amorgan@example.org, hi@example.org" },
+  ] }));
+  const transport: PublicTransport = async () => { throw new Error("offline"); };
+  const dependencies = { transport, hasDataFetch, mx: async () => "present" as const };
+  const context = { config: config(), userId: "tester" };
+  const input = { fullName: "Alex Morgan", domain: "example.org" };
+  await expect(findProfessionalEmail(input, context, dependencies)).rejects.toMatchObject({ status: 503 });
+  await findProfessionalEmail({ ...query, hasData: true }, context, dependencies);
+  expect(hasDataFetch).not.toHaveBeenCalled();
+  const result = await findProfessionalEmail({ ...input, hasData: true }, context, dependencies);
+  expect(result.hasData).toMatchObject({ matched: 1 });
+  expect(result.results).toMatchObject([{ email: "alex.morgan@example.org", discoveryMethod: "search_snippet",
+    verificationStatus: "not_checked", evidence: [{ url: hit.link, snippet: true }] }]);
+  expect(result.sourcesChecked).toEqual([]);
+  expect(JSON.stringify(result)).not.toContain("server-test-key");
+  expect(hasDataFetch).toHaveBeenCalledTimes(1);
+  const [url, options] = hasDataFetch.mock.calls[0];
+  expect(String(url)).toMatch(/^https:\/\/api\.hasdata\.com\/scrape\/google-light\/serp\?q=/);
+  expect(String(url)).not.toContain("server-test-key");
+  expect(options).toMatchObject({ redirect: "error", cache: "no-store", headers: { "x-api-key": "server-test-key" } });
+});
+
+it("shares the HasData budget across connections and resets after 24 hours", () => {
+  const first = new WaitlistStore(database);
+  const second = new WaitlistStore(database);
+  try {
+    for (let i = 0; i < 6; i++) expect(first.reserveHasData(1000)).toBe(true);
+    expect(second.reserveHasData(1001)).toBe(false);
+    expect(second.reserveHasData(1000 + 86400000)).toBe(true);
+  } finally { first.close(); second.close(); }
+});
+
+it("gates company lookup and never forwards the finder payload to Wikidata", async () => {
+  const input = { action: "companies", companyName: "Example" };
+  const provider = vi.fn(async () => Response.json({ search: [] }));
+  const context = { config: config({ FEATURE_COMPANY_SEARCH: "true" }), userId: "test-user" };
+  await expect(findCompanies(input, { config: config(), userId: "test-user" }, provider)).rejects.toMatchObject({ status: 404 });
+  await expect(findCompanies(input, { config: context.config }, provider)).rejects.toMatchObject({ status: 401 });
+  await expect(findCompanies({ ...input, fullName: "Alex Morgan" }, context, provider)).rejects.toMatchObject({ status: 400 });
+  expect(provider).not.toHaveBeenCalled();
+  await expect(findCompanies(input, context, provider)).resolves.toMatchObject({ candidates: [] });
+  expect(provider).toHaveBeenCalledTimes(1);
 });
 
 it("applies release policy in the shared service before any network operation", async () => {

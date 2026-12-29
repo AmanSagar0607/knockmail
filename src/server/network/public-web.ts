@@ -67,7 +67,7 @@ function pinnedGet(url: URL, address: { address: string; family: number }, signa
         return;
       }
       if ((response.headers["content-encoding"] && response.headers["content-encoding"] !== "identity") ||
-        !/^(text\/html|application\/xhtml\+xml|text\/plain)(?:;|$)/.test(contentType)) {
+        !/^(text\/html|application\/xhtml\+xml|text\/plain|application\/xml|text\/xml)(?:;|$)/.test(contentType)) {
         finish(new PublicWebError("unsupported"));
         response.destroy();
         return;

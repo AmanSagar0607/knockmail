@@ -1,10 +1,12 @@
 import robotsParser from "robots-parser";
+import { renderBlocks, sitemapLinks, type MarkdownBlock } from "./crawl4ai";
 import { HttpError } from "../http";
 import { assertPublicUrl, CRAWLER_AGENT, createPublicTransport, PublicWebError, type PublicTransport } from "./public-web";
 
-export type SitePage = { url: string; body: string; observedAt: string };
+export type SitePage = { url: string; body: string; observedAt: string; blocks?: MarkdownBlock[] };
 export async function crawlPublicSite(domain: string, signal: AbortSignal, options: {
   pageLimit: number; depthLimit: number;
+  crawl4ai?: boolean;
   visit: (page: SitePage) => { links: string[]; preferred?: string };
   transport?: PublicTransport; now?: () => Date; fallbackOnFailure?: boolean; allowEmptyReport?: boolean;
 }) {
@@ -16,6 +18,8 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
   const lastAccess = new Map<string, number>();
   const sourcesChecked: { url: string; observedAt: string }[] = [];
   const limitations = new Set<string>();
+  const pending: { block: MarkdownBlock; url: string; observedAt: string }[] = [];
+  let mapped = false;
   const permitted = async (url: URL) => {
     if (!robots.has(url.origin)) {
       let policy: ReturnType<typeof robotsParser> | null = null;
@@ -73,11 +77,32 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
         if (!sourcesChecked.some(source => source.url === page.url)) {
           const observedAt = now().toISOString();
           sourcesChecked.push({ url: page.url, observedAt });
-          const extracted = options.visit({ url: page.url, body: page.body, observedAt });
+          const blocks: MarkdownBlock[] | undefined = options.crawl4ai ? [] : undefined;
+          const extracted = options.visit({ url: page.url, body: page.body, observedAt, blocks });
+          for (const block of blocks ?? []) {
+            if (pending.length < 100) pending.push({ block, url: page.url, observedAt });
+          }
           if (current.depth < depthLimit) {
             for (const link of extracted.links.slice(0, 12)) enqueue(link, current.depth + 1);
             const priority = queue.findIndex(item => item.url === extracted.preferred);
             if (priority > 0) queue.unshift(...queue.splice(priority, 1));
+            if (options.crawl4ai && !mapped && current.depth === 0 && queue.length < pageLimit - 1) {
+              mapped = true;
+              try {
+                const declared = robots.get(homeOrigin)?.getSitemaps() ?? [];
+                const sitemap = new URL("/sitemap.xml", homeOrigin);
+                for (const entry of declared.slice(0, 8)) {
+                  if (!entry.startsWith(homeOrigin + "/") || !/^\/[-a-z0-9_/]*sitemap[-a-z0-9_]*\.xml$/i.test(entry.slice(homeOrigin.length))) continue;
+                  sitemap.pathname = entry.slice(homeOrigin.length);
+                  break;
+                }
+                const map = await transport(sitemap, { signal, beforeRequest: permitted });
+                assertPublicUrl(new URL(map.url), domain);
+                if (map.status === 200 && /^(application\/xml|text\/xml|text\/plain)/.test(map.contentType)) {
+                  for (const link of sitemapLinks(map.body, domain)) enqueue(link, 1);
+                }
+              } catch { /* Optional sitemap failure leaves the normal queue intact. */ }
+            }
           }
         } else skipPage("Duplicate destination");
       }
@@ -96,6 +121,21 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
   }
   if (signal.aborted && !sourcesChecked.length) throw new HttpError(408, "The search timed out. Try again later.");
   if (!options.allowEmptyReport && !sourcesChecked.length && failed) throw new HttpError(503, "Public company pages could not be checked. Check the official domain or try again later.");
+  if (pending.length && !signal.aborted) {
+    try {
+      const lines = await renderBlocks(pending.map(item => item.block), signal);
+      for (const [index, line] of lines.entries()) {
+        if (!line) continue;
+        const { url, observedAt } = pending[index];
+        const safe = line.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+        options.visit({ url, observedAt, body: "<p>" + safe + "</p>" });
+      }
+      limitations.add("Crawl4AI checked contact text split across inline formatting on the listed pages.");
+    } catch {
+      failed = true;
+      limitations.add("Local Markdown extraction was unavailable. Standard page results are included.");
+    }
+  }
   const pageLimitReached = attemptedPages >= pageLimit && queue.length > 0;
   if (failed || signal.aborted) limitations.add("Some pages were unavailable or could not be checked within the search limits.");
   if (pageLimitReached) limitations.add(`The ${pageLimit === 5 ? "five" : pageLimit === 8 ? "eight" : pageLimit}-page search limit was reached. Other public pages may contain additional information.`);

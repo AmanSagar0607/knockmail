@@ -28,6 +28,6 @@ export async function searchDomain(raw: unknown, context: {
   try { store.consumeDomainSearchQuota(domain, context.userId, context.caller); }
   finally { store.close(); }
   active++;
-  try { return await runDomainSearch(domain, signal, dependencies); }
+  try { return await runDomainSearch(domain, signal, { crawl4ai: process.env.CRAWL4AI_ENABLED === "true", ...dependencies }); }
   finally { active--; }
 }

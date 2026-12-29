@@ -27,7 +27,7 @@ Without a trusted proxy there is no per-IP application limit. Put connection lim
 
 The /admin page provides a browser console for listing signups, CSV export, removal and persistent release switching. Enter ADMIN_EXPORT_TOKEN into the password field; it stays in tab memory only and is cleared by sign-out/reload. No token is embedded in the page. JSON record listing is paginated at25 rows and requires the same bearer authorization as CSV.
 
-Authenticated GET/PATCH /api/admin/settings reads or changes waitlist/public/maintenance mode. PATCH requires the current version; stale saves return409. Changes persist in SQLite and apply on the next server request. Environment maintenance/private-beta pins override stored settings. Environment feature flags remain server-controlled. Admin-selected maintenance can be reversed from settings while export/removal stay paused. Public currently means a preview homepage, never a working finder.
+Authenticated GET/PATCH /api/admin/settings reads or changes waitlist/public/maintenance mode. PATCH requires the current version; stale saves return409. Changes persist in SQLite and apply on the next server request. Environment maintenance/private-beta pins override stored settings. Environment feature flags remain server-controlled. Admin-selected maintenance can be reversed from settings while export/removal stay paused. Public/public_beta mode shows the public hero when the finder is enabled. Its Open email finder link enters the login-protected tool; independent feature flags and service policies still control access.
 
 Send `Authorization: Bearer <secret>` to `GET /api/admin/waitlist` for CSV. Never place the token in a query string. CSV fields are quoted and formula introducers escaped. Responses disable caching. `DELETE /api/admin/waitlist` with JSON `{ "email": "person@example.com" }` and the same bearer removes a signup; repeated removal is safe. Delete operations require application/json. Maintenance denies both endpoints.
 
@@ -65,3 +65,9 @@ Email verification is available at /email-verifier when FEATURE_EMAIL_VERIFIER i
 Authentication shares the existing WAITLIST_DB_PATH SQLite file. Keep BETTER_AUTH_SECRET stable and private across restarts. Set BETTER_AUTH_URL or APP_ORIGIN to the canonical deployment origin; use HTTPS for production. For local setup, run pnpm setup:local before pnpm dev. This creates missing local credentials and migrates authentication tables without replacing existing records or release settings. It honors development environment-file precedence and preserves nonempty credentials; short credentials fail setup. It never prints credentials. For deployment migrations, use npx auth migrate with the intended deployment environment and database before serving requests. No verification or password-reset emails are configured. Auth pages/API are independent of FEATURE_AUTH and remain reachable in waitlist mode.
 
 Run pnpm test:e2e:auth for isolated signup/login/signout and route-protection browser tests. The test harness migrates a separate database and generates its own ephemeral secret; it does not create users in the application database.
+
+### Account profile and password settings
+
+Signed-in users can edit their name and change their password at /account. Password changes require the current password and sign out other sessions while keeping the current browser signed in. The email address is read-only. These actions use Better Auth built-in endpoints and require no additional migration.
+
+Run pnpm test:account:local with the localhost:3000 instance running to exercise profile persistence and password changes. It creates a unique temporary test account, verifies another test session is revoked and removes only that account and its auth records.

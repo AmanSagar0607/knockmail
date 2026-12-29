@@ -1,12 +1,22 @@
 # Email discovery
 
+## Optional Google snippets
+
+The signed-in finder sends a normalized name and confirmed company domain to HasData only when the checkbox is selected and a server-only HASDATA_API_KEY is configured. Leave the value empty to disable it. Use a dedicated free account without paid upgrades. The app cannot check the provider plan or see other clients’ usage.
+
+One [Google SERP Light](https://docs.hasdata.com/apis/google-serp/serp-light) GET runs alongside the existing website lookup with a 6.5-second deadline, no redirects, no retries, a 512,000-byte response cap and at most ten organic results. In addition to finder quotas, the shared SQLite database allows six attempts per fixed 24-hour window from first use. Failures count. This bounds usage to at most 192 attempts over 31 days with a persistent database. Other databases, the Python tutorial and external clients do not share this counter.
+
+Only HTTPS sources on the confirmed host or its www variant qualify. The snippet must contain one explicit address on the exact domain and an independent full name in the same passage. A compatible local part narrows the match. No addresses are generated. Snippet-only candidates use search_snippet and remain mailbox unchecked. A linked page does not count as crawled unless the website crawler separately checked it. Provider failure preserves available website and profile results.
+
+## Website discovery
+
 The first finder increment is implemented at /email-finder. It checks a bounded set of public company pages for a published address beside the requested full name. It runs without an LLM, a paid search provider or a contact database. A search with no matching evidence is a valid outcome.
 
 ## Enable the finder
 
 For an isolated local preview, run npm run preview:discovery and open http://localhost:3102/email-finder. It builds the app, initializes a separate data/discovery-preview.sqlite database and opens the login flow. It does not modify the existing waitlist instance. Its generated auth secret lasts for that preview process, so restarting requires logging in again. This preview uses a compiled artifact with development policy for local HTTP.
 
-Set FEATURE_EMAIL_FINDER=true and use public_beta or public release mode. The homepage then routes to /email-finder. A persisted admin release setting takes precedence over ordinary environment modes. Maintenance and private-beta environment pins continue to deny discovery. Waitlist mode denies the finder page and its internal endpoint.
+Set FEATURE_EMAIL_FINDER=true and use public_beta or public release mode. The homepage then shows the public paper-envelope hero with an Open email finder link to /email-finder. The finder remains login protected. A persisted admin release setting takes precedence over ordinary environment modes. Maintenance and private-beta environment pins continue to deny discovery. Waitlist mode denies the finder page and its internal endpoint.
 
 The shared workspace's Better Auth integration requires login. Initialize the existing account tables and use the configured auth secret and origin as described in [operations](OPERATIONS.md). Authentication and the finder flag do not grant private-beta admission.
 
@@ -14,7 +24,11 @@ Production discovery requires an HTTPS APP_ORIGIN and PRIVACY_CONTACT_EMAIL. Kee
 
 ## Input and results
 
-The form accepts a full name and an official company domain. A company name can be entered first, then the form requests its official domain. Automatic company resolution is unavailable.
+The finder accepts a full name and a confirmed domain. Manual entry works independently of company search.
+
+With FEATURE_COMPANY_SEARCH=true and the finder enabled, choose Search companies on /email-finder. Find domains sends only a company name through the authenticated POST /api/email-finder companies action. It shares finder quotas and consumes one search. Wikidata receives the company name and matching item IDs. No contact search runs until the user reviews a domain and submits Find email.
+
+Two fixed-host requests within eight seconds check up to five English search hits and their Wikidata claims (4 MB per response). The first eligible website (P856) per recognized organization (direct P31) yields a suggestion. End-dated and deprecated claims are skipped. Domains are normalized, deduplicated and filtered against operator suppression. The source link and lookup time describe Wikidata, not a live website check. Ambiguous, incomplete or outdated listings are possible. No local company index or query history is created.
 
 Only HTTPS root domains are accepted. Credentials, paths, queries, ports, IP literals and local hostnames are rejected. Internationalized domains are converted to ASCII. Name comparisons support Unicode and combining marks. The first extractor returns ASCII email addresses.
 

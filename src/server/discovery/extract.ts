@@ -1,8 +1,10 @@
-import { parse, type DefaultTreeAdapterMap } from "parse5";
+import { parse, serialize, type DefaultTreeAdapterMap } from "parse5";
+import type { MarkdownBlock } from "../network/crawl4ai";
 import { assertPublicUrl } from "../network/public-web";
 import { inspectSyntax } from "../verification/schema";
 
 type Node = DefaultTreeAdapterMap["node"];
+export { canonical, emailPattern };
 type Element = DefaultTreeAdapterMap["element"];
 const ignored = new Set(["script", "style", "template", "noscript", "svg"]);
 const boundary = new Set(["article", "li", "tr", "dd", "address"]);
@@ -13,7 +15,22 @@ const attr = (node: Element, key: string) => node.attrs.find(item => item.name =
 const hiddenContent = (node: Element) => ignored.has(node.tagName) || node.attrs.some(item => item.name === "hidden" || item.name === "inert" || (item.name === "aria-hidden" && item.value === "true")) ||
   /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test(attr(node, "style") ?? "");
 
-function extractContacts(html: string, pageUrl: string, fullName: string | null, domain: string) {
+// Preserve block boundaries and exclude hidden content before local conversion.
+function inlineText(node: Node, depth = 0): string | undefined {
+  if (depth > 10) return;
+  if (node.nodeName === "#text" && "value" in node) return node.value;
+  if (!element(node) || hiddenContent(node) ||
+      (depth && !["span", "b", "i", "em", "strong", "wbr", "small", "code"].includes(node.tagName))) return;
+  let value = "";
+  for (const child of node.childNodes) {
+    const part = inlineText(child, depth + 1);
+    if (part === undefined || value.length + part.length > 700) return;
+    value += part;
+  }
+  return value;
+}
+
+function extractContacts(html: string, pageUrl: string, fullName: string | null, domain: string, blocks?: MarkdownBlock[]) {
   const domainSearch = fullName === null;
   const hidden = (node: Element) => hiddenContent(node) || (!domainSearch && ["nav", "footer"].includes(node.tagName));
   const document = parse(html);
@@ -91,6 +108,14 @@ function extractContacts(html: string, pageUrl: string, fullName: string | null,
     const { node, depth, linksOnly } = queue.pop()!;
     if (depth > 64 || (element(node) && hiddenContent(node))) continue;
     const skipContacts = linksOnly || (element(node) && hidden(node));
+    if (blocks && blocks.length < 30 && !skipContacts && element(node) &&
+        ["p", "address", "li", "div", "article", "td"].includes(node.tagName) && node.childNodes.some(element)) {
+      const visible = inlineText(node)?.replace(/\s+/g, " ").trim();
+      if (visible && visible.split("@").length === 2 && visible.match(emailPattern) && !text(node).match(emailPattern)) {
+        const fragment = serialize(node);
+        if (fragment.length <= 4096) blocks.push({ html: fragment, visible });
+      }
+    }
     const candidates = skipContacts ? [] : element(node) ? mailto(node) : "value" in node ? node.value.match(emailPattern) ?? [] : [];
     for (const candidate of candidates) {
       if (++examined > 200) break;
@@ -119,9 +144,9 @@ function extractContacts(html: string, pageUrl: string, fullName: string | null,
   };
 }
 
-export function extractPublicContacts(html: string, pageUrl: string, fullName: string, domain: string) {
-  return extractContacts(html, pageUrl, fullName, domain);
+export function extractPublicContacts(html: string, pageUrl: string, fullName: string, domain: string, blocks?: MarkdownBlock[]) {
+  return extractContacts(html, pageUrl, fullName, domain, blocks);
 }
-export function extractDomainContacts(html: string, pageUrl: string, domain: string) {
-  return extractContacts(html, pageUrl, null, domain);
+export function extractDomainContacts(html: string, pageUrl: string, domain: string, blocks?: MarkdownBlock[]) {
+  return extractContacts(html, pageUrl, null, domain, blocks);
 }

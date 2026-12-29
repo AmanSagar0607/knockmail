@@ -81,11 +81,55 @@
     .paper-home :is(.home-steps li,.paper-desk,.paper-questions details,.home-closing > p) {
       animation:mail-arrive linear both; animation-timeline:view(); animation-range:entry 0% entry 65%;
     }
-    .paper-home .home-letters { animation:mail-depart linear both; animation-timeline:view(); animation-range:exit 0% exit 100%; }
   }
 }
 @keyframes mail-arrive { from { opacity:0; translate:0 40px; } to { opacity:1; translate:0 0; } }
-@keyframes mail-depart { to { translate:0 -55px; } }
+.sort-flight, .sort-skip, .sort-hint { display:none; }
+[data-sorting] .sort-hint {
+  display:block; position:absolute; top:4%; width:100%; text-align:center;
+  font-size:14px; opacity:calc(1 - var(--progress) * 32);
+}
+[data-sorting] .folio { opacity:clamp(0,calc((var(--progress) - .08) * 14),1); }
+[data-sorting] .home-letter:nth-child(2) .folio { opacity:var(--reveal); }
+@media(max-width:700px) {
+  [data-sorting] .home-letter:nth-child(2) .folio { opacity:clamp(0,calc((var(--progress) - .2) * 14),1); }
+  [data-sorting] .home-letter:last-child .folio { opacity:var(--reveal); }
+}
+.sort-track[data-sorting] { margin:6vh 0 60px; }
+.sort-track[data-sorting]::after { content:""; display:block; height:180svh; }
+[data-sorting] .sort-stage {
+  position:sticky; top:clamp(56px,calc(50svh - 12vw),34svh);
+  isolation:isolate; padding-bottom:65px;
+}
+.paper-home [data-sorting] .home-letters { margin-block:0; }
+.paper-home [data-sorting] .home-letter { animation:none; }
+[data-sorting] .mail-stack { opacity:var(--reveal,0); }
+[data-sorting]:not([data-sorted]) .sort-flight {
+  display:block; position:absolute; inset:0; pointer-events:none;
+  opacity:calc(1 - var(--reveal,0));
+}
+.sort-sheet {
+  position:absolute; left:50%; top:0; aspect-ratio:1.96;
+  container-type:inline-size; transform-style:preserve-3d;
+}
+.sort-sheet .mail-paper {
+  transform:none; transition:none; transform-style:preserve-3d;
+  box-shadow:0 1px #aaa59b, 0 3px #eeeae0, 0 4px #bdb8b0, 3px 10px 16px #201b1638;
+}
+[data-sorting]:not([data-sorted]) .sort-skip {
+  display:block; position:absolute; bottom:0; left:50%; translate:-50% 0;
+  font-size:13px; font-weight:500; padding:10px 16px; cursor:pointer;
+  border-bottom:2px solid var(--border);
+}
+.sort-skip::after {
+  content:""; position:absolute; inset:auto 0 -2px; height:2px; background:var(--sun);
+  transform:scaleX(var(--progress)); transform-origin:left;
+}
+.sort-skip:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:4px; }
+@media(max-width:700px) {
+  [data-sorting] .sort-stage { top:15svh; }
+  .paper-home [data-sorting] .home-letters { row-gap:42px; }
+}
 
 body:has(.paper-home) .site-header { position:relative; }
 @media(min-width:961px) {

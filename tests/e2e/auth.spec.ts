@@ -14,7 +14,7 @@ test("protects pages and API against absent and forged sessions", async ({ page,
 
 test("signup, protected navigation, signout and login retain server session rules", async ({ page }) => {
   const email = "auth-" + Date.now() + "@example.com";
-  await page.goto("/signup?next=/email-finder");
+  await page.goto("/signup");
   await page.getByLabel("Name", {exact:true}).fill("Taylor Morgan");
   await page.getByLabel("Email", {exact:true}).fill(email);
   await page.getByLabel("Password", {exact:true}).fill("Test-password-42!");
@@ -23,14 +23,17 @@ test("signup, protected navigation, signout and login retain server session rule
   await expect(page.getByRole("heading", {name:"Find your next introduction."})).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", {name:"Find your next introduction."})).toBeVisible();
-  await page.getByRole("link", {name:"Account",exact:true}).click();
-  await expect(page.getByRole("heading", {name:"You’re in, Taylor Morgan."})).toBeVisible();
+  await page.getByRole("button", {name:"Account menu",exact:true}).click();
+  await page.getByRole("menuitem", {name:"My account",exact:true}).click();
+  await expect(page.getByRole("heading", {name:"Account settings"})).toBeVisible();
   await page.goto("/login");
-  await expect(page).toHaveURL(/\/account$/);
+  await expect(page).toHaveURL(/\/email-finder$/);
+  await page.goto("/account");
   await page.getByRole("button", {name:"Sign out",exact:true}).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/account");
   await expect(page).toHaveURL(/\/login/);
+  await page.goto("/login");
   await page.getByLabel("Email", {exact:true}).fill(email);
   await page.getByLabel("Password", {exact:true}).fill("wrong-password");
   await page.getByRole("button", {name:"Log in",exact:true}).click();
@@ -38,12 +41,12 @@ test("signup, protected navigation, signout and login retain server session rule
   await expect(page.getByLabel("Email", {exact:true})).toHaveValue(email);
   await page.getByLabel("Password", {exact:true}).fill("Test-password-42!");
   await page.getByRole("button", {name:"Log in",exact:true}).click();
-  await expect(page).toHaveURL(/\/account$/);
+  await expect(page).toHaveURL(/\/email-finder$/);
 });
 
 test("rejects external redirect targets and reflows auth forms in both themes", async ({ page }) => {
   await page.goto("/login?next=https://evil.example");
-  await expect(page.getByRole("link", {name:"Create an account",exact:true})).toHaveAttribute("href", "/signup?next=%2Faccount");
+  await expect(page.getByRole("link", {name:"Create an account",exact:true})).toHaveAttribute("href", "/signup?next=%2Femail-finder");
   for (const route of ["login", "signup"]) {
     await page.goto("/" + route);
     for (const theme of ["light", "dark"]) {

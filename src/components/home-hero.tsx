@@ -6,7 +6,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { SiteHeader } from "./site-header";
 import { SiteFooter } from "./site-footer";
 import { MailStack } from "./mail-stack";
+import { MailSorter } from "./mail-sorter";
 
+const titles = ["Hello there.", "A clue.", "Let’s talk."];
 const steps = [
   { number: "01", title: "Start with a name.", text: "Bring a full name and a company domain. Not sure of the domain? Confirm the company before you search." },
   { number: "02", title: "Follow the source.", text: "Look for a published address alongside the name. Review the public pages, checked dates and search limitations." },
@@ -21,13 +23,15 @@ export function HomeHero({ githubUrl }: { githubUrl?: string }) {
       <div className="home-introduction"><div><p>Find published professional email addresses.<br className="hidden sm:block" /> See the source. Make your next introduction.</p>
         <div className="home-actions"><Link href="/email-finder" className={buttonVariants({ className: "home-primary" })}>Open email finder <ArrowRightIcon aria-hidden="true" /></Link><a href="#home-how" className="home-how-link">How it works <span aria-hidden="true">↓</span></a></div>
       </div><p className="home-side-note"><a href="#questions">Questions ↓</a></p></div>
+      <MailSorter titles={titles}>
       <div className="home-letters" role="group" aria-label="Open a letter to explore each step">
-        {["Hello there.", "A clue.", "Let’s talk."].map((title, index) =>
+        {titles.map((title, index) =>
           <button type="button" className="home-letter" key={title} aria-pressed="false" aria-label={"Open letter " + steps[index].number + " — " + steps[index].title}>
             <span className="folio"><b>{steps[index].number}</b> {["Find a person", "Check the source", "Reach out"][index]}</span>
             <MailStack number={steps[index].number} title={title} />
           </button>)}
       </div>
+      </MailSorter>
       <div className="home-footnote"><span>Real sources. Clear limitations.</span><span>Professional email discovery, with context.</span></div>
     </section>
     <section id="home-how" className="home-how page-container" aria-labelledby="home-how-heading">

@@ -1,14 +1,58 @@
 import { test, expect } from "@playwright/test";
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, baseURL }) => {
   const response = await page.request.post("/api/auth/sign-up/email", {
-    headers: { origin: "http://localhost:3102" },
+    headers: { origin: baseURL! },
     data: { name: "Discovery Test", email: `discovery-${crypto.randomUUID()}@example.org`, password: "Discovery-test-password-42!" },
   });
   expect(response.ok()).toBe(true);
 });
 
 const checkedAt = "2026-12-29T12:00:00.000Z";
+test("searches by company alone and requires a separate finder submission", async ({ page }) => {
+  const requests: unknown[] = [];
+  await page.route("**/api/email-finder", route => {
+    requests.push(route.request().postDataJSON());
+    return route.fulfill({ json: { checkedAt, candidates: [{
+      name: "Example Company", description: "Software company", domain: "example.org",
+      source: "https://www.wikidata.org/wiki/Q123#P856",
+    }] } });
+  });
+  await page.goto("/email-finder");
+  await page.getByLabel("Full name", { exact: true }).fill("Alex Morgan");
+  await page.getByRole("button", { name: "Search companies" }).click();
+  const input = page.getByLabel("Company name", { exact: true });
+  await input.fill("Example");
+  await input.press("Enter");
+  const use = page.getByRole("button", { name: "Use domain example.org" });
+  await expect(use).toBeVisible();
+  for (const theme of ["dark", "light"]) {
+    await page.evaluate(value => { document.documentElement.classList.remove("dark", "light"); document.documentElement.classList.add(value); }, theme);
+    for (const width of [1366, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  }
+  await use.press("Enter");
+  await expect(page.getByLabel("Official company domain", { exact: true })).toHaveValue("example.org");
+  await expect(page.getByLabel("Full name", { exact: true })).toHaveValue("Alex Morgan");
+  expect(requests).toEqual([{ action: "companies", companyName: "Example" }]);
+});
+test("company lookup distinguishes service failure from no match and preserves manual entry", async ({ page }) => {
+  await page.goto("/email-finder");
+  await page.getByRole("button", { name: "Search companies" }).click();
+  const input = page.getByLabel("Company name", { exact: true });
+  await input.fill("Example");
+  await page.route("**/api/email-finder", route => route.fulfill({ status: 503, json: {} }), { times: 1 });
+  await input.press("Enter");
+  await expect(page.getByText(/Company lookup is unavailable/)).toBeVisible();
+  await expect(input).toHaveValue("Example");
+  await page.route("**/api/email-finder", route => route.fulfill({ json: { checkedAt, candidates: [] } }));
+  await input.press("Enter");
+  await expect(page.getByText(/No matching website found/)).toBeVisible();
+  await page.getByRole("button", { name: "Back to email finder" }).click();
+  await expect(page.getByLabel("Official company domain", { exact: true })).toBeEditable();
+});
 const found = {
   status: "found", query: { fullName: "Alex Morgan", domain: "example.org" }, checkedAt,
   sourcesChecked: [{ url: "https://example.org/team/alex", observedAt: checkedAt }],
@@ -37,6 +81,27 @@ test("real route asks for a company domain and the homepage opens the finder", a
   await expect(page.getByLabel("Confirm the official domain")).toBeFocused();
   const foreign = await request.post("/api/email-finder", { headers: { origin: "https://other.example" }, data: { fullName: "Alex Morgan", companyName: "Example Co" } });
   expect(foreign.status()).toBe(403);
+});
+
+test("Google snippets require selection and show separate evidence", async ({ page }) => {
+  const bodies: Record<string, unknown>[] = [];
+  await page.route("**/api/email-finder", route => {
+    bodies.push(route.request().postDataJSON());
+    const item = found.results[0];
+    return route.fulfill({ json: { ...found, hasData: { checked: 3, matched: 1 }, results: [{
+      ...item, discoveryMethod: "search_snippet", evidence: [{ ...item.evidence[0], snippet: true }],
+    }] } });
+  });
+  await page.goto("/email-finder");
+  await fillSearch(page);
+  const toggle = page.getByRole("checkbox", { name: /Google snippets/ });
+  await expect(toggle).not.toBeChecked();
+  await toggle.press("Space");
+  await page.getByRole("button", { name: "Find email", exact: true }).click();
+  await expect(page.getByText("Google snippet only")).toBeVisible();
+  await expect(page.getByText("Mailbox not checked", { exact: true })).toBeVisible();
+  expect(bodies).toEqual([{ fullName: "Alex Morgan", domain: "example.org", hasData: true }]);
+  expect(await page.content()).not.toContain("e2e-placeholder");
 });
 
 test("shows evidence and separate checks, supports copy, and reflows in both themes", async ({ page, context }) => {

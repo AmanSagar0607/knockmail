@@ -4,6 +4,9 @@ import { HttpError } from "../http";
 import { openWaitlist } from "../waitlist/store";
 import { discoverySchema } from "./schema";
 import { runDiscovery } from "./engine";
+import { lookupCompanies } from "./companies";
+import { searchSnippets } from "./hasdata";
+import { z } from "zod";
 
 export class DiscoveryInputError extends HttpError {
   constructor(message: string, public field: string) { super(400, message); }
@@ -11,9 +14,25 @@ export class DiscoveryInputError extends HttpError {
 let active = 0;
 
 // Every adapter must call this entrypoint so release policy and persistent quotas apply equally.
-export async function findProfessionalEmail(raw: unknown, context: {
+type Context = {
   config: AppConfig; userId?: string; caller?: string; signal?: AbortSignal;
-}, dependencies?: Parameters<typeof runDiscovery>[2]) {
+};
+
+const companyQuery = z.object({
+  action: z.literal("companies"),
+  companyName: z.string().trim().min(2).max(100).regex(/^[\p{L}\p{M}\p{N} &'’.,()+-]+$/u),
+}).strict();
+
+export async function findCompanies(raw: unknown, context: Context, request?: typeof fetch) {
+  if (!featureAvailable(context.config, "COMPANY_SEARCH")) throw new HttpError(404, "Company search is unavailable.");
+  if (!context.userId) throw new HttpError(401, "Log in to search companies.");
+  const query = companyQuery.safeParse(raw);
+  if (!query.success) throw new DiscoveryInputError("Enter a company name only.", "companyName");
+  return withQuota(context, undefined, signal =>
+    lookupCompanies(query.data.companyName, context.config.discoveryBlockedDomains, signal, request));
+}
+
+export async function findProfessionalEmail(raw: unknown, context: Context, dependencies?: Omit<NonNullable<Parameters<typeof runDiscovery>[2]>, "snippets"> & { hasDataFetch?: typeof fetch }) {
   if (!featureAvailable(context.config, "EMAIL_FINDER")) throw new HttpError(404, "Email discovery is unavailable on this instance.");
   if (!context.userId) throw new HttpError(401, "Log in to use email discovery.");
   const parsed = discoverySchema.safeParse(raw);
@@ -22,6 +41,22 @@ export async function findProfessionalEmail(raw: unknown, context: {
   if (domain && context.config.discoveryBlockedDomains.some(blocked => domain === blocked || domain.endsWith(`.${blocked}`))) {
     throw new HttpError(403, "Discovery is unavailable for this domain.");
   }
+  return withQuota(context, domain, signal => runDiscovery(parsed.data, signal, {
+    crawl4ai: process.env.CRAWL4AI_ENABLED === "true",
+    ...dependencies,
+    snippets: async (name, target) => {
+      const key = process.env.HASDATA_API_KEY?.trim();
+      if (!key) return { checked: 0, matches: [], issue: "HasData is not configured." };
+      const store = openWaitlist(context.config.databasePath);
+      try {
+        if (!store.reserveHasData()) return { checked: 0, matches: [], issue: "The shared daily HasData limit was reached." };
+      } finally { store.close(); }
+      return searchSnippets(name, target, signal, key, dependencies?.hasDataFetch);
+    },
+  }));
+}
+
+async function withQuota<T>(context: Context, domain: string | undefined, run: (signal: AbortSignal) => Promise<T>) {
   if (active >= 2) throw new HttpError(503, "Other searches are running. Please try again shortly.");
   const signal = AbortSignal.any([context.signal ?? new AbortController().signal, AbortSignal.timeout(20_000)]);
   signal.throwIfAborted();
@@ -29,6 +64,6 @@ export async function findProfessionalEmail(raw: unknown, context: {
   try { store.consumeDiscoveryQuota(domain, context.userId, Date.now(), context.caller); }
   finally { store.close(); }
   active++;
-  try { return await runDiscovery(parsed.data, signal, dependencies); }
+  try { return await run(signal); }
   finally { active--; }
 }

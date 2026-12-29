@@ -1,0 +1,5 @@
+*.csv
+!sample.csv
+__pycache__/
+*.json
+!sample.json

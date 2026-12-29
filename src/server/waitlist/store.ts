@@ -60,6 +60,16 @@ export class WaitlistStore {
     this.consumeLimits(limits, now);
   }
 
+  reserveHasData(now = Date.now()) {
+    try {
+      this.consumeLimits([["hasdata:global:day", 6, 86_400_000]], now);
+      return true;
+    } catch (error) {
+      if (error instanceof RateLimitError) return false;
+      throw error;
+    }
+  }
+
   consumeDomainSearchQuota(domain: string, userId: string, ip?: string, now = Date.now()) {
     const minute = 60_000, hour = 60 * minute, day = 24 * hour;
     const limits: [string, number, number][] = [

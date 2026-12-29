@@ -91,6 +91,17 @@ describe("bounded discovery engine", () => {
     expect(result.results[0].evidence[0].url).toBe("https://example.org/person/42");
     expect(result.coverage).toMatchObject({ checkedPages: 3, attemptedPages: 5, incomplete: true });
   });
+  it("preserves website evidence if HasData is out of credits", async () => {
+    const fixture = fixtureTransport({ "/": profile });
+    const result = await runDiscovery({ ...person, hasData: true }, AbortSignal.timeout(5000), {
+      transport: fixture.transport, mx: async () => "present",
+      snippets: async () => ({ checked: 0, matches: [], issue: "Credit limit reached." }),
+    });
+    expect(result.results[0].discoveryMethod).toBe("publicly_found");
+    expect(result.hasData?.issue).toContain("Credit limit");
+    expect(result.coverage?.incomplete).toBe(true);
+  });
+
   it("keeps exact public profile matches when company pages and another provider fail", async () => {
     const profileFetch = vi.fn(async (url: Parameters<typeof fetch>[0]) => {
       if (String(url).includes("gitlab.com")) return new Response(null, { status: 429 });

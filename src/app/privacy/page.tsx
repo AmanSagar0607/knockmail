@@ -14,6 +14,16 @@ export const metadata = {
 
 const sections = [
   {
+    id: "google-snippets",
+    title: "Google search snippets",
+    text: "If you select Google snippets, KnockMail sends the name and confirmed domain to HasData for a Google search. These providers may retain queries under their own policies. The finder reads public result snippets and links. A snippet may be outdated and does not confirm identity or mailbox ownership. KnockMail stores a shared request count for 24 hours without names or addresses.",
+  },
+  {
+    id: "company-search",
+    title: "Company search",
+    text: "When you choose Find domains, KnockMail sends the company name to Wikidata and requests public records for matching items. Wikimedia may log these requests. KnockMail does not send your finder’s full-name field or your account information to Wikidata. Choosing a domain fills the finder form. A separate search is required to check the website.",
+  },
+  {
     id: "domain-search",
     title: "Domain search",
     text: "When domain search is enabled, the company domain you enter is used to check up to eight public pages on that website. The search returns a bounded set of published addresses with source links and timestamps. Company websites receive requests from the operator's server. Domains, fetched pages and returned addresses are not saved in application tables or logs. Results remain in browser memory until you leave or start another search. Keyed hashes of domains, account identifiers and optionally trusted IPs are used in expiring abuse-prevention counters. Domain search does not send messages or probe mailboxes. Individual verification checks require a separate action and follow the verification policy.",

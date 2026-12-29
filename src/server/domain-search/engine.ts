@@ -4,16 +4,17 @@ import { extractDomainContacts } from "../discovery/extract";
 import { crawlPublicSite } from "../network/public-site";
 import type { PublicTransport } from "../network/public-web";
 
-export type DomainSearchDependencies = { transport?: PublicTransport; now?: () => Date };
+export type DomainSearchDependencies = { transport?: PublicTransport; now?: () => Date; crawl4ai?: boolean };
 
 export async function runDomainSearch(domain: string, signal: AbortSignal, dependencies: DomainSearchDependencies = {}): Promise<DomainSearchResponse> {
   const now = dependencies.now ?? (() => new Date());
   const contacts = new Map<string, DomainContact>();
   let resultLimitReached = false;
   const report = await crawlPublicSite(domain, signal, {
+    crawl4ai: dependencies.crawl4ai,
     pageLimit: 8, depthLimit: 2, fallbackOnFailure: true, transport: dependencies.transport, now,
     visit: page => {
-      const extracted = extractDomainContacts(page.body, page.url, domain);
+      const extracted = extractDomainContacts(page.body, page.url, domain, page.blocks);
       for (const { email, excerpt } of extracted.contacts) {
         const existing = contacts.get(email);
         if (existing) {

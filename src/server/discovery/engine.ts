@@ -1,5 +1,6 @@
 import { HttpError } from "../http";
 import { searchProfiles } from "./profiles";
+import type { searchSnippets } from "./hasdata";
 import { resolveMx } from "node:dns/promises";
 import type { DiscoveryResponse, MxStatus } from "@/lib/discovery";
 import { abortable, type PublicTransport } from "../network/public-web";
@@ -17,6 +18,8 @@ export async function checkMx(domain: string, signal: AbortSignal): Promise<MxSt
 }
 
 export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, dependencies?: {
+  crawl4ai?: boolean;
+  snippets?: (name: string, domain: string) => ReturnType<typeof searchSnippets>;
   profileFetch?: typeof fetch; transport?: PublicTransport; mx?: typeof checkMx; now?: () => Date;
 }): Promise<DiscoveryResponse> {
   const now = dependencies?.now ?? (() => new Date());
@@ -30,13 +33,17 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
     return response;
   }
   const domain = input.domain;
+  const snippets = input.hasData && dependencies?.snippets
+    ? dependencies.snippets(input.fullName, domain).catch(() => ({ checked: 0, matches: [], issue: "HasData is unavailable." }))
+    : undefined;
   const results = new Map<string, { email: string; evidence: DiscoveryResponse["results"][number]["evidence"] }>();
   const profiles = input.publicProfiles ? Promise.all((["GitHub", "GitLab"] as const).map(provider =>
     searchProfiles(provider, input.fullName, domain, signal, dependencies?.profileFetch))) : undefined;
   const report = await crawlPublicSite(domain, signal, {
-    allowEmptyReport: !!profiles, pageLimit: 5, depthLimit: 2, transport: dependencies?.transport, now,
+    crawl4ai: dependencies?.crawl4ai,
+    allowEmptyReport: !!profiles || !!snippets, pageLimit: 5, depthLimit: 2, transport: dependencies?.transport, now,
     visit: page => {
-      const extracted = extractPublicContacts(page.body, page.url, input.fullName, domain);
+      const extracted = extractPublicContacts(page.body, page.url, input.fullName, domain, page.blocks);
       for (const { email, excerpt } of extracted.contacts) {
         const result = results.get(email) ?? { email, evidence: [] };
         if (!result.evidence.some(item => item.url === page.url)) result.evidence.push({ url: page.url, observedAt: page.observedAt, excerpt });
@@ -47,7 +54,7 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
   });
   if (profiles) {
     const reports = await profiles;
-    if (!report.sourcesChecked.length && !reports.some(source => source.checked || source.status === "checked")) {
+    if (!snippets && !report.sourcesChecked.length && !reports.some(source => source.checked || source.status === "checked")) {
       throw new HttpError(503, "No sources were available. Please try again later.");
     }
     response.profiles = [];
@@ -61,10 +68,25 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
     }
     response.limitations.push("Public profiles are self-reported. An exact name and email domain cannot establish current employment.");
   }
+  if (snippets) {
+    const { matches, checked, issue } = await snippets;
+    response.hasData = { checked, matched: matches.length, issue };
+    if (issue && !report.sourcesChecked.length && !response.profiles?.some(source => source.checked || source.status === "checked")) {
+      throw new HttpError(503, "Company pages were unavailable. " + issue);
+    }
+    for (const { email, url, excerpt } of matches) {
+      const item = results.get(email) ?? { email, evidence: [] };
+      if (!item.evidence.some(source => source.url === url)) {
+        item.evidence.push({ url, excerpt, observedAt: now().toISOString(), snippet: true });
+      }
+      results.set(email, item);
+    }
+    if (matches.length) response.limitations.push("Google snippets can be stale. Check the linked page before relying on a match.");
+  }
   response.sourcesChecked = report.sourcesChecked;
   response.coverage = {
     checkedPages: report.sourcesChecked.length, attemptedPages: report.attemptedPages,
-    skippedPages: report.skippedPages, pageLimit: report.pageLimit, incomplete: report.incomplete || !!response.profiles?.some(source => source.status !== "checked"),
+    skippedPages: report.skippedPages, pageLimit: report.pageLimit, incomplete: report.incomplete || !!response.hasData?.issue || !!response.profiles?.some(source => source.status !== "checked"),
   };
   response.limitations.push(...report.limitations);
   const mailDomains = [...new Set([...results.values()].map(result => result.email.split("@")[1]))].slice(0, 5);
@@ -73,10 +95,11 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
   response.checkedAt = now().toISOString();
   response.results = [...results.values()].slice(0, 5).map(result => {
     const mx = mailChecks.get(result.email.split("@")[1]) ?? "unknown";
+    const snippetOnly = result.evidence.every(source => source.snippet);
     return {
-    ...result, domain: result.email.split("@")[1], discoveryMethod: "publicly_found", verificationStatus: "not_checked",
+    ...result, domain: result.email.split("@")[1], discoveryMethod: snippetOnly ? "search_snippet" : "publicly_found", verificationStatus: "not_checked",
     checks: { syntax: "valid", mx, mailbox: "not_checked" }, checkedAt: response.checkedAt,
-    limitations: ["The name and address appear together in a public page section. Confirm the identity using the source.",
+    limitations: [snippetOnly ? "Google showed the name and address in a snippet. The current page and identity are unconfirmed." : "The name and address appear together in a public page section. Confirm the identity using the source.",
       mx === "present" ? "Mail records exist for the company domain. This does not confirm this mailbox." :
         mx === "missing" ? "No usable mail records were found for the company domain." : "Company mail records could not be confirmed.",
       "No email was sent and no mailbox probe was performed."],

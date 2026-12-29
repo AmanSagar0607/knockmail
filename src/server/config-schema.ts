@@ -65,6 +65,7 @@ export type AppConfig = ReturnType<typeof parseConfig>;
 // Explicit implementation registry: an environment flag cannot launch missing code.
 export function featureAvailable(config: AppConfig, feature: Feature): boolean {
   if (config.mode === "maintenance" || !config.flags[feature]) return false;
+  if (feature === "COMPANY_SEARCH") return featureAvailable(config, "EMAIL_FINDER");
   if (feature !== "WAITLIST" && feature !== "EMAIL_FINDER" && feature !== "EMAIL_VERIFIER" && feature !== "DOMAIN_SEARCH") return false;
   if (config.production && (!config.privacyContact || !config.origin.startsWith("https://"))) return false;
   if (feature === "EMAIL_FINDER" || feature === "EMAIL_VERIFIER" || feature === "DOMAIN_SEARCH") return config.mode === "public" || config.mode === "public_beta";
