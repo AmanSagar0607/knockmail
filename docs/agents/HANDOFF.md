@@ -1,5 +1,7 @@
 # Coding-agent handoff
 
+Footer walkers now exchange animated sample messages. Click a walker or use the paper plane to replay. No mail is sent. Lint and compiled preview passed. Chromium at 320 and 1100 pixels confirmed replay, reply, pause and reduced motion. Physical mobile review pending.
+
 Landing footer adds a two-layer Open Peeps crowd with pause, offscreen suspension and reduced motion. Compiled preview and lint passed. Tested at 360 and 1100 pixels in Chromium. Physical phone review pending.
 
 Public finder homepage uses original interactive paper stacks, scroll transitions, sample evidence and FAQ. The finder remains session protected. Checked the compiled preview at 320, 390, 768, 1024 and 1366 pixels, including FAQ and letter toggles. Reduced motion, WebGL fallback and login redirect checked. Lint passed. Physical phone testing remains pending.
