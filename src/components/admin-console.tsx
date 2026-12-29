@@ -65,7 +65,7 @@ export function AdminConsole() {
       </div>
       <section className="space-y-4 border-y py-7" aria-labelledby="release-heading">
         <h2 id="release-heading" className="text-xl font-semibold">Release control</h2>
-        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">Waitlist sends visitors to /waitlisted. Public shows the product preview homepage and closes signup. Discovery is not implemented; switching modes cannot launch it. Maintenance pauses visitor operations. No redeploy needed for these settings.</p>
+        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">Waitlist sends visitors to /waitlisted. Public opens the enabled email tools and otherwise shows the product preview. Public mode closes signup. Maintenance pauses visitor operations. No redeploy is needed for mode changes.</p>
         {settings.operatorPinned && <p className="font-medium">Environment pins this instance to {settings.configuredMode}. Change APP_RELEASE_MODE and restart to unlock this control.</p>}
         <form className="flex flex-wrap items-end gap-4" onSubmit={event => {
           event.preventDefault();
@@ -77,7 +77,7 @@ export function AdminConsole() {
         }}>
           <label className="space-y-2 text-sm font-medium" htmlFor="release-mode"><span className="block">Visitor experience</span>
             <select id="release-mode" value={mode} onChange={event => setMode(event.target.value)} className="h-12 min-w-56 rounded-lg border border-foreground/60 bg-background px-3 text-foreground" disabled={busy || settings.operatorPinned}>
-              <option value="waitlist">Waitlist</option><option value="public">Public product preview</option><option value="maintenance">Maintenance</option>
+              <option value="waitlist">Waitlist</option><option value="public">Public</option><option value="maintenance">Maintenance</option>
             </select>
           </label>
           <Button type="submit" className="min-h-12" disabled={busy || settings.operatorPinned}>Save release mode</Button>

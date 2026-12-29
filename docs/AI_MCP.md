@@ -2,7 +2,7 @@
 
 Status: proposed. No KnockMail MCP server, endpoint, SDK or credentials have been configured.
 
-Phase 00 update: signup/admin handlers and release controls now exist. The implementation registry exposes no discovery/MCP capability. Waitlist endpoints are not a launched developer platform. Consult the handoff/context manifest for actual checks.
+Current update. Signup/admin handlers, release controls, an initial finder and a standalone verifier now exist. Both contact services require effective release policy, a server-validated user ID and persistent quotas. Their internal web routes validate session and origin. A developer API and MCP capability remain unavailable. Consult [discovery](DISCOVERY.md), [verification](VERIFICATION.md) and the handoff for actual scope and checks.
 
 ## Two interfaces
 

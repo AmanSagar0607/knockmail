@@ -1,6 +1,6 @@
 # Architecture
 
-Phase 00 is implemented as a TypeScript modular monolith in the existing Next.js app. src/server/config-schema.ts and config.ts own validated policy; waitlist/schema.ts and store.ts own signup/storage; http.ts bounds requests. Route handlers adapt those services. Discovery/REST/MCP modules below remain proposed.
+Phase 00 and the first bounded discovery increment are implemented as a TypeScript modular monolith in the existing Next.js app. src/server/config-schema.ts and config.ts own validated policy. waitlist/schema.ts and store.ts own signup, settings and persistent quotas. http.ts bounds input. Discovery uses discovery/service.ts for release, identity and quota policy, discovery/engine.ts for orchestration, discovery/extract.ts for public evidence and network/public-web.ts for bounded HTTPS. The finder UI and its internal route use these services. REST/MCP adapters remain proposed. See [discovery](DISCOVERY.md).
 
 ```mermaid
 flowchart TD
@@ -18,5 +18,9 @@ Proposed `src/server/` modules: config, policy, waitlist, discovery, verificatio
 Recommend SQLite on a persistent mounted volume for a single Docker instance, or PostgreSQL plus shared abuse counters for multiple hosted instances. Final choice and access packages remain pending. Ephemeral serverless disks must not store production records.
 
 DNS and network work should use the Node runtime. Long crawling/SMTP jobs may later need a bounded worker; introduce queues only when measured budgets justify them. Optional SMTP must be isolated and off by default.
+
+Email verification is implemented in src/server/verification. Its shared service enforces release, authenticated identity, suppression, SQLite quotas and concurrency before the engine runs syntax, mail routing and offline signals. network/smtp.ts owns the optional bounded SMTP state machine. It pins public IPs and retains hostname certificate verification for STARTTLS. The verifier page, internal web adapter and inline discovery UI use the same service. No message is sent. See [verification](VERIFICATION.md).
+
+Domain search is implemented in src/server/domain-search and shares network/public-site.ts and the HTML parser with discovery. It uses a distinct gate, quotas and result contract. Role labels are shared with verification through a small address-kind helper. It returns at most 25 published addresses with source evidence and never performs automatic mailbox checks. See [domain search](DOMAIN_SEARCH.md).
 
 Proposed result: email, domain, discoveryMethod, evidence[{url, observedAt}], checks{syntax,mx,mailbox}, verificationStatus, checkedAt and limitations. Avoid numerical confidence without calibration. REST and MCP must preserve the same evidence. See [security](SECURITY.md) and [AI/MCP](AI_MCP.md).

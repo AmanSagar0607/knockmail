@@ -36,7 +36,15 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts",
     ".next-e2e/types/**/*.ts",
-    ".next-e2e/dev/types/**/*.ts"
+    ".next-e2e/dev/types/**/*.ts",
+    ".next-auth-e2e/types/**/*.ts",
+    ".next-auth-e2e/dev/types/**/*.ts",
+    ".next-discovery-e2e/types/**/*.ts",
+    ".next-discovery-e2e/dev/types/**/*.ts",
+    ".next-verification-e2e/types/**/*.ts",
+    ".next-verification-e2e/dev/types/**/*.ts",
+    ".next-domain-search-e2e/types/**/*.ts",
+    ".next-domain-search-e2e/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

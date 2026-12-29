@@ -1,6 +1,6 @@
 # Product requirements
 
-Status: proposed; product features require approval under the supplied brief.
+Status: Phase 00, the first Phase 01 finder, email verification and bounded domain search are approved and implemented. The requested MVP combines these tools with account access, public evidence and release controls. See [discovery](DISCOVERY.md), [verification](VERIFICATION.md), [domain search](DOMAIN_SEARCH.md) and the [handoff](agents/HANDOFF.md) for actual scope and checks.
 
 ## Phase 00
 
@@ -12,7 +12,7 @@ Acceptance must cover concurrent duplicates creating one record, invalid input, 
 
 Input must accept full name and official domain or company name. Ambiguous company resolution must ask for confirmation. Output must include any matching email, domain, discovery method, public source URLs, checked time, independent check results and limitations. No result is a valid outcome.
 
-Discovery method must distinguish `publicly_found` from `pattern_inferred`. Verification must separately distinguish `verified`, `invalid`, `accept_all`, `unknown` and `not_checked`. Syntax/MX checks must never imply mailbox ownership or guaranteed delivery. These names are a proposed contract, not existing types.
+Discovery method must distinguish publicly_found from pattern_inferred. The current discovery implementation returns publicly_found only. The verifier implements verified, invalid, accept_all, unknown and not_checked as separate outcomes. Syntax/MX checks never establish mailbox ownership or guaranteed delivery. The UI describes verified as SMTP recipient acceptance with explicit limitations.
 
 Acceptance must cover wrong-person matches, ambiguous companies, missing MX, temporary DNS failures, accept-all servers, non-ASCII names, inferred-only results and absent public evidence. Measure quality against reviewed authorized examples; do not invent accuracy numbers.
 

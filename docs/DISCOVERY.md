@@ -1,0 +1,71 @@
+# Email discovery
+
+The first finder increment is implemented at /email-finder. It checks a bounded set of public company pages for a published address beside the requested full name. It runs without an LLM, a paid search provider or a contact database. A search with no matching evidence is a valid outcome.
+
+## Enable the finder
+
+For an isolated local preview, run npm run preview:discovery and open http://localhost:3102/email-finder. It builds the app, initializes a separate data/discovery-preview.sqlite database and opens the login flow. It does not modify the existing waitlist instance. Its generated auth secret lasts for that preview process, so restarting requires logging in again. This preview uses a compiled artifact with development policy for local HTTP.
+
+Set FEATURE_EMAIL_FINDER=true and use public_beta or public release mode. The homepage then routes to /email-finder. A persisted admin release setting takes precedence over ordinary environment modes. Maintenance and private-beta environment pins continue to deny discovery. Waitlist mode denies the finder page and its internal endpoint.
+
+The shared workspace's Better Auth integration requires login. Initialize the existing account tables and use the configured auth secret and origin as described in [operations](OPERATIONS.md). Authentication and the finder flag do not grant private-beta admission.
+
+Production discovery requires an HTTPS APP_ORIGIN and PRIVACY_CONTACT_EMAIL. Keep the site behind the existing release controls until operational launch review is complete. No deployment was performed for this increment.
+
+## Input and results
+
+The form accepts a full name and an official company domain. A company name can be entered first, then the form requests its official domain. Automatic company resolution is unavailable.
+
+Only HTTPS root domains are accepted. Credentials, paths, queries, ports, IP literals and local hostnames are rejected. Internationalized domains are converted to ASCII. Name comparisons support Unicode and combining marks. The first extractor returns ASCII email addresses.
+
+A result includes the published address, source URL, nearby text excerpt, observed timestamp and checked timestamp. Syntax, domain mail records and mailbox checks are separate. discoveryMethod is publicly_found and verificationStatus is not_checked. Mail records are checked for the email's actual domain. Null MX is missing. Temporary DNS failures are unknown.
+
+The extractor excludes scripts, templates, comments, hidden elements, navigation, footers, generic role addresses and off-domain addresses. It requires the full name in the same small content section and rejects sections with multiple addresses or multiple person headings. This is conservative association evidence. It cannot establish identity or ownership, and common names and outdated pages still require human review.
+
+Pattern inference, automatic email delivery, a developer API and MCP are unavailable. No search history or contact export is implemented. A separately gated [email verifier](VERIFICATION.md) can check a discovered address inline. It preserves the discovery evidence and offers optional mailbox probing only when enabled by the operator and selected by the user.
+
+## Request bounds
+
+| Control | Current limit |
+| --- | --- |
+| Scheme and port | HTTPS, 443 |
+| Destination hosts | Confirmed domain and its www host |
+| Search duration | 20 seconds, plus bounded request-body reading |
+| Individual network request | 4 seconds including DNS |
+| Public content pages | 5 |
+| Total HTTP requests | 12 including robots and redirects |
+| Redirects | 2 per fetched resource |
+| Response body | 384 KiB |
+| Response encoding | Identity only. Compressed responses are rejected |
+| Headers | 16 KiB |
+| Name/address candidates | At most 200 examined per page |
+| Results | At most 5 |
+| Active searches | 2 per Node process |
+| Global quota | 12 requests/minute and 200/day |
+| Target quota | 6 searches/domain/hour |
+| Account quota | 20 requests/account/hour |
+| Trusted proxy IP quota | 20 requests/IP/hour when configured |
+
+robots.txt is checked for KnockMailBot before content requests and redirect destinations. Missing robots files permit access. Fetch failures, access denials and disallowed paths deny access. Requests are paced at least one second apart per origin within a search. Declared crawl delays up to five seconds are honored. Larger delays cause the search to skip that origin.
+
+Every DNS answer must be public. Loopback, private, link-local, metadata, reserved, mapped and non-global IPv6 addresses are rejected. The HTTPS connection uses a checked IP directly, with the original hostname retained for SNI, Host and certificate verification. DNS and URL rules are rechecked for redirects. TLS verification remains enabled. These controls follow the [OWASP SSRF guidance](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html) and [Node.js HTTPS interface](https://nodejs.org/api/https.html).
+
+Shared service policy lives in src/server/discovery/service.ts. Adapters must pass a server-validated user ID and the effective release config. The internal web endpoint adds origin checks, bounded JSON input and session validation. Future adapters must authenticate before calling the same service.
+
+## Data and operational limits
+
+Search queries, raw pages and discovery results are held in memory for the request and returned to the browser. They are not saved in application storage or application logs. Account data remains governed by the account system. Quota counters contain keyed hashes of account IDs, domains and optionally trusted IPs. Counters expire within 24 hours and later signup/search attempts remove expired rows.
+
+DISCOVERY_BLOCKED_DOMAINS accepts comma-separated domains. Their subdomains are included. Restart after changing this operator suppression list. A person can report an outdated public source to the configured privacy contact. Since there is no contact index, there is no retained search result to delete.
+
+This increment targets a single Node deployment with the existing SQLite volume. Independent replicas with independent disks do not share quotas. It does not crawl social networks, solve CAPTCHAs, execute JavaScript, log in to company websites or follow arbitrary off-site links. Sites that require compression, JavaScript, slow crawl delays or deeper navigation can return no result or an unavailable response.
+
+## Verification
+
+The reviewed corpus consists of synthetic company pages and addresses under reserved example domains. Unit tests cover name association, wrong-person cards, entities, Unicode, robots, missing evidence, actual email-domain MX checks, null MX, cancellation, policy, quotas, mixed DNS answers, rebinding, private redirects, oversized/compressed bodies and persistent account requirements.
+
+Run npm test, npm run typecheck and npm run lint. Run npm run test:e2e:discovery for the authenticated browser flow and npm run test:e2e for the waitlist/public-page regressions. They use separate build caches and test databases. On Windows, KNOCKMAIL_COMPILED_TESTS=true builds and serves the test artifact to avoid intermittent Turbopack development-manifest locks. This compiled test server uses development policy for its local HTTP origin. Production policy is separately covered by configuration tests.
+
+Browser success cards use clearly synthetic evidence fixtures. They are not claims about live people or measured discovery accuracy. No precision, recall or mailbox-delivery claims have been established.
+
+Added dependencies are parse5 8.1.1, ipaddr.js 2.5.0 and robots-parser 3.1.2, all reporting MIT licenses in their installed package metadata. Exact transitive versions are recorded in pnpm-lock.yaml. Existing dependency notices remain applicable.

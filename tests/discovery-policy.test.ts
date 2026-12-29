@@ -1,0 +1,114 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { parseConfig } from "../src/server/config-schema";
+import { findProfessionalEmail } from "../src/server/discovery/service";
+import { POST, GET } from "../src/app/api/email-finder/route";
+import { WaitlistStore } from "../src/server/waitlist/store";
+import type { PublicTransport } from "../src/server/network/public-web";
+
+const sessionMock = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/auth", () => ({ auth: { api: { getSession: sessionMock } } }));
+
+let directory: string, database: string;
+beforeEach(() => {
+  sessionMock.mockResolvedValue({ user: { id: "test-user" } });
+  directory = mkdtempSync(join(tmpdir(), "knockmail-discovery-"));
+  database = join(directory, "test.sqlite");
+  vi.stubEnv("WAITLIST_DB_PATH", database);
+  vi.stubEnv("NODE_ENV", "test");
+  vi.stubEnv("APP_RELEASE_MODE", "public_beta");
+  vi.stubEnv("FEATURE_EMAIL_FINDER", "true");
+  vi.stubEnv("APP_ORIGIN", "http://localhost:3000");
+  vi.stubEnv("TRUSTED_CLIENT_IP_HEADER", "");
+  vi.stubEnv("DISCOVERY_BLOCKED_DOMAINS", "");
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+  const target = resolve(directory);
+  if (dirname(target) !== resolve(tmpdir()) || !basename(target).startsWith("knockmail-discovery-")) throw new Error("Unsafe test cleanup path");
+  rmSync(target, { recursive: true, force: true });
+});
+const config = (extra: Record<string, string> = {}) => parseConfig({
+  APP_RELEASE_MODE: "public_beta", FEATURE_EMAIL_FINDER: "true", WAITLIST_DB_PATH: database, ...extra,
+});
+const query = { fullName: "Alex Morgan", companyName: "Example Co" };
+const request = (body: unknown, origin = "http://localhost:3000") => new Request("http://localhost:3000/api/email-finder", {
+  method: "POST", headers: { "content-type": "application/json", origin }, body: JSON.stringify(body),
+});
+
+it("applies release policy in the shared service before any network operation", async () => {
+  const transport = vi.fn();
+  await expect(findProfessionalEmail({ ...query, domain: "example.org" }, { config: config({ APP_RELEASE_MODE: "waitlist" }) }, { transport })).rejects.toMatchObject({ status: 404 });
+  expect(transport).not.toHaveBeenCalled();
+});
+it("supports operator suppression without retaining queries", async () => {
+  const transport = vi.fn();
+  await expect(findProfessionalEmail({ ...query, domain: "example.org" }, {
+    config: config({ DISCOVERY_BLOCKED_DOMAINS: "example.org" }), userId: "test-user",
+  }, { transport })).rejects.toMatchObject({ status: 403 });
+  expect(transport).not.toHaveBeenCalled();
+  await findProfessionalEmail(query, { config: config(), userId: "test-user" });
+  const db = new DatabaseSync(database);
+  try {
+    expect(db.prepare("SELECT * FROM waitlist").all()).toEqual([]);
+    const counters = JSON.stringify(db.prepare("SELECT * FROM rate_limits").all());
+    expect(counters).not.toContain(query.fullName);
+    expect(counters).not.toContain(query.companyName);
+  } finally { db.close(); }
+});
+it("shares per-domain quotas across separate connections and expires them", () => {
+  const first = new WaitlistStore(database), second = new WaitlistStore(database);
+  try {
+    for (let i = 0; i < 6; i++) (i % 2 ? first : second).consumeDiscoveryQuota("example.org", "caller", 1000);
+    expect(() => first.consumeDiscoveryQuota("example.org", "caller", 1000)).toThrow();
+    expect(() => second.consumeDiscoveryQuota("different.org", "caller", 1000)).not.toThrow();
+    expect(() => first.consumeDiscoveryQuota("example.org", "caller", 3_601_001)).not.toThrow();
+  } finally { first.close(); second.close(); }
+});
+it("limits concurrent searches inside the shared service", async () => {
+  const controller = new AbortController();
+  const transport: PublicTransport = (_url, { signal }) => new Promise((_resolve, reject) => {
+    signal.addEventListener("abort", () => reject(new Error("Canceled")), { once: true });
+  });
+  const signal = controller.signal;
+  const first = findProfessionalEmail({ ...query, domain: "example.org" }, { config: config(), userId: "test-user", signal }, { transport });
+  const second = findProfessionalEmail({ ...query, domain: "different.org" }, { config: config(), userId: "test-user", signal }, { transport });
+  await expect(findProfessionalEmail({ ...query, domain: "third.org" }, { config: config(), userId: "test-user" }, { transport })).rejects.toMatchObject({ status: 503 });
+  controller.abort();
+  const settled = await Promise.allSettled([first, second]);
+  expect(settled.every(result => result.status === "rejected")).toBe(true);
+});
+it("enforces same-origin requests, validates bodies and asks for a domain without crawling", async () => {
+  expect((await POST(request(query, "https://other.example"))).status).toBe(403);
+  const response = await POST(request(query));
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(await response.json()).toMatchObject({ status: "needs_domain", results: [] });
+  expect((await POST(request({ ...query, fullName: "" }))).status).toBe(400);
+  expect((await POST(request({ ...query, url: "https://example.org/" }))).status).toBe(400);
+  expect((await GET()).status).toBe(405);
+  vi.stubEnv("APP_RELEASE_MODE", "maintenance");
+  expect((await POST(request(query))).status).toBe(404);
+  expect((await GET()).status).toBe(404);
+});
+it("honors a persisted release override and trusted-proxy configuration", async () => {
+  const store = new WaitlistStore(database);
+  try { store.setReleaseMode("maintenance", 0); } finally { store.close(); }
+  expect((await POST(request(query))).status).toBe(404);
+  const reset = new WaitlistStore(database);
+  try { reset.setReleaseMode("public", 1); } finally { reset.close(); }
+  vi.stubEnv("TRUSTED_CLIENT_IP_HEADER", "x-real-ip");
+  expect((await POST(request(query))).status).toBe(400);
+  const req = request(query);
+  req.headers.set("x-real-ip", "203.0.113.8");
+  expect((await POST(req)).status).toBe(200);
+});
+
+it("requires a valid session before processing discovery input", async () => {
+  sessionMock.mockResolvedValueOnce(null);
+  expect((await POST(request(query))).status).toBe(401);
+});

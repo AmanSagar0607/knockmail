@@ -1,6 +1,12 @@
-# Implementation order
+# Core MVP status
 
-The user approved milestones 1–3 as Phase 00 work and requested a GitHub main push. Application implementation is complete; owner decisions, Docker execution, backup/restore rehearsal and public-launch review remain pending. Later milestones remain proposed.
+The user authorized a full core MVP and timely reviewed GitHub pushes. Accounts, public-source finder, domain search, independent verification, waitlist and release administration are implemented. See [Domain search](DOMAIN_SEARCH.md), [Discovery](DISCOVERY.md) and [Verification](VERIFICATION.md).
+
+Next work is reproducible local setup and regression verification of the integrated experience. Public deployment still needs durable storage, backup/restore rehearsal, privacy review and launch operations. Automatic company resolution, inference, password-reset delivery, bulk tools, workspaces, public API and live MCP remain future scope. No production deployment is authorized by the MVP request alone.
+
+# Earlier implementation plan
+
+The user approved Phase 00 and subsequently requested the main application beginning with email discovery. The first bounded Phase 01 finder is implemented. See [current discovery scope](DISCOVERY.md) and [handoff](agents/HANDOFF.md) for verified outcomes. Docker execution, backup/restore rehearsal and public-launch review remain pending.
 
 1. Fix the two observed lint errors without global suppression. Establish type/build checks and meaningful test scripts. Select project license and hosting/storage target.
 2. Implement validated server-side release configuration. Test direct-route and backend denial for every mode/flag combination.

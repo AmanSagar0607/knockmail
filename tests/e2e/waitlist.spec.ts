@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("waitlist signup, duplicate, theme, mobile reflow and closed routes", async ({ page, request }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Find emails\.\s*Open doors\./);
-  await expect(page.getByText("Currently building · Early access")).toBeVisible();
+  await expect(page.getByRole("main").getByText("Currently building · Early access")).toBeVisible();
   await page.getByLabel("Email address").fill(`browser-${Date.now()}@example.com`);
   await page.getByLabel(/I agree to receive/).check();
   await page.getByRole("button", { name: "Join waitlist", exact: true }).click();
@@ -17,7 +17,7 @@ test("waitlist signup, duplicate, theme, mobile reflow and closed routes", async
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByRole("link", { name: "Privacy", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Waitlist privacy notice");
-  for (const path of ["/email-finder", "/email-verifier", "/domain-search", "/api/mcp", "/api/email-finder"]) {
+  for (const path of ["/email-finder", "/email-verifier", "/domain-search", "/api/domain-search", "/api/mcp", "/api/email-finder", "/api/email-verifier"]) {
     expect((await request.get(path)).status()).toBe(404);
   }
   expect((await request.get("/api/admin/waitlist")).status()).toBe(401);
@@ -41,7 +41,7 @@ test("centered CTA fits desktop and shared crew supports reduced motion", async 
   const box = await button.boundingBox();
   expect(box).not.toBeNull();
   expect(box!.y + box!.height).toBeLessThanOrEqual(768);
-  const formBox = await page.locator("form").boundingBox();
+  const formBox = await page.getByRole("region", { name: "Join the waitlist" }).locator("form").boundingBox();
   expect(Math.abs(formBox!.x + formBox!.width / 2 - 683)).toBeLessThan(2);
   const inputBox = await page.getByLabel("Email address", { exact: true }).boundingBox();
   expect(Math.abs(inputBox!.y - box!.y)).toBeLessThan(2);
@@ -51,10 +51,32 @@ test("centered CTA fits desktop and shared crew supports reduced motion", async 
   await expect(page.getByRole("button", { name: /Replay crew|Pause characters|Resume characters|Reduced motion enabled/ })).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath("waitlist-desktop.png"), fullPage: true });
   await page.setViewportSize({ width: 320, height: 740 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.screenshot({ path: test.info().outputPath("waitlist-mobile.png"), fullPage: true });
   await page.getByRole("link", { name: "Privacy", exact: true }).click();
   await expect(page.locator(".mailroom-companions").first()).toBeVisible();
+});
+
+test("keyboard users can correct a rejected collapsed referral", async ({ page }) => {
+  await page.route("**/api/waitlist", route => route.fulfill({
+    status: 400, json: { field: "referralSource", message: "Check your referral code." },
+  }));
+  await page.goto("/waitlisted");
+  await page.locator("#email").fill("keyboard@example.com");
+  await page.locator("#consent").check();
+  const trigger = page.getByRole("button", { name: /Have a referral/ });
+  await trigger.press("Enter");
+  const code = page.locator("#referralSource");
+  await expect(code).toBeFocused();
+  await code.fill("ABC");
+  await page.locator(".referral-back").press("Enter");
+  await expect(trigger).toBeFocused();
+  await page.locator(".waitlist-submit").press("Enter");
+  await expect(code).toBeFocused();
+  await expect(code).toHaveAccessibleDescription("Check your referral code.");
+  await expect(page.locator("#consent")).not.toHaveAttribute("aria-describedby", "signup-result");
+  await code.fill("DEF");
+  await expect(page.locator("#signup-result")).toBeEmpty();
 });
 
 test("referral code view supports Back and preserves signup details", async ({ page }) => {
@@ -111,6 +133,7 @@ test("composition at six viewport sizes in both themes", async ({ page }) => {
       await page.goto("/waitlisted");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Find emails\.\s*Open doors\./);
       await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator(".hero-mail-scene .fcf-ready")).toHaveCount(2);
       await expect(page.locator("html")).toHaveClass(new RegExp(theme));
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       const button = await page.getByRole("button", { name: "Join waitlist", exact: true }).boundingBox();
@@ -125,11 +148,55 @@ test("cinematic mail scene settles and keyboard interaction replays it", async (
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/waitlisted");
   const scene = page.locator(".hero-mail-scene");
+  const canvas = scene.locator("canvas").first();
+  await expect(canvas).toBeVisible();
+  await canvas.evaluate(node => node.setAttribute("data-lifecycle-check", "original"));
   await expect(scene).toHaveAttribute("data-phase", "settled", { timeout: 6000 });
-  await expect(scene).toHaveAttribute("data-paused", "true", { timeout: 2000 });
-  await scene.focus();
-  await scene.press("Enter");
+  await expect(scene).toHaveAttribute("data-paused", "true", { timeout: 6000 });
+  await expect(scene.locator("canvas[data-lifecycle-check=original]")).toHaveCount(1);
+  await page.getByRole("button", { name: "Animate sender mail agent" }).press("Enter");
   await expect(scene).toHaveAttribute("data-phase", /idle|searching|sending/);
   await expect(scene).toHaveAttribute("data-phase", "receiving", { timeout: 3500 });
   await expect(scene).toHaveAttribute("data-phase", "settled", { timeout: 2500 });
+  await expect(scene.locator("canvas[data-lifecycle-check=original]")).toHaveCount(1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(scene).toHaveAttribute("data-paused", "true");
+  await expect(page.getByRole("button", { name: "Animate sender mail agent" })).toBeDisabled();
+  await expect(scene.locator("canvas[data-lifecycle-check=original]")).toHaveCount(1);
+  const restore = await canvas.evaluateHandle(node => {
+    const gl = (node as HTMLCanvasElement).getContext("webgl2");
+    const extension = gl?.getExtension("WEBGL_lose_context");
+    if (!extension) throw new Error("WebGL context-loss extension unavailable");
+    extension.loseContext();
+    return () => extension.restoreContext();
+  });
+  await expect(scene.locator(".hero-critter-fallback").first()).toBeVisible();
+  await restore.evaluate(restoreContext => restoreContext());
+  await expect(scene.locator(".hero-critter-fallback").first()).toBeHidden();
+  await expect(scene.locator("canvas[data-lifecycle-check=original]")).toHaveCount(1);
+  await restore.dispose();
+});
+
+test("waitlist stays usable when WebGL is unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value: function (this: HTMLCanvasElement, type: string, ...options: unknown[]) {
+        if (type === "webgl" || type === "webgl2") return null;
+        return Reflect.apply(getContext, this, [type, ...options]);
+      },
+    });
+  });
+  await page.route("**/api/waitlist", route => route.fulfill({ status: 200, json: { message: "Your signup is recorded." } }));
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/waitlisted");
+  await expect(page.locator(".hero-critter")).toHaveCount(2);
+  await expect(page.locator(".hero-critter-fallback").first()).toBeVisible();
+  await expect(page.locator(".hero-critter-fallback").last()).toBeVisible();
+  await expect(page.locator(".hero-mail-scene canvas")).toHaveCount(0);
+  await page.locator("#email").fill("fallback@example.com");
+  await page.locator("#consent").check();
+  await page.getByRole("button", { name: "Join waitlist", exact: true }).click();
+  await expect(page.locator("main").getByRole("status")).toContainText("You're on the list.");
+  await page.screenshot({ path: test.info().outputPath("waitlist-no-webgl.png"), fullPage: true });
 });

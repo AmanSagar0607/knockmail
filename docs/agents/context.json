@@ -1,25 +1,42 @@
 {
   "schemaVersion": 1,
   "project": "KnockMail",
-  "reviewedAt": "2026-12-24",
-  "status": "phase_00_implemented_visual_iteration",
-  "authorization": "Approved Phase00, admin release/waitlist management, supplied Fuzzy artwork, visual refinement and GitHub main push. Latest composition must not modify backend behavior. No deployment requested.",
+  "reviewedAt": "2026-12-29",
+  "status": "core_mvp_domain_search_implemented",
+  "authorization": "User authorized the main application with discovery, verification, domain search, a full core MVP and timely reviewed GitHub pushes. No production deployment requested.",
   "implemented": [
+    "Anchored waitlist privacy notice and branded missing-page recovery with shared mailroom art",
     "SQLite waitlist persistence/deduplication",
     "Server release controls and persistent admin override",
     "Protected admin list/export/removal",
     "Bounded signup and persistent quotas",
     "Light/dark themes and silent Fuzzy mascots",
     "Repository-based agent handoff",
-    "Docker recipes (execution unverified)"
+    "Docker recipes (execution unverified)",
+    "Keyboard referral recovery and hydration guard",
+    "320px mascot overflow fix",
+    "Persistent Three.js canvases through pause, replay and reduced motion",
+    "Hero loading/WebGL fallback and graphics context restoration",
+    "Off-screen and hidden-document animation suspension",
+    "Better Auth email/password API and React client using existing SQLite database",
+    "Login/signup pages and protected account/finder routes with Better Auth signout",
+    "Authenticated public-source email finder with evidence and independent MX checks",
+    "Bounded HTTPS transport with public DNS pinning, robots and redirect checks",
+    "Shared discovery release policy, identity, persistent quotas and domain suppression",
+    "Standalone authenticated email verifier and inline discovery-result checks",
+    "Independent syntax, null/implicit MX, disposable-domain and role-address findings",
+    "Optional bounded SMTP recipient and accept-all checks with STARTTLS, off by default",
+    "Authenticated domain search with published evidence, role filters, pagination, copy and inline verification"
   ],
   "notImplemented": [
-    "email discovery",
-    "beta/user identity",
+    "beta admission",
     "versioned developer API",
     "live MCP server",
     "automatic email delivery",
-    "automatic post-launch deletion"
+    "automatic post-launch deletion",
+    "automatic company-name resolution",
+    "pattern inference",
+    "SMTPUTF8 mailbox checks"
   ],
   "entrypoints": {
     "instructions": "AGENTS.md",
@@ -32,7 +49,10 @@
     "designSkill": ".agents/skills/knockmail-design-system/SKILL.md",
     "operations": "docs/OPERATIONS.md",
     "projectOfficerReview": "docs/research/PROJECT_OFFICER_REVIEW.md",
-    "license": "LICENSE"
+    "license": "LICENSE",
+    "discovery": "docs/DISCOVERY.md",
+    "verification": "docs/VERIFICATION.md",
+    "domainSearch": "docs/DOMAIN_SEARCH.md"
   },
   "principles": [
     "No mandatory LLM or paid API",
@@ -42,24 +62,34 @@
   ],
   "checks": [
     {
+      "command": "Production build and public-pages.spec.ts against local next start",
+      "status": "passed",
+      "details": "2 tests at 320px dark without WebGL and 1366px light. Dev server manifest write denied on Windows. Repeat full dev suite when available."
+    },
+    {
       "command": "Vitest",
       "status": "passed",
-      "details": "34 tests before latest visual composition"
+      "details": "34 tests"
     },
     {
       "command": "TypeScript and ESLint",
       "status": "passed",
-      "details": "Before latest visual composition"
+      "details": "Passed after signup and Three.js lifecycle updates"
     },
     {
       "command": "Browser composition matrix",
-      "status": "pending",
-      "details": "Previous run found320px overflow; rerun after current refinement"
+      "status": "passed",
+      "details": "9 browser tests passed, including six viewport sizes in both themes, keyboard recovery, canvas persistence and unavailable WebGL. Focused follow-up verified context loss/restoration. Actual 3D screenshots visually reviewed at desktop, tablet and 320px in both themes. Physical mobile GPU testing remains unverified."
     },
     {
       "command": "Production build",
       "status": "passed",
-      "details": "Standard/standalone before latest composition; TLS verification enabled"
+      "details": "Standard production build passed after current changes in isolated .next-e2e. Earlier standalone build predates this increment."
+    },
+    {
+      "command": "npm run check:docs and git diff --check",
+      "status": "passed",
+      "details": "37 Markdown files and context entrypoints checked. No whitespace errors."
     },
     {
       "command": "docker info",
@@ -67,6 +97,157 @@
       "details": "Linux engine unavailable; container execution unverified"
     }
   ],
-  "nextAction": "Finish screenshot review/checks, commit preserved histories and push main.",
-  "freshness": "Verify actual revision and worktree. Snapshot is not live capability discovery."
+  "nextAction": "Use localhost:3000 for the enabled login-protected finder. Refresh the homepage/account in existing signed-in sessions. Production launch remains separately gated.",
+  "freshness": "Verify actual revision and worktree. Snapshot is not live capability discovery.",
+  "authentication": {
+    "status": "email_password_pages_and_protected_routes_verified",
+    "package": "better-auth@1.7.32",
+    "database": "Existing SQLite via WAITLIST_DB_PATH",
+    "files": [
+      "src/lib/auth.ts",
+      "src/lib/auth-client.ts",
+      "src/lib/auth-redirect.ts",
+      "src/server/session.ts",
+      "src/components/auth-form.tsx",
+      "src/components/auth-page.tsx",
+      "src/components/auth-navigation.tsx",
+      "src/components/sign-out-button.tsx",
+      "src/app/login/page.tsx",
+      "src/app/signup/page.tsx",
+      "src/app/account/page.tsx",
+      "src/app/api/auth/[...all]/route.ts"
+    ],
+    "init": "Successfully reran auth init in self-hosted mode; preserved existing SQLite, auth pages and guards; no managed infrastructure linked",
+    "migration": "Reran auth migrate after init: no migrations needed",
+    "checks": [
+      "60 Vitest tests passed",
+      "TypeScript and ESLint passed",
+      "4 isolated auth Playwright tests passed",
+      "320px and desktop reflow in both themes; desktop light and mobile dark screenshots visually reviewed",
+      "Final isolated production build passed without tracing warnings"
+    ],
+    "limitations": [
+      "No beta admission, email verification/reset delivery, account deletion or admin identity integration",
+      "Auth API and account pages remain independent of FEATURE_AUTH implementation registry; discovery retains its release gate",
+      "Full accessibility and physical-device audits remain incomplete"
+    ],
+    "protectedRoutes": [
+      "/account",
+      "/email-finder when enabled",
+      "POST /api/email-finder"
+    ],
+    "authorization": "User requested login/signup pages, signout and protected routes; no deployment requested",
+    "infraPackage": "@better-auth/infra@0.4.36 installed; not configured or connected",
+    "tunnel": "Localhost-only requested; no ngrok tunnel required or running",
+    "baseURL": "http://localhost:3000",
+    "localEnvironment": "BETTER_AUTH_URL and APP_ORIGIN set in ignored .env; React client uses same origin",
+    "localSmokeTest": "pnpm test:auth:local: actual browser signup, persistent session, rejected incorrect password, keyboard login, signout invalidation and protected account denial passed on port3000; test account cleaned up"
+  },
+  "discovery": {
+    "status": "first_bounded_increment_verified",
+    "page": "/email-finder",
+    "endpoint": "POST /api/email-finder (internal web adapter)",
+    "service": "src/server/discovery/service.ts",
+    "access": "Server-validated user identity, FEATURE_EMAIL_FINDER and public/public_beta release mode. Production requires HTTPS origin and privacy contact.",
+    "methods": [
+      "publicly_found"
+    ],
+    "mailbox": "not_checked",
+    "storage": "Searches/results not persisted. Keyed quota counters expire within24h and are removed by later requests.",
+    "limits": {
+      "pages": 5,
+      "totalRequests": 12,
+      "redirects": 2,
+      "responseBytes": 393216,
+      "durationSeconds": 20,
+      "concurrentPerProcess": 2
+    },
+    "checks": [
+      "60 unit tests passed",
+      "4 authenticated discovery browser tests passed",
+      "11 waitlist/public-page browser regression tests passed",
+      "TypeScript, ESLint and production build passed",
+      "Synthetic evidence corpus and live example.org HTTPS connectivity smoke passed"
+    ],
+    "limitations": [
+      "Automatic company resolution and inference unavailable. Mailbox checks use the separate verifier.",
+      "No measured live-person accuracy or physical-device audit",
+      "Windows dev-cache locks required compiled browser-test fallback with local development policy"
+    ],
+    "preview": {
+      "command": "npm run preview:discovery",
+      "url": "http://localhost:3102/email-finder",
+      "bind": "127.0.0.1",
+      "database": "data/discovery-preview.sqlite",
+      "policy": "Compiled local artifact with development HTTP policy and a process-lifetime auth secret"
+    }
+  },
+  "verification": {
+    "status": "implemented_and_verified",
+    "page": "/email-verifier",
+    "endpoint": "POST /api/email-verifier (internal web adapter)",
+    "service": "src/server/verification/service.ts",
+    "access": "Authenticated identity, independent EMAIL_VERIFIER flag, eligible release mode, origin checks, suppression and persistent quotas",
+    "outcomes": [
+      "verified",
+      "invalid",
+      "accept_all",
+      "unknown",
+      "not_checked"
+    ],
+    "smtp": {
+      "implemented": true,
+      "defaultEnabled": false,
+      "userOptInRequired": true,
+      "port": 25,
+      "defaultRequireTLS": true,
+      "sendsMessage": false,
+      "limits": "20s total, at most 2 pinned public-IP connections, bounded replies and accept-all comparison"
+    },
+    "disposableSnapshot": {
+      "license": "CC0-1.0",
+      "revision": "5eb01f8b3f0a3b350f0a6100a70e99347e38e656",
+      "domainCount": 12730
+    },
+    "storage": "No submitted addresses or results persisted. Keyed counters expire within 24h and are cleared by later requests.",
+    "checks": [
+      "89 unit tests passed",
+      "5 verifier browser tests and 1 operator-enabled opt-in test passed",
+      "4 finder and 11 waitlist/public-page regressions passed",
+      "TypeScript, ESLint, production builds and documentation checks passed",
+      "Live example.org DNS smoke returned null MX"
+    ],
+    "limitations": [
+      "No real-person SMTP probe or deliverability measurement",
+      "Unsupported internationalized/quoted local parts and address literals return unknown",
+      "Physical-device and full accessibility audits remain incomplete",
+      "Windows browser suites used compiled artifacts with development HTTP policy"
+    ],
+    "preview": "http://localhost:3102/email-verifier"
+  },
+  "localInstance": {
+    "origin": "http://localhost:3000",
+    "releaseMode": "public_beta",
+    "emailFinderEnabled": true,
+    "homepage": "Redirects to login-protected /email-finder",
+    "verification": "pnpm test:auth:local --discovery passed on actual port3000; temporary test account cleaned up; no external crawl performed",
+    "scope": "Local ignored .env only; no deployment or public tunnel"
+  },
+  "domainSearch": {
+    "implemented": true,
+    "pageLimit": 8,
+    "depthLimit": 2,
+    "resultLimit": 25,
+    "budgetSeconds": 20,
+    "checks": [
+      "106 unit tests passed",
+      "5 domain-search browser tests passed",
+      "TypeScript, ESLint and isolated production builds passed"
+    ],
+    "limitations": [
+      "Bounded public-site coverage",
+      "Mailbox unchecked during discovery",
+      "No inferred person identity or saved results"
+    ]
+  }
 }

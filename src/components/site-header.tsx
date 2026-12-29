@@ -1,3 +1,4 @@
+import { AuthNavigation } from "./auth-navigation";
 import { ThemeToggle } from "./theme-provider";
 import { SiteBrand } from "./site-brand";
 import { ProjectNavigation } from "./project-navigation";
@@ -9,6 +10,7 @@ export function SiteHeader() {
       <SiteBrand />
       <nav aria-label="Main navigation" className="site-navigation">
         <ProjectNavigation />
+        <AuthNavigation />
         <a href="https://github.com/AmanSagar0607/knockmail" className="site-github">GitHub<span aria-hidden="true"> ↗</span></a>
         <ThemeToggle />
       </nav>

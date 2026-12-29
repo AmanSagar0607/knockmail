@@ -1,0 +1,124 @@
+import { parse, type DefaultTreeAdapterMap } from "parse5";
+import { assertPublicUrl } from "../network/public-web";
+import { inspectSyntax } from "../verification/schema";
+
+type Node = DefaultTreeAdapterMap["node"];
+type Element = DefaultTreeAdapterMap["element"];
+const ignored = new Set(["script", "style", "template", "noscript", "svg"]);
+const boundary = new Set(["article", "li", "tr", "dd", "address"]);
+const emailPattern = /(?<![\p{L}\p{N}.!#$%&'*+/=?^_{|}~-])[a-z0-9.!#$%&'*+/=?^_{|}~-]{1,64}@[\p{L}\p{N}.-]{1,253}(?![\p{L}\p{N}.-])/giu;
+const canonical = (value: string) => value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\s+/g, " ");
+const element = (node: Node): node is Element => "tagName" in node;
+const attr = (node: Element, key: string) => node.attrs.find(item => item.name === key)?.value;
+const hiddenContent = (node: Element) => ignored.has(node.tagName) || node.attrs.some(item => item.name === "hidden" || item.name === "inert" || (item.name === "aria-hidden" && item.value === "true")) ||
+  /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test(attr(node, "style") ?? "");
+
+function extractContacts(html: string, pageUrl: string, fullName: string | null, domain: string) {
+  const domainSearch = fullName === null;
+  const hidden = (node: Element) => hiddenContent(node) || (!domainSearch && ["nav", "footer"].includes(node.tagName));
+  const document = parse(html);
+  const texts = new WeakMap<Node, string>();
+  const emailCache = new WeakMap<Node, string[]>();
+  const headingCount = (node: Node, depth = 0): number => {
+    if (depth > 16 || (element(node) && hidden(node))) return 0;
+    if (element(node) && /^h[1-6]$/.test(node.tagName)) return 1;
+    let count = 0;
+    if ("childNodes" in node) for (const child of node.childNodes) {
+      count += headingCount(child, depth + 1);
+      if (count > 1) return 2;
+    }
+    return count;
+  };
+  const text = (node: Node, depth = 0): string => {
+    if (depth > 64 || (element(node) && hidden(node))) return "";
+    if (texts.has(node)) return texts.get(node)!;
+    const value = "value" in node ? node.value : "childNodes" in node
+      ? node.childNodes.map(child => text(child, depth + 1)).join(" ") : "";
+    const result = value.replace(/\s+/g, " ").trim().slice(0, 1200);
+    texts.set(node, result);
+    return result;
+  };
+  const eligibleEmail = (value: string) => {
+    const parsed = inspectSyntax(value.replace(/[.,;:]+$/, ""));
+    const email = domainSearch ? parsed.email : parsed.email.toLowerCase();
+    const [local, host] = email.split("@");
+    if (parsed.status !== "valid" || !(host === domain || host?.endsWith(`.${domain}`)) ||
+      (!domainSearch && /^(?:info|contact|support|hello|sales|careers|jobs|privacy|admin|office|press|team|noreply|no-reply)$/.test(local))) return undefined;
+    return email;
+  };
+  const mailto = (node: Element) => {
+    const href = attr(node, "href");
+    if (!href?.toLowerCase().startsWith("mailto:")) return [];
+    try { return decodeURIComponent(href.slice(7).split("?")[0]).match(emailPattern) ?? []; }
+    catch { return []; }
+  };
+  const addresses = (node: Node, depth = 0): string[] => {
+    if (depth > 16 || (element(node) && hidden(node))) return [];
+    if (emailCache.has(node)) return emailCache.get(node)!;
+    const values = element(node) ? mailto(node) : "value" in node ? node.value.match(emailPattern) ?? [] : [];
+    const result = [...values];
+    if ("childNodes" in node) for (const child of node.childNodes) {
+      result.push(...addresses(child, depth + 1));
+      if (result.length >= 20) break;
+    }
+    emailCache.set(node, result.slice(0, 20));
+    return emailCache.get(node)!;
+  };
+  const context = (node: Node, email: string) => {
+    let current = "parentNode" in node ? node.parentNode : null;
+    for (let depth = 0; current && depth < 5; depth++, current = "parentNode" in current ? current.parentNode : null) {
+      if (!element(current) || ["body", "html"].includes(current.tagName)) break;
+      const value = text(current);
+      if (domainSearch) {
+        if (value && value.length <= 360) return value.slice(0, 240);
+        if (boundary.has(current.tagName) || current.tagName === "div") break;
+        continue;
+      }
+      const emails = new Set(addresses(current).map(eligibleEmail).filter(Boolean));
+      const headings = headingCount(current);
+      if (value.length <= 700 && headings <= 1 && emails.size === 1 && emails.has(email) &&
+        (` ${canonical(value)} `).includes(` ${canonical(fullName!)} `)) return value.slice(0, 240);
+      if (headings || boundary.has(current.tagName) || /(?:^|[\s_-])(?:person|member|profile|card)(?:$|[\s_-])/.test(attr(current, "class") ?? "")) break;
+    }
+    return domainSearch ? email : undefined;
+  };
+  const contacts = new Map<string, string>();
+  const links = new Map<string, number>();
+  const queue: { node: Node; depth: number }[] = [{ node: document, depth: 0 }];
+  let visited = 0;
+  let examined = 0;
+  while (queue.length && ++visited <= 20_000) {
+    const { node, depth } = queue.pop()!;
+    if (depth > 64 || (element(node) && hidden(node))) continue;
+    const candidates = element(node) ? mailto(node) : "value" in node ? node.value.match(emailPattern) ?? [] : [];
+    for (const candidate of candidates) {
+      if (++examined > 200) break;
+      const email = eligibleEmail(candidate);
+      const excerpt = email ? context(node, email) : undefined;
+      if (email && excerpt) contacts.set(email, excerpt);
+    }
+    if (element(node) && node.tagName === "a") {
+      try {
+        const url = new URL(attr(node, "href") ?? "", pageUrl);
+        url.hash = "";
+        assertPublicUrl(url, domain);
+        const label = `${url.pathname} ${text(node)}`;
+        if (/team|people|staff|leadership|directory|about|contact|profile|bio/i.test(label) && !/logout|login|sign.?in|delete|remove/i.test(label)) {
+          links.set(url.href, /team|people|staff|directory|leadership/i.test(label) ? 2 : 1);
+        }
+      } catch { /* Ignore off-site, non-HTTPS and action links. */ }
+    }
+    if ("childNodes" in node) for (const child of node.childNodes) queue.push({ node: child, depth: depth + 1 });
+  }
+  return {
+    contacts: [...contacts].slice(0, domainSearch ? 26 : 5).map(([email, excerpt]) => ({ email, excerpt })),
+    links: [...links].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([url]) => url),
+  };
+}
+
+export function extractPublicContacts(html: string, pageUrl: string, fullName: string, domain: string) {
+  return extractContacts(html, pageUrl, fullName, domain);
+}
+export function extractDomainContacts(html: string, pageUrl: string, domain: string) {
+  return extractContacts(html, pageUrl, null, domain);
+}

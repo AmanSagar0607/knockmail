@@ -46,6 +46,50 @@ export class WaitlistStore {
       [this.key(`email:${email}`), 3, day],
     ];
     if (ip) limits.push([this.key(`ip:${ip}`), 5, hour]);
+    this.consumeLimits(limits, now);
+  }
+
+  consumeDiscoveryQuota(domain: string | undefined, caller?: string, now = Date.now(), ip?: string) {
+    const minute = 60_000, hour = 60 * minute, day = 24 * hour;
+    const limits: [string, number, number][] = [
+      ["discovery:global:minute", 12, minute], ["discovery:global:day", 200, day],
+      [this.key(`discovery:caller:${caller ?? "anonymous"}`), 20, hour],
+    ];
+    if (domain) limits.push([this.key(`discovery:domain:${domain}`), 6, hour]);
+    if (ip) limits.push([this.key(`discovery:ip:${ip}`), 20, hour]);
+    this.consumeLimits(limits, now);
+  }
+
+  consumeDomainSearchQuota(domain: string, userId: string, ip?: string, now = Date.now()) {
+    const minute = 60_000, hour = 60 * minute, day = 24 * hour;
+    const limits: [string, number, number][] = [
+      ["domain_search:global:minute", 6, minute], ["domain_search:global:day", 100, day],
+      [this.key(`domain_search:domain:${domain}`), 4, hour],
+      [this.key(`domain_search:user:${userId}`), 10, hour],
+    ];
+    if (ip) limits.push([this.key(`domain_search:ip:${ip}`), 10, hour]);
+    this.consumeLimits(limits, now);
+  }
+
+  consumeVerificationQuota(email: string, domain: string | null, userId: string, ip?: string, smtp = false, now = Date.now()) {
+    const minute = 60_000, hour = 60 * minute, day = 24 * hour;
+    const limits: [string, number, number][] = [
+      ["verification:global:minute", 30, minute], ["verification:global:day", 500, day],
+      [this.key(`verification:user:${userId}`), 40, hour],
+      [this.key(`verification:email:${email.toLowerCase()}`), 6, hour],
+    ];
+    if (domain) limits.push([this.key(`verification:domain:${domain}`), 12, hour]);
+    if (ip) limits.push([this.key(`verification:ip:${ip}`), 40, hour]);
+    if (smtp) limits.push(
+      ["verification:smtp:minute", 2, minute], ["verification:smtp:day", 30, day],
+      [this.key(`verification:smtp:user:${userId}`), 10, day],
+      [this.key(`verification:smtp:email:${email.toLowerCase()}`), 2, day],
+      ...(domain ? [[this.key(`verification:smtp:domain:${domain}`), 3, hour] as [string, number, number]] : []),
+    );
+    this.consumeLimits(limits, now);
+  }
+
+  private consumeLimits(limits: [string, number, number][], now: number) {
     // Shared-file writers serialize the complete check-and-increment operation.
     this.db.exec("BEGIN IMMEDIATE");
     try {

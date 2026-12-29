@@ -441,6 +441,12 @@ export default function FuzzyCritterFooter({
   const stageRef = React.useRef(null as HTMLDivElement | null)
   const hazeRef = React.useRef(null as HTMLDivElement | null)
   const dropRef = React.useRef(() => {})
+  const pausedRef = React.useRef(paused)
+  const syncMotionRef = React.useRef(() => {})
+  React.useEffect(() => {
+    pausedRef.current = paused
+    syncMotionRef.current()
+  }, [paused])
   const live = React.useRef({ onDrop, onCritterClick })
   React.useEffect(() => { live.current = { onDrop, onCritterClick } }, [onDrop, onCritterClick])
 
@@ -448,14 +454,15 @@ export default function FuzzyCritterFooter({
   React.useEffect(() => {
     const root = rootRef.current, stage = stageRef.current
     if (!root || !stage) return
-    const reduced = paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let reduced = pausedRef.current || motionQuery.matches
     let gl: THREE.WebGLRenderer
     try {
-      gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" })
+      gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" })
     } catch {
       return // no WebGL: the footer still works, just without its residents
     }
-    gl.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
+    gl.setPixelRatio(Math.min(window.matchMedia("(max-width: 640px)").matches ? 1.5 : 2, window.devicePixelRatio || 1))
     gl.setClearColor(0x000000, 0)
     gl.domElement.className = "fcf-canvas"
     stage.appendChild(gl.domElement)
@@ -728,11 +735,11 @@ export default function FuzzyCritterFooter({
     ro.observe(root)
 
     // ---- frame loop, paused off screen ----
-    let onScreen = false, raf = 0, last = performance.now(), time = 0, nextHop = 4
+    let onScreen = false, contextLost = false, raf = 0, last = performance.now(), time = 0, nextHop = 4
     const handLocal = new THREE.Vector3()
     const frame = (now: number) => {
       raf = 0
-      if (!onScreen) return
+      if (!onScreen || document.hidden || contextLost) return
       const dt = Math.min(0.033, (now - last) / 1000)
       last = now
       time += dt
@@ -839,22 +846,71 @@ export default function FuzzyCritterFooter({
         if (b) { b.vy = 650 + Math.random() * 300; b.va += (Math.random() - 0.5) * 5 }
       }
       gl.render(scene, cam)
+      stage.classList.add("fcf-ready")
       if (!reduced) raf = requestAnimationFrame(frame)
     }
     const io = new IntersectionObserver(([en]) => {
       onScreen = en.isIntersecting
       if (onScreen) watch()
-      if (onScreen && !raf) {
+      if (!onScreen) {
+        cancelAnimationFrame(raf)
+        raf = 0
+      }
+      if (onScreen && !document.hidden && !raf) {
         last = performance.now()
         raf = requestAnimationFrame(frame)
       }
     }, { threshold: [0, 0.2, 0.4] })
     io.observe(root)
-    stage.classList.add("fcf-ready")
+    const syncMotion = () => {
+      const nextReduced = pausedRef.current || motionQuery.matches
+      if (nextReduced === reduced) return
+      reduced = nextReduced
+      windU.value = reduced ? 0 : wind
+      if (reduced) {
+        timers.forEach(clearTimeout)
+        timers.length = 0
+        release()
+        restInRow(bodies, world)
+      }
+      if (onScreen && !document.hidden && !raf) {
+        last = performance.now()
+        raf = requestAnimationFrame(frame)
+      }
+    }
+    syncMotionRef.current = syncMotion
+    motionQuery.addEventListener("change", syncMotion)
+    const syncVisibility = () => {
+      cancelAnimationFrame(raf)
+      raf = 0
+      if (!document.hidden && onScreen) {
+        last = performance.now()
+        raf = requestAnimationFrame(frame)
+      }
+    }
+    document.addEventListener("visibilitychange", syncVisibility)
+    const loseContext = (event: Event) => {
+      event.preventDefault()
+      contextLost = true
+      cancelAnimationFrame(raf)
+      raf = 0
+      stage.classList.remove("fcf-ready")
+    }
+    const restoreContext = () => {
+      contextLost = false
+      syncVisibility()
+    }
+    gl.domElement.addEventListener("webglcontextlost", loseContext)
+    gl.domElement.addEventListener("webglcontextrestored", restoreContext)
 
     return () => {
       timers.forEach(clearTimeout)
       cancelAnimationFrame(raf)
+      syncMotionRef.current = () => {}
+      motionQuery.removeEventListener("change", syncMotion)
+      document.removeEventListener("visibilitychange", syncVisibility)
+      gl.domElement.removeEventListener("webglcontextlost", loseContext)
+      gl.domElement.removeEventListener("webglcontextrestored", restoreContext)
       io.disconnect()
       ro.disconnect()
       window.removeEventListener("scroll", watch)
@@ -879,7 +935,7 @@ export default function FuzzyCritterFooter({
       gl.domElement.remove()
       stage.classList.remove("fcf-ready")
     }
-  }, [critters, gravity, bounce, wind, density, idleHops, curve, paused])
+  }, [critters, gravity, bounce, wind, density, idleHops, curve])
 
   // ---- the wordmark fills the footer width ----
   React.useEffect(() => {

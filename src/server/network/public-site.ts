@@ -1,0 +1,95 @@
+import robotsParser from "robots-parser";
+import { HttpError } from "../http";
+import { assertPublicUrl, CRAWLER_AGENT, createPublicTransport, PublicWebError, type PublicTransport } from "./public-web";
+
+export type SitePage = { url: string; body: string; observedAt: string };
+export async function crawlPublicSite(domain: string, signal: AbortSignal, options: {
+  pageLimit: number; depthLimit: number;
+  visit: (page: SitePage) => { links: string[] };
+  transport?: PublicTransport; now?: () => Date; fallbackOnFailure?: boolean;
+}) {
+  const pageLimit = Math.max(1, Math.min(8, options.pageLimit));
+  const depthLimit = Math.max(0, Math.min(2, options.depthLimit));
+  const transport = options.transport ?? createPublicTransport(domain);
+  const now = options.now ?? (() => new Date());
+  const robots = new Map<string, ReturnType<typeof robotsParser> | null>();
+  const lastAccess = new Map<string, number>();
+  const sourcesChecked: { url: string; observedAt: string }[] = [];
+  const limitations = new Set<string>();
+  const permitted = async (url: URL) => {
+    if (!robots.has(url.origin)) {
+      let policy: ReturnType<typeof robotsParser> | null = null;
+      try {
+        const resource = new URL("/robots.txt", url.origin);
+        const result = await transport(resource, { signal });
+        if (result.status === 404 || result.status === 410) policy = robotsParser(resource.href, "");
+        else if (result.status >= 200 && result.status < 300 && /text\/plain|text\/html/.test(result.contentType)) policy = robotsParser(resource.href, result.body);
+      } catch { /* A failed policy fetch does not grant access. */ }
+      robots.set(url.origin, policy);
+    }
+    const policy = robots.get(url.origin);
+    if (!policy || policy.isAllowed(url.href, CRAWLER_AGENT) === false) throw new PublicWebError("blocked");
+    const declared = policy.getCrawlDelay(CRAWLER_AGENT);
+    const delay = Math.max(1, declared !== undefined && Number.isFinite(declared) ? declared : 1) * 1000;
+    if (delay > 5000) throw new PublicWebError("blocked");
+    const remaining = (lastAccess.get(url.origin) ?? 0) + delay - Date.now();
+    if (remaining > 0) await new Promise<void>((resolve, reject) => {
+      const aborted = () => { clearTimeout(timer); signal.removeEventListener("abort", aborted); reject(new PublicWebError("timeout")); };
+      const timer = setTimeout(() => { signal.removeEventListener("abort", aborted); resolve(); }, remaining);
+      signal.addEventListener("abort", aborted, { once: true });
+      if (signal.aborted) aborted();
+    });
+    signal.throwIfAborted();
+    lastAccess.set(url.origin, Date.now());
+  };
+  const queue = [{ url: `https://${domain}/`, depth: 0 }];
+  const scheduled = new Set(queue.map(item => item.url));
+  const enqueue = (candidate: string, depth: number) => {
+    if (depth > depthLimit || queue.length >= 32) return;
+    try {
+      const url = new URL(candidate);
+      url.hash = "";
+      assertPublicUrl(url, domain);
+      if (!scheduled.has(url.href)) { scheduled.add(url.href); queue.push({ url: url.href, depth }); }
+    } catch { /* Scope and URL rules apply to every candidate, including adapter-provided links. */ }
+  };
+  let attemptedPages = 0, failed = false, networkBudgetReached = false;
+  while (queue.length && attemptedPages < pageLimit && !signal.aborted) {
+    const current = queue.shift()!;
+    attemptedPages++;
+    let homeOrigin = new URL(current.url).origin, successful = false;
+    try {
+      const page = await transport(new URL(current.url), { signal, beforeRequest: permitted });
+      const actual = new URL(page.url);
+      assertPublicUrl(actual, domain);
+      homeOrigin = actual.origin;
+      if (page.status !== 200 || !/^(text\/html|application\/xhtml\+xml)/.test(page.contentType)) {
+        failed = true;
+      } else {
+        successful = true;
+        if (!sourcesChecked.some(source => source.url === page.url)) {
+          const observedAt = now().toISOString();
+          sourcesChecked.push({ url: page.url, observedAt });
+          const extracted = options.visit({ url: page.url, body: page.body, observedAt });
+          if (current.depth < depthLimit) for (const link of extracted.links.slice(0, 12)) enqueue(link, current.depth + 1);
+        }
+      }
+    } catch (error) {
+      failed = true;
+      if (error instanceof PublicWebError && error.code === "blocked") limitations.add("Some pages could not be accessed under public-network or robots.txt restrictions.");
+      if (error instanceof PublicWebError && error.code === "budget") networkBudgetReached = true;
+    }
+    if (current.depth === 0 && !successful && options.fallbackOnFailure) enqueue(`https://www.${domain}/`, 0);
+    if (current.depth === 0 && (successful || options.fallbackOnFailure)) {
+      for (const path of ["team", "about", "contact"]) enqueue(new URL(`/${path}`, homeOrigin).href, 1);
+    }
+    if (networkBudgetReached) break;
+  }
+  if (signal.aborted && !sourcesChecked.length) throw new HttpError(408, "The search timed out. Try again later.");
+  if (!sourcesChecked.length && failed) throw new HttpError(503, "Public company pages could not be checked. Check the official domain or try again later.");
+  const pageLimitReached = attemptedPages >= pageLimit && queue.length > 0;
+  if (failed || signal.aborted) limitations.add("Some pages were unavailable or could not be checked within the search limits.");
+  if (pageLimitReached) limitations.add(`The ${pageLimit === 5 ? "five" : pageLimit === 8 ? "eight" : pageLimit}-page search limit was reached. Other public pages may contain additional information.`);
+  if (networkBudgetReached) limitations.add("The total network-request budget was reached.");
+  return { sourcesChecked, attemptedPages, pageLimit, limitations: [...limitations], incomplete: failed || signal.aborted || pageLimitReached || networkBudgetReached };
+}

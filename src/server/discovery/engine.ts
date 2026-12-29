@@ -1,0 +1,64 @@
+import { resolveMx } from "node:dns/promises";
+import type { DiscoveryResponse, MxStatus } from "@/lib/discovery";
+import { abortable, type PublicTransport } from "../network/public-web";
+import { crawlPublicSite } from "../network/public-site";
+import type { DiscoveryInput } from "./schema";
+import { extractPublicContacts } from "./extract";
+
+export async function checkMx(domain: string, signal: AbortSignal): Promise<MxStatus> {
+  try {
+    const records = await abortable(resolveMx(domain), AbortSignal.any([signal, AbortSignal.timeout(2500)]));
+    return records.length && records.some(record => record.exchange && record.exchange !== ".") ? "present" : "missing";
+  } catch (error) {
+    return ["ENODATA", "ENOTFOUND"].includes((error as NodeJS.ErrnoException).code ?? "") ? "missing" : "unknown";
+  }
+}
+
+export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, dependencies?: {
+  transport?: PublicTransport; mx?: typeof checkMx; now?: () => Date;
+}): Promise<DiscoveryResponse> {
+  const now = dependencies?.now ?? (() => new Date());
+  const response: DiscoveryResponse = {
+    status: input.domain ? "not_found" : "needs_domain", query: input, results: [], sourcesChecked: [],
+    checkedAt: now().toISOString(),
+    limitations: ["Only a small set of public pages on the confirmed company domain is checked.", "A published address can be outdated or belong to someone with the same name. Review the source.", "Mailbox ownership and deliverability have not been checked."],
+  };
+  if (!input.domain) {
+    response.limitations = ["Confirm the company's official domain to continue. Companies with similar names can have different websites."];
+    return response;
+  }
+  const domain = input.domain;
+  const results = new Map<string, { email: string; evidence: DiscoveryResponse["results"][number]["evidence"] }>();
+  const report = await crawlPublicSite(domain, signal, {
+    pageLimit: 5, depthLimit: 1, transport: dependencies?.transport, now,
+    visit: page => {
+      const extracted = extractPublicContacts(page.body, page.url, input.fullName, domain);
+      for (const { email, excerpt } of extracted.contacts) {
+        const result = results.get(email) ?? { email, evidence: [] };
+        if (!result.evidence.some(item => item.url === page.url)) result.evidence.push({ url: page.url, observedAt: page.observedAt, excerpt });
+        results.set(email, result);
+      }
+      return { links: extracted.links };
+    },
+  });
+  response.sourcesChecked = report.sourcesChecked;
+  response.limitations.push(...report.limitations);
+  const mailDomains = [...new Set([...results.values()].map(result => result.email.split("@")[1]))].slice(0, 5);
+  const mailChecks = new Map(await Promise.all(mailDomains.map(async mailDomain =>
+    [mailDomain, await (dependencies?.mx ?? checkMx)(mailDomain, signal)] as const)));
+  response.checkedAt = now().toISOString();
+  response.results = [...results.values()].slice(0, 5).map(result => {
+    const mx = mailChecks.get(result.email.split("@")[1]) ?? "unknown";
+    return {
+    ...result, domain: result.email.split("@")[1], discoveryMethod: "publicly_found", verificationStatus: "not_checked",
+    checks: { syntax: "valid", mx, mailbox: "not_checked" }, checkedAt: response.checkedAt,
+    limitations: ["The name and address appear together in a public page section. Confirm the identity using the source.",
+      mx === "present" ? "Mail records exist for the company domain. This does not confirm this mailbox." :
+        mx === "missing" ? "No usable mail records were found for the company domain." : "Company mail records could not be confirmed.",
+      "No email was sent and no mailbox probe was performed."],
+    };
+  });
+  if (response.results.length) response.status = "found";
+  response.limitations = [...new Set(response.limitations)];
+  return response;
+}

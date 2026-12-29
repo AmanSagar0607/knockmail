@@ -16,7 +16,7 @@ export async function GET(request: Request) {
       return jsonResponse({
         ...store.releaseSettings(), configuredMode: config.mode, effectiveMode: effective.mode,
         signupEnabled: featureAvailable(effective, "WAITLIST"), waitlistCount: store.count(),
-        publicExperienceReady: false,
+        publicExperienceReady: featureAvailable(effective, "EMAIL_FINDER") || featureAvailable(effective, "EMAIL_VERIFIER") || featureAvailable(effective, "DOMAIN_SEARCH"),
         operatorPinned: config.mode === "maintenance" || config.mode === "private_beta",
       });
     } finally { store.close(); }

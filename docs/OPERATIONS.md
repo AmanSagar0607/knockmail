@@ -53,3 +53,15 @@ Before public launch rehearse this sequence:
 The 90-day post-launch waitlist retention deadline is an operator procedure, not an automatic scheduler: the app does not know the launch date. Review the list regularly and remove it by that deadline unless separate continued consent exists. Restrict backup retention, document it in the instance notice, and never reintroduce removed addresses from an old backup.
 
 No emails are sent by this code. Review mailbox ownership/consent and mail-provider requirements before sending launch notifications.
+
+## User authentication
+
+The core local MVP consists of the authenticated finder, verifier and domain search. Set FEATURE_DOMAIN_SEARCH=true in public/public-beta mode to enable /domain-search. Production needs the same HTTPS origin and privacy contact as the other contact tools. Domain search is bounded, uses the shared suppression list and never sends mail or automatically probes recipients. See [domain search](DOMAIN_SEARCH.md).
+
+Email verification is available at /email-verifier when FEATURE_EMAIL_VERIFIER is enabled in public/public-beta mode. It uses the existing login system. Syntax, routing and offline domain signals work without paid services. SMTP is disabled by default and additionally requires per-address user opt-in when enabled. Configure an operator-controlled VERIFICATION_SMTP_HELO hostname and VERIFICATION_SMTP_FROM sender, outbound port 25 and the intended VERIFICATION_SMTP_REQUIRE_TLS policy before enabling it. See [verification operations and limits](VERIFICATION.md).
+
+/login and /signup use self-hosted Better Auth email/password authentication. /account requires a valid server-side session and provides signout. When release policy enables discovery, /email-finder also requires a session and POST /api/email-finder returns 401 for unauthenticated callers. Signed-out browser requests return to login with an allowed local destination. Admin access continues to require ADMIN_EXPORT_TOKEN; a user account does not grant operator privileges or beta admission.
+
+Authentication shares the existing WAITLIST_DB_PATH SQLite file. Keep BETTER_AUTH_SECRET stable and private across restarts. Set BETTER_AUTH_URL or APP_ORIGIN to the canonical deployment origin; use HTTPS for production. Apply schema changes with npx auth migrate before serving requests against a fresh database. No verification or password-reset emails are configured. Auth pages/API are independent of FEATURE_AUTH and remain reachable in waitlist mode.
+
+Run pnpm test:e2e:auth for isolated signup/login/signout and route-protection browser tests. The test harness migrates a separate database and generates its own ephemeral secret; it does not create users in the application database.

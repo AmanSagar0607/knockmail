@@ -44,3 +44,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/.next-auth-e2e/
+/.next-discovery-e2e/
+/.next-verification-e2e/
+/.verification-test-results/
+/.verification-test-data/
+/.next-domain-search-e2e/
+/.domain-search-test-results/
+/.domain-search-test-data/
+/.auth-test-results/

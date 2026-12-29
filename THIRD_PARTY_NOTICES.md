@@ -1,5 +1,7 @@
 # Third-party component notices
 
+The offline disposable-domain snapshot in src/server/verification/data/disposable-domains.json comes from [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains) at revision 5eb01f8b3f0a3b350f0a6100a70e99347e38e656. Its upstream CC0-1.0 public-domain dedication is preserved in src/server/verification/data/LICENSE.txt. Source URL, revision, retrieval time and entry count are recorded with the data. The snapshot is a fallible domain signal and does not establish mailbox validity or trustworthiness.
+
 `src/components/ui/fuzzy-critter-footer.tsx` adapts the Fuzzy Critter Footer supplied by the user, authored by Kedhareswer Naidu (@kedhareswer). The [component page](https://21st.dev/@kedhareswer/components/fuzzy-critter-footer) lists the MIT License. Changes: silent operation, pause control, reduced-motion handling, KnockMail integration and React lifecycle fixes. Demo code and placeholder navigation are not used in KnockMail's wrapper.
 
 ## MIT License — Fuzzy Critter Footer

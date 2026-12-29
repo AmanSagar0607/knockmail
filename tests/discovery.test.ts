@@ -1,0 +1,123 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { discoverySchema, normalizeDomain } from "../src/server/discovery/schema";
+import { extractPublicContacts } from "../src/server/discovery/extract";
+import { runDiscovery, checkMx } from "../src/server/discovery/engine";
+import { PublicWebError, type PublicTransport } from "../src/server/network/public-web";
+const { mxResolver } = vi.hoisted(() => ({ mxResolver: vi.fn() }));
+vi.mock("node:dns/promises", async importOriginal => ({
+  ...await importOriginal<typeof import("node:dns/promises")>(), resolveMx: mxResolver,
+}));
+
+afterEach(() => vi.restoreAllMocks());
+const person = { fullName: "Alex Morgan", domain: "example.org" };
+const profile = '<article><h2>Alex Morgan</h2><p>Engineering</p><a href="mailto:alex%40example.org">Email Alex</a></article>';
+const extract = (html: string, name = person.fullName) => extractPublicContacts(html, "https://example.org/team", name, "example.org");
+
+describe("discovery input and reviewed synthetic evidence", () => {
+  it("normalizes IDN/HTTPS domains and rejects arbitrary URLs and network destinations", () => {
+    expect(normalizeDomain("https://WWW.Example.org/")).toBe("example.org");
+    expect(normalizeDomain("bücher.de")).toBe("xn--bcher-kva.de");
+    for (const value of ["localhost", "127.0.0.1", "2130706433", "0x7f000001", "[::1]", "http://example.org", "example.org:8443", "user:pass@example.org", "example.org/path", "example.org?url=1", "host.local", "host.test", "example.org."]) {
+      expect(normalizeDomain(value), value).toBeNull();
+    }
+    expect(discoverySchema.safeParse({ ...person, url: "https://evil.example" }).success).toBe(false);
+    expect(discoverySchema.safeParse({ fullName: "Alex Morgan", companyName: "Example Co" }).success).toBe(true);
+  });
+  it("finds a published mailto beside the full name and decodes entities", () => {
+    expect(extract(profile).contacts).toEqual([{ email: "alex@example.org", excerpt: "Alex Morgan Engineering Email Alex" }]);
+    expect(extract('<article>Alex Morgan <span>alex&#64;example.org</span></article>').contacts[0].email).toBe("alex@example.org");
+    expect(extract('<p>Álex Morgan — alex@example.org</p>', "Álex Morgan").contacts).toHaveLength(1);
+    expect(extract('<p>李 小明 — li@example.org</p>', "李 小明").contacts).toHaveLength(1);
+  });
+  it("rejects wrong-person cards, shared page context, generic addresses and off-domain addresses", () => {
+    for (const html of [
+      '<section><article><h2>Alex Morgan</h2></article><article><h2>Sam River</h2><a href="mailto:sam@example.org">Email</a></article></section>',
+      '<div><h2>Alex Morgan</h2><h2>Sam River</h2><p>sam@example.org</p></div>',
+      '<div><div><h2>Alex Morgan</h2></div><div><h2>Sam River</h2><p>sam@example.org</p></div></div>',
+      '<article>Alex Morgan alex@example.org sam@example.org</article>',
+      '<article>Alex Morgan <a href="mailto:info@example.org">Email</a></article>',
+      '<article>Alex Morgan alex@different.org</article>',
+      '<article>Notalex Morgan alex@example.org</article>',
+      '<article>Alex Morgan ' + "a".repeat(65) + '@example.org</article>',
+    ]) expect(extract(html).contacts, html).toEqual([]);
+  });
+  it("ignores hidden markup, scripts, comments and templates and limits links to safe company pages", () => {
+    const result = extract(`<script>${profile}</script><template>${profile}</template><!--${profile}--><div hidden>${profile}</div>
+      <div aria-hidden="true">${profile}</div><div style="display: none">${profile}</div>
+      <a href="/team">Team</a><a href="https://other.org/team">Team</a><a href="/contact?secret=x">Contact</a><a href="/logout">Team</a>`);
+    expect(result.contacts).toEqual([]);
+    expect(result.links).toEqual(["https://example.org/team"]);
+  });
+});
+
+function fixtureTransport(pages: Record<string, string>, robots = "") {
+  let tick = 0;
+  vi.spyOn(Date, "now").mockImplementation(() => (tick += 2000));
+  const calls: string[] = [];
+  const transport: PublicTransport = async (url, options) => {
+    options.signal.throwIfAborted();
+    await options.beforeRequest?.(url);
+    calls.push(url.pathname);
+    return { url: url.href, status: url.pathname === "/robots.txt" || pages[url.pathname] ? 200 : 404,
+      contentType: url.pathname === "/robots.txt" ? "text/plain" : "text/html", body: url.pathname === "/robots.txt" ? robots : pages[url.pathname] ?? "" };
+  };
+  return { transport, calls };
+}
+
+describe("bounded discovery engine", () => {
+  it("returns source URLs, timestamps and independent MX/mailbox checks without inferring", async () => {
+    const fixture = fixtureTransport({ "/": '<a href="/team">Team</a>', "/team": profile });
+    const result = await runDiscovery(person, AbortSignal.timeout(5000), {
+      transport: fixture.transport, mx: async () => "present", now: () => new Date("2026-12-29T00:00:00Z"),
+    });
+    expect(result.status).toBe("found");
+    expect(result.results[0]).toMatchObject({
+      email: "alex@example.org", discoveryMethod: "publicly_found", verificationStatus: "not_checked",
+      checks: { syntax: "valid", mx: "present", mailbox: "not_checked" },
+      evidence: [{ url: "https://example.org/team", observedAt: "2026-12-29T00:00:00.000Z" }],
+    });
+    expect(fixture.calls.filter(path => path === "/robots.txt")).toHaveLength(1);
+    expect(result.sourcesChecked).toHaveLength(2);
+  });
+  it("checks mail records for the actual email domain", async () => {
+    const fixture = fixtureTransport({ "/": "<p>Alex Morgan alex@mail.example.org</p>" });
+    const mx = vi.fn(async () => "missing" as const);
+    const result = await runDiscovery(person, AbortSignal.timeout(5000), { transport: fixture.transport, mx });
+    expect(mx).toHaveBeenCalledWith("mail.example.org", expect.any(AbortSignal));
+    expect(result.results[0].checks.mx).toBe("missing");
+    expect(result.results[0].verificationStatus).toBe("not_checked");
+  });
+  it("requests confirmation for company-only input without network access", async () => {
+    const transport = vi.fn();
+    const result = await runDiscovery({ fullName: "Alex Morgan", companyName: "Example Co", domain: undefined }, new AbortController().signal, { transport });
+    expect(result.status).toBe("needs_domain");
+    expect(transport).not.toHaveBeenCalled();
+  });
+  it("honors robots restrictions and does not disguise failed searches as no-result", async () => {
+    const fixture = fixtureTransport({ "/": profile }, "User-agent: *\nDisallow: /");
+    await expect(runDiscovery(person, AbortSignal.timeout(5000), { transport: fixture.transport })).rejects.toMatchObject({ status: 503 });
+    expect(fixture.calls).toEqual(["/robots.txt"]);
+    await expect(runDiscovery(person, AbortSignal.timeout(5000), { transport: async () => { throw new PublicWebError("unavailable"); } })).rejects.toMatchObject({ status: 503 });
+  });
+  it("returns a genuine empty result and caps page coverage", async () => {
+    const fixture = fixtureTransport({ "/": '<p>No contact listed.</p>' + Array.from({ length: 12 }, (_, i) => `<a href="/team-${i}">Team</a>`).join(""), ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`/team-${i}`, "<p>No contact listed.</p>"])) });
+    const result = await runDiscovery(person, AbortSignal.timeout(5000), { transport: fixture.transport });
+    expect(result).toMatchObject({ status: "not_found", results: [] });
+    expect(result.sourcesChecked).toHaveLength(5);
+    expect(fixture.calls).toHaveLength(6);
+    expect(result.limitations.some(item => item.includes("five-page"))).toBe(true);
+  });
+  it("honors cancellation before crawling", async () => {
+    const signal = AbortSignal.abort();
+    await expect(runDiscovery(person, signal)).rejects.toMatchObject({ status: 408 });
+  });
+  it("treats null MX as missing and temporary DNS failures as unknown", async () => {
+    const resolver = mxResolver;
+    resolver.mockResolvedValueOnce([{ priority: 0, exchange: "." }]);
+    expect(await checkMx("example.org", new AbortController().signal)).toBe("missing");
+    resolver.mockRejectedValueOnce(Object.assign(new Error(), { code: "ESERVFAIL" }));
+    expect(await checkMx("example.org", new AbortController().signal)).toBe("unknown");
+    resolver.mockRejectedValueOnce(Object.assign(new Error(), { code: "ENODATA" }));
+    expect(await checkMx("example.org", new AbortController().signal)).toBe("missing");
+  });
+});

@@ -13,7 +13,7 @@ export function MailroomCrew() {
   const { paused, wake } = useCrewMotion();
   return <div className="mailroom-unit"><div className="mailroom-companions" data-paused={paused} role="button" tabIndex={0} aria-label="Animate mail agents" onPointerEnter={wake} onPointerDown={wake} onPointerMove={wake} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); wake(); } }}>
     <FuzzyScene className="mail-crew-scene" wordmark="" name="" tagline="" columns={[]} legal={[]} copyright=""
-      critters={crew} density={0.2} wind={0.4} idleHops={!paused} paused={paused} curve={false} dropLabel="" />
+      critters={crew} density={0.2} wind={0.4} idleHops paused={paused} curve={false} dropLabel="" />
     <svg className="mailroom-fallback" viewBox="0 0 160 100" fill="none">
       <path d="M12 80Q2 62 14 46Q10 30 29 31Q41 16 49 32Q69 29 66 49Q79 65 64 81Z" fill="var(--crew-yellow)" />
       <path d="M92 81Q77 66 91 46Q92 24 113 31Q134 20 143 43Q153 57 141 82Z" fill="var(--crew-green)" />

@@ -10,6 +10,9 @@ import { HeroMailScene } from "./hero-mail-scene";
 export async function Landing({ page = "home" }: { page?: "home" | "waitlisted" }) {
   await connection();
   const config = getRuntimeConfig();
+  if (page === "home" && featureAvailable(config, "EMAIL_FINDER")) redirect("/email-finder");
+  if (page === "home" && featureAvailable(config, "EMAIL_VERIFIER")) redirect("/email-verifier");
+  if (page === "home" && featureAvailable(config, "DOMAIN_SEARCH")) redirect("/domain-search");
   if (config.mode === "waitlist" && page === "home") redirect("/waitlisted");
   if (config.mode !== "waitlist" && page === "waitlisted") redirect("/");
   const maintenance = config.mode === "maintenance";

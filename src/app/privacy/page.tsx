@@ -1,25 +1,113 @@
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
+import Link from "next/link";
 import { connection } from "next/server";
+import { ArrowLeftIcon } from "lucide-react";
 import { getConfig } from "@/server/config";
 import { PRIVACY_VERSION } from "@/server/waitlist/schema";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
-async function PrivacyNotice() {
+export const metadata = {
+  title: "Waitlist privacy notice · KnockMail",
+  description: "How KnockMail handles waitlist information and how to request removal.",
+};
+
+const sections = [
+  {
+    id: "domain-search",
+    title: "Domain search",
+    text: "When domain search is enabled, the company domain you enter is used to check up to eight public pages on that website. The search returns a bounded set of published addresses with source links and timestamps. Company websites receive requests from the operator's server. Domains, fetched pages and returned addresses are not saved in application tables or logs. Results remain in browser memory until you leave or start another search. Keyed hashes of domains, account identifiers and optionally trusted IPs are used in expiring abuse-prevention counters. Domain search does not send messages or probe mailboxes. Individual verification checks require a separate action and follow the verification policy.",
+  },
+  {
+    id: "email-verification",
+    title: "Email verification",
+    text: "When verification is enabled, the address you enter is checked for format, public mail routing, disposable-domain list membership and common role names. DNS requests contain the domain. If you opt in to a mailbox check and the operator enables it, the domain's mail server receives the address and a random comparison address during an SMTP exchange. No email message is sent. Addresses and verification results are not saved in the application database or application logs. Keyed hashes of account identifiers, addresses, target domains and optionally trusted IPs are used in counters that expire within 24 hours and are removed by later requests. Account information is stored separately by the login system.",
+  },
+  {
+    id: "discovery",
+    title: "Email discovery",
+    text: "When email discovery is enabled, the name and company domain you submit are used to check a small number of public company pages. Those websites receive requests from the operator's server. Search queries, page contents and discovery results are not saved in the application database or application logs. Results stay in your browser until you leave or start another search. Abuse-prevention counters use keyed hashes of account identifiers, searched domains and, when enabled, caller IP addresses. Counters expire within 24 hours and are cleared by later signup or search attempts. The operator can suppress a company domain from discovery. Contact the operator with a source URL to report outdated information or request suppression.",
+  },
+  {
+    id: "collection",
+    title: "What we collect",
+    text: "When you join, we record your email address, signup time, the version of this notice and any referral source you provide. We use these details for product availability updates. Joining does not create an account or give us permission to send unrelated marketing.",
+  },
+  {
+    id: "storage",
+    title: "Storage and access",
+    text: "The operator of this KnockMail site stores signups in a database. Only its administrators can export or remove records. KnockMail does not share your signup with paid data providers or AI services. The hosting provider may process connection logs under its own policy.",
+  },
+  {
+    id: "abuse-prevention",
+    title: "Abuse prevention",
+    text: "Short-lived counters limit signup attempts. They use keyed hashes of email addresses and, if the operator enables it, IP addresses. Counters expire within 24 hours. Later signup attempts clear expired counters. The application does not log request bodies.",
+  },
+  {
+    id: "removal",
+    title: "Retention and removal",
+    text: "You can request removal at any time. The operator must remove waitlist records within 90 days after launch unless you separately agree to further updates. Backup copies expire on the operator’s backup schedule. The operator must keep removed addresses off the list when restoring a backup.",
+  },
+];
+
+async function PrivacyContact() {
   await connection();
   const { privacyContact } = getConfig();
-  return <><SiteHeader /><main id="main" className="mx-auto w-full max-w-3xl flex-1 space-y-7 px-4 py-16 sm:px-6">
-    <h1 className="text-3xl font-semibold">Waitlist privacy notice</h1>
-    <p className="text-sm text-muted-foreground">Version {PRIVACY_VERSION}</p>
-    <p className="leading-7">This KnockMail instance collects your email address, signup time, privacy-notice version and optional referral source to send product availability updates. Joining does not create a product account or authorize unrelated marketing.</p>
-    <section className="space-y-3"><h2 className="text-xl font-semibold">Storage and access</h2><p className="leading-7">Signups are stored in a database operated by this instance owner. Only its administrators may export or remove records. No paid data provider or AI service receives your signup from this application. Your hosting operator may process connection logs under its own policy.</p></section>
-    <section className="space-y-3"><h2 className="text-xl font-semibold">Abuse prevention</h2><p className="leading-7">Short-lived counters limit submissions. Email addresses and, when configured by the operator, IP addresses are represented in those counters by keyed hashes. Counters expire within 24 hours and are cleaned on subsequent signup attempts. Request bodies are not written to application logs.</p></section>
-    <section className="space-y-3"><h2 className="text-xl font-semibold">Retention and removal</h2><p className="leading-7">The operator must remove waitlist records within 90 days after launch unless you separately agree to further updates. Earlier removal is available on request. Backup copies expire under the operator’s backup schedule; removed addresses must not be reintroduced from a restored backup.</p>
-      {privacyContact ? <p className="leading-7">For removal or privacy questions, email <a className="break-all underline underline-offset-4" href={`mailto:${privacyContact}`}>{privacyContact}</a>.</p> : <p className="leading-7">This instance has not configured its privacy contact. Contact the person operating it before submitting personal information.</p>}
-    </section>
-    <p className="text-sm leading-6 text-muted-foreground">The finder has not launched. This waitlist does not search for anyone’s contact information or send messages automatically.</p>
-  </main><SiteFooter showCrew /></>;
+  return privacyContact ? (
+    <p>
+      For removal or privacy questions, email{" "}
+      <a className="waitlist-highlight break-all underline underline-offset-4 hover:decoration-2" href={`mailto:${privacyContact}`}>
+        {privacyContact}
+      </a>.
+    </p>
+  ) : (
+    <p>This site has no privacy contact listed. Contact the operator before submitting personal information.</p>
+  );
 }
+
 export default function PrivacyPage() {
-  return <Suspense fallback={<main className="p-6">Loading privacy notice…</main>}><PrivacyNotice /></Suspense>;
+  return (
+    <>
+      <SiteHeader />
+      <main id="main" className="page-container max-w-5xl flex-1 py-8 sm:py-16">
+        <header className="border-b pb-7 sm:pb-10">
+          <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeftIcon aria-hidden="true" className="size-4" /> Back to KnockMail
+          </Link>
+          <h1 className="mt-4 text-balance text-4xl font-medium tracking-[-0.05em] sm:text-6xl">
+            Waitlist <span className="waitlist-highlight">privacy notice</span>
+          </h1>
+          <p className="mt-4 text-sm text-muted-foreground">Version {PRIVACY_VERSION}</p>
+        </header>
+        <div className="grid gap-8 pt-7 sm:pt-10 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-12 lg:gap-20">
+          <nav aria-label="On this page" className="self-start md:sticky md:top-8">
+            <p className="mb-2 text-sm font-semibold">On this page</p>
+            {sections.map(({ id, title }, index) => (
+              <a key={id} href={`#${id}`} className="flex min-h-11 items-center gap-3 text-sm text-muted-foreground hover:text-foreground hover:underline hover:underline-offset-4">
+                <span aria-hidden="true" className="waitlist-highlight font-mono text-xs">0{index + 1}</span>
+                {title}
+              </a>
+            ))}
+          </nav>
+          <div className="min-w-0 max-w-prose space-y-8 leading-7">
+            {sections.map(({ id, title, text }) => (
+              <section key={id} aria-labelledby={id} className="space-y-3">
+                <h2 id={id} tabIndex={-1} className="scroll-mt-8 text-2xl font-medium tracking-tight">{title}</h2>
+                <p>{text}</p>
+                {id === "removal" && (
+                  <Suspense fallback={<p role="status">Loading privacy contact…</p>}>
+                    <PrivacyContact />
+                  </Suspense>
+                )}
+              </section>
+            ))}
+            <p className="border-t pt-5 text-sm leading-6 text-muted-foreground">
+              Discovery availability depends on this site’s release settings. Joining the waitlist does not perform a search. No messages are sent automatically.
+            </p>
+          </div>
+        </div>
+      </main>
+      <SiteFooter showCrew />
+    </>
+  );
 }

@@ -2,7 +2,7 @@
 
 Implemented in server config-schema/config/runtime-config and the SQLite site_settings record. Server startup validates environment values. Raw config includes secrets and must never be sent to client components.
 
-Missing mode defaults waitlist. Missing flags default false except FEATURE_WAITLIST=true. Explicit malformed values fail startup. Boolean strings must be literal true/false. Private beta requires FEATURE_AUTH, and workspace requires authentication; no identity implementation exists yet, so private access remains denied.
+Missing mode defaults waitlist. Missing flags default false except FEATURE_WAITLIST=true. Explicit malformed values fail startup. Boolean strings must be literal true/false. Private beta requires FEATURE_AUTH, and workspace requires authentication; account login is implemented, but beta admission remains unavailable.
 
 ## Precedence
 
@@ -12,12 +12,12 @@ Missing mode defaults waitlist. Missing flags default false except FEATURE_WAITL
 4. Production collection additionally requires HTTPS APP_ORIGIN and PRIVACY_CONTACT_EMAIL.
 5. Each operation applies its authorization, request validation and abuse limits.
 
-Only WAITLIST is implemented. It is available only in waitlist mode with FEATURE_WAITLIST=true and deployment requirements satisfied. Other flags cannot launch missing tools. Missing routes return404. No UI-only gate is relied upon.
+WAITLIST, EMAIL_FINDER, EMAIL_VERIFIER and DOMAIN_SEARCH are implemented. It is available only in waitlist mode with FEATURE_WAITLIST=true and deployment requirements satisfied. The three contact tools require their own flag, public/public_beta mode, deployment requirements and a valid user session. Other flags cannot launch missing tools. Missing routes return404. No UI-only gate is relied upon.
 
 ## Modes
 
 - waitlist: home redirects to /waitlisted; enabled signup accepts bounded requests.
-- public/public_beta: preview homepage, no finder and no signup in this release.
+- public/public_beta: opens enabled contact tools, or the product preview when all tool flags are off; no waitlist signup.
 - private_beta: restricted informational experience; real admission remains unimplemented.
 - maintenance: paused public operations and signup; export/removal denied.
 

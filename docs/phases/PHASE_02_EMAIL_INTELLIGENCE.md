@@ -1,3 +1,5 @@
 # Phase 02: email intelligence
 
-Conditional future scope after Phase 01 validation: standalone verifier, domain/company search, pattern exploration, sources, history and controlled CSV workflows. Prioritize user feedback rather than feature parity. Each tool requires its own gate, evidence model, retention and abuse assessment. No implementation is authorized by this roadmap.
+The user subsequently authorized standalone email verification as the next main-application feature. It is implemented with its own release gate, identity checks, independent findings, retention policy and quotas. Optional bounded SMTP probing remains off by default. See [verification](../VERIFICATION.md) for the implemented scope and test limits.
+
+The user subsequently authorized domain search. It is implemented with bounded public-site traversal, evidence, role/unclassified labels, filtering, pagination and optional inline verification. See [domain search](../DOMAIN_SEARCH.md). Company search, pattern exploration, history and controlled CSV workflows remain proposed.
