@@ -1,5 +1,8 @@
+import { EnvelopeCanvas } from "./envelope-canvas";
+
 export function MailStack({ number, title }: { number: string; title: string }) {
   return <span className="mail-stack" aria-hidden="true">
+    <EnvelopeCanvas number={number} title={title} />
     <span className="mail-paper">
       <span className="mail-imprint">knockmail.</span>
       <svg className="mail-postmark" viewBox="0 0 110 42" fill="none" stroke="currentColor">

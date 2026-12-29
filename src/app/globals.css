@@ -515,3 +515,9 @@
   .mail-paper { transition:none; }
   .application-navigation a:is(:hover,:focus-visible) .mail-paper { transform:rotateX(40deg) rotateZ(var(--turn,-5deg)); }
 }
+
+.mail-stack { position:relative; }
+.mail-welcome .mail-stack { pointer-events:auto; }
+.mail-model { position:absolute; left:-7%; top:-19%; width:114%; height:145%; opacity:0; filter:drop-shadow(3px 13px 8px #19171445); }
+.mail-model[data-ready] { opacity:1; }
+.mail-model[data-ready] + .mail-paper { visibility:hidden; }
