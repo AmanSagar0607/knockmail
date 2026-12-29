@@ -109,16 +109,14 @@ export function EmailFinder({ hasDataEnabled = false, companyEnabled = false, ve
           </div>}
           <label className="finder-help"><input type="checkbox" checked={publicProfiles} onChange={event => setPublicProfiles(event.target.checked)} /> Include public developer profiles</label>
           <p className="finder-help">Sends the name to GitHub and GitLab. GitLab may require server configuration. Only public profiles matching the full name and exact email domain qualify.</p>
-          <div className="grid gap-1">
+          {hasDataEnabled && <div className="grid gap-1">
             <label className="finder-help flex min-h-8 items-center gap-2">
-              <input type="checkbox" aria-describedby="hasdata-help" disabled={!hasDataEnabled} checked={hasData}
+              <input type="checkbox" aria-describedby="hasdata-help" checked={hasData}
                 onChange={event => setHasData(event.target.checked)} />
               Include Google snippets via HasData
             </label>
-            <p id="hasdata-help" className="finder-help">{hasDataEnabled
-              ? "Sends the name and domain to HasData for Google search. Uses one of six shared daily lookups."
-              : "Optional. To enable Google snippets, the operator can add a free HasData API key."}</p>
-          </div>
+            <p id="hasdata-help" className="finder-help">Sends the name and domain to HasData for Google search. Uses one of six shared daily lookups.</p>
+          </div>}
           <Button type="submit" className="finder-submit">{pending ? <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" /> : <SearchIcon aria-hidden="true" />}{pending ? "Searching public pages…" : mode === "company" && !domain ? "Confirm company" : "Find email"}{!pending && <ArrowRightIcon aria-hidden="true" />}</Button>
         </fieldset>
         {pending && <button type="button" className="finder-cancel" onClick={() => { controller.current?.abort(); }}>Cancel search</button>}

@@ -1,5 +1,15 @@
 # Email discovery
 
+## Local Crawl4AI and sitemap discovery
+
+Set CRAWL4AI_ENABLED=true on the server for Email Finder and any enabled Domain Search. Restart after changes. Use Python with crawl4ai 0.9.2 installed in the active interpreter (python on Windows, python3 elsewhere). Include scripts/crawl4ai_markdown.py when packaging the app. The default Node-only install leaves this option off.
+
+This adapts the Markdown approach from [TrueMemory's AmanCrawl module](https://github.com/amansagarlabs/TrueMemory/blob/9283f32639e9b7481c57fb89d69f13c5ac265dd1/backend/services/crawl4ai_service.py). KnockMail owns all network requests. When homepage links leave room, it checks one eligible sitemap declared in robots.txt or /sitemap.xml. Up to eight relevant same-site links can enter the existing queue. XML is never contact evidence. Nested sitemap indexes, compressed files, JavaScript rendering and web-wide search are outside this path.
+
+For visible contact blocks split by inline markup, one local Python process converts up to 100 fragments per search with Crawl4AI DefaultMarkdownGenerator. The worker has an eight-second deadline within the existing search timeout. Only text matching the original visible content goes through the normal name, address and domain checks. The original page URL and observation time remain attached. Standard results survive worker failure. No Google, Jina, LLM, vector database or browser is required.
+
+Run the Vitest suite with TEST_CRAWL4AI=true to exercise the installed Python integration against synthetic pages.
+
 ## Optional Google snippets
 
 The signed-in finder sends a normalized name and confirmed company domain to HasData only when the checkbox is selected and a server-only HASDATA_API_KEY is configured. Leave the value empty to disable it. Use a dedicated free account without paid upgrades. The app cannot check the provider plan or see other clients’ usage.

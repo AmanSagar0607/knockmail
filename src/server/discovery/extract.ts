@@ -111,7 +111,8 @@ function extractContacts(html: string, pageUrl: string, fullName: string | null,
     if (blocks && blocks.length < 30 && !skipContacts && element(node) &&
         ["p", "address", "li", "div", "article", "td"].includes(node.tagName) && node.childNodes.some(element)) {
       const visible = inlineText(node)?.replace(/\s+/g, " ").trim();
-      if (visible && visible.split("@").length === 2 && visible.match(emailPattern) && !text(node).match(emailPattern)) {
+      if (visible && visible.split("@").length === 2 && visible !== text(node) &&
+          !addresses(node).some(address => eligibleEmail(address))) {
         const fragment = serialize(node);
         if (fragment.length <= 4096) blocks.push({ html: fragment, visible });
       }

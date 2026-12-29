@@ -9,6 +9,7 @@
   "status": "core_mvp_implemented_and_verified",
   "authorization": "User authorized the main application with discovery, verification, domain search, a full core MVP and timely reviewed GitHub pushes. No production deployment requested.",
   "implemented": [
+    "Local Crawl4AI inline contact extraction and bounded same-site sitemap discovery for finder and domain search",
     "Optional HasData Google SERP Light in Email Finder, server key and explicit user selection required, six attempts per shared database per 24-hour window",
     "Local opt-in Wikidata company suggestions in the authenticated finder with manual confirmation",
     "Standalone Python HasData snippet tutorial with CSV batches and name candidates",
@@ -68,6 +69,11 @@
     "Share reviewed technical context only"
   ],
   "checks": [
+    {
+      "command": "TEST_CRAWL4AI=true Vitest, TypeScript, lint and localhost finder",
+      "status": "passed",
+      "details": "120 tests including real Crawl4AI 0.9.2 on synthetic pages for both tools. Authenticated example.org search returned HTTP 200 with no HasData. Next evaluate coverage on reviewed sites."
+    },
     {
       "command": "HasData finder integration",
       "status": "passed",

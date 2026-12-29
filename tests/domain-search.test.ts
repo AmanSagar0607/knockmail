@@ -4,6 +4,7 @@ import { domainSearchSchema } from "../src/server/domain-search/schema";
 import { runDomainSearch } from "../src/server/domain-search/engine";
 import { type PublicTransport, PublicWebError } from "../src/server/network/public-web";
 import { crawlPublicSite } from "../src/server/network/public-site";
+import { runDiscovery } from "../src/server/discovery/engine";
 
 afterEach(() => vi.restoreAllMocks());
 const extract = (html: string, domain = "example.org") => extractDomainContacts(html, `https://${domain}/contact`, domain);
@@ -17,12 +18,40 @@ function fixture(pages: Record<string, string>, policy = "") {
     calls.push(url.href);
     return {
       url: url.href, status: url.pathname === "/robots.txt" || pages[url.pathname] !== undefined ? 200 : 404,
-      contentType: url.pathname === "/robots.txt" ? "text/plain" : "text/html",
+      contentType: url.pathname === "/robots.txt" ? "text/plain" : url.pathname.endsWith(".xml") ? "application/xml" : "text/html",
       body: url.pathname === "/robots.txt" ? policy : pages[url.pathname] ?? "",
     };
   };
   return { transport, calls };
 }
+
+it("uses scoped sitemap entries without treating XML as evidence", async () => {
+  const { transport, calls } = fixture({
+    "/": "<p>Home</p>",
+    "/staff-sitemap.xml": "<urlset><url><loc>https://example.org/people/alex</loc></url>" +
+      "<url><loc>https://other.example.org/team</loc></url><url><loc>https://example.org/team/private</loc></url>" +
+      "<url><loc>https://example.org/contact/delete</loc></url>skip@example.org</urlset>",
+    "/people/alex": "<p>team@example.org</p>",
+  }, "User-agent: *\nDisallow: /team/private\nSitemap: https://example.org/staff-sitemap.xml");
+  const result = await runDomainSearch("example.org", AbortSignal.timeout(5000), { transport, crawl4ai: true });
+  expect(result.results.map(item => item.email)).toEqual(["team@example.org"]);
+  expect(result.results[0].evidence[0].url).toBe("https://example.org/people/alex");
+  expect(result.sourcesChecked.some(item => item.url.endsWith(".xml"))).toBe(false);
+  expect(calls.some(url => /other\.example|private|delete/.test(url))).toBe(false);
+});
+
+it.runIf(process.env.TEST_CRAWL4AI === "true")("renders real Markdown with original sources and hidden-content exclusions", async () => {
+  const pages = { "/": "<p>Alex Morgan <span>alex</span><span>@</span><b>example.org</b></p>" +
+    "<p hidden>Alex Morgan <span>hidden</span>@example.org</p><p>Alex Morgan <span>bad</span>@other.org</p>" +
+    "<div>Sam Hill <span>sam</span>@example.org</div>" };
+  const result = await runDiscovery({ fullName: "Alex Morgan", domain: "example.org" }, AbortSignal.timeout(18000),
+    { transport: fixture(pages).transport, crawl4ai: true, mx: async () => "present" });
+  expect(result.results.map(item => item.email)).toEqual(["alex@example.org"]);
+  expect(result.results[0].evidence[0].url).toBe("https://example.org/");
+  expect(result.results[0].verificationStatus).toBe("not_checked");
+  const domain = await runDomainSearch("example.org", AbortSignal.timeout(18000), { transport: fixture(pages).transport, crawl4ai: true });
+  expect(domain.results.map(item => item.email)).toEqual(["alex@example.org", "sam@example.org"]);
+}, 30000);
 
 describe("domain evidence extraction", () => {
   it("includes published footer/role addresses and multiple addresses without attributing identities", () => {

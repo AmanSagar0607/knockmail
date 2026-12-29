@@ -99,7 +99,9 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
                 const map = await transport(sitemap, { signal, beforeRequest: permitted });
                 assertPublicUrl(new URL(map.url), domain);
                 if (map.status === 200 && /^(application\/xml|text\/xml|text\/plain)/.test(map.contentType)) {
+                  const before = queue.length;
                   for (const link of sitemapLinks(map.body, domain)) enqueue(link, 1);
+                  if (queue.length > before) limitations.add("The company sitemap suggested pages. Only checked pages count as evidence.");
                 }
               } catch { /* Optional sitemap failure leaves the normal queue intact. */ }
             }

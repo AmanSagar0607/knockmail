@@ -1,5 +1,11 @@
 # Coding-agent handoff
 
+## Free local Crawl4AI path
+
+User asked to reuse TrueMemory's AmanCrawl approach in place of a paid dependency. Enabled CRAWL4AI_ENABLED locally for finder and any enabled domain search. The shared transport reads a bounded same-site sitemap and a local Crawl4AI 0.9.2 worker converts split inline contact text. See docs/DISCOVERY.md. No direct browser crawling or Google index access. HasData is optional and hidden without a key. Domain Search retains its existing release gate.
+
+120 Vitest tests passed with TEST_CRAWL4AI=true, including actual Python conversion for both tools and robots-aware sitemap tests. TypeScript and lint passed. Signed-in localhost finder returned HTTP 200 for a synthetic example.org lookup with no HasData control, no provider report and no match. Temporary auth records removed. Next assess coverage on reviewed company fixtures. No deployment.
+
 Footer walkers now exchange animated sample messages. Click a walker or use the paper plane to replay. No mail is sent. Lint and compiled preview passed. Chromium at 320 and 1100 pixels confirmed replay, reply, pause and reduced motion. Physical mobile review pending.
 
 Landing footer adds a two-layer Open Peeps crowd with pause, offscreen suspension and reduced motion. Compiled preview and lint passed. Tested at 360 and 1100 pixels in Chromium. Physical phone review pending.

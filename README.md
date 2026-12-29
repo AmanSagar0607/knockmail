@@ -22,6 +22,8 @@ Production signup requires HTTPS APP_ORIGIN and PRIVACY_CONTACT_EMAIL. SQLite ne
 
 ## Current capabilities
 
+For free local sitemap discovery and Markdown extraction in the email tools, see [Crawl4AI setup](docs/DISCOVERY.md#local-crawl4ai-and-sitemap-discovery).
+
 Enable `FEATURE_COMPANY_SEARCH=true` alongside the finder to look up company websites through Wikidata. Choose **Search companies** in the finder and review the source before selecting a domain. See [discovery limits](docs/DISCOVERY.md).
 
 For optional Google snippets in Email Finder, set `HASDATA_API_KEY` in the ignored local environment file using a dedicated [HasData free account](https://hasdata.com/apis/google-serp-api). Restart the server and select **Include Google snippets via HasData**. Without a key the default finder works independently. The app limits this source to six attempts per 24-hour window per database. See [source limits](docs/DISCOVERY.md).

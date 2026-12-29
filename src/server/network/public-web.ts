@@ -55,7 +55,7 @@ function pinnedGet(url: URL, address: { address: string; family: number }, signa
       hostname: address.address, family: address.family, port: 443, servername: url.hostname,
       path: url.pathname, method: "GET", agent: false, signal,
       rejectUnauthorized: true, checkServerIdentity: (_hostname, certificate) => checkServerIdentity(url.hostname, certificate),
-      headers: { Host: url.hostname, "User-Agent": `${CRAWLER_AGENT}/0.1`, Accept: "text/html,text/plain;q=0.8", "Accept-Encoding": "identity" },
+      headers: { Host: url.hostname, "User-Agent": `${CRAWLER_AGENT}/0.1`, Accept: url.pathname.endsWith(".xml") ? "application/xml,text/xml,text/plain" : "text/html,text/plain;q=0.8", "Accept-Encoding": "identity" },
       maxHeaderSize: 16_384,
     }, response => {
       const status = response.statusCode ?? 502;
