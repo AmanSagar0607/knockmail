@@ -106,7 +106,9 @@ function extractContacts(html: string, pageUrl: string, fullName: string | null,
   let examined = 0;
   while (queue.length && ++visited <= 20_000) {
     const { node, depth, linksOnly } = queue.pop()!;
-    if (depth > 64 || (element(node) && hiddenContent(node))) continue;
+    if (depth > 64 || (element(node) && ignored.has(node.tagName))) continue;
+    // Responsive menus may be hidden until opened. Follow their public links,
+    // while continuing to exclude their contents from contact evidence.
     const skipContacts = linksOnly || (element(node) && hidden(node));
     if (blocks && blocks.length < 30 && !skipContacts && element(node) &&
         ["p", "address", "li", "div", "article", "td"].includes(node.tagName) && node.childNodes.some(element)) {
@@ -136,7 +138,7 @@ function extractContacts(html: string, pageUrl: string, fullName: string | null,
         }
       } catch { /* Ignore off-site, non-HTTPS and action links. */ }
     }
-    if ("childNodes" in node) for (const child of node.childNodes) queue.push({ node: child, depth: depth + 1, linksOnly: skipContacts });
+    if ("childNodes" in node) for (const child of [...node.childNodes].reverse()) queue.push({ node: child, depth: depth + 1, linksOnly: skipContacts });
   }
   return {
     contacts: [...contacts].slice(0, domainSearch ? 26 : 5).map(([email, excerpt]) => ({ email, excerpt })),

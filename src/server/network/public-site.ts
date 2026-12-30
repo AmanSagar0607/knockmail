@@ -20,6 +20,8 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
   const limitations = new Set<string>();
   const pending: { block: MarkdownBlock; url: string; observedAt: string }[] = [];
   let mapped = false;
+  const started = performance.now();
+  let extractionTimeReserved = false;
   const permitted = async (url: URL) => {
     if (!robots.has(url.origin)) {
       let policy: ReturnType<typeof robotsParser> | null = null;
@@ -62,6 +64,11 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
   const skippedPages: Record<string, number> = {};
   const skipPage = (reason: string) => { skippedPages[reason] = (skippedPages[reason] ?? 0) + 1; };
   while (queue.length && attemptedPages < pageLimit && !signal.aborted) {
+    // Leave time for the local worker after useful pages have been fetched.
+    if (pending.length && performance.now() - started >= 18000) {
+      extractionTimeReserved = true;
+      break;
+    }
     const current = queue.shift()!;
     attemptedPages++;
     let homeOrigin = new URL(current.url).origin, successful = false;
@@ -78,6 +85,9 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
         if (!sourcesChecked.some(source => source.url === page.url)) {
           const observedAt = now().toISOString();
           sourcesChecked.push({ url: page.url, observedAt });
+          if (page.body.includes("/cdn-cgi/l/email-protection")) {
+            limitations.add("Some email links on the checked pages are protected and were not decoded.");
+          }
           const blocks: MarkdownBlock[] | undefined = options.crawl4ai ? [] : undefined;
           const extracted = options.visit({ url: page.url, body: page.body, observedAt, blocks });
           if (options.crawl4ai && pending.filter(item => item.block.fullPage).length < 5 && Buffer.byteLength(page.body) <= 1048576) {
@@ -94,7 +104,9 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
             const priority = queue.findIndex(item => item.url === extracted.preferred);
             if (priority > 0) queue.unshift(...queue.splice(priority, 1));
             queue.sort((a, b) => {
-              const rank = (value: string) => discovered.has(value) && /\/(?:meet-the-team|team|contact\/?|contact-us\/?|people)\/?$/i.test(new URL(value).pathname) ? 0 : 1;
+              const rank = (value: string) => !discovered.has(value) ? 3
+                : /\/(?:meet-the-team|team|people)\/?$/i.test(new URL(value).pathname) ? 0
+                : /\/(?:contact|contact-us)\/?$/i.test(new URL(value).pathname) ? 1 : 2;
               return rank(a.url) - rank(b.url);
             });
             const hasContactPage = queue.some(item => discovered.has(item.url) && /\/(?:meet-the-team|team|contact|contact-us|people)\/?$/i.test(new URL(item.url).pathname));
@@ -167,8 +179,9 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
     }
   }
   const pageLimitReached = attemptedPages >= pageLimit && queue.length > 0;
+  if (extractionTimeReserved) limitations.add("Crawling stopped early to leave time for local extraction. Additional pages may contain contacts.");
   if (failed || signal.aborted) limitations.add("Some pages were unavailable or could not be checked within the search limits.");
   if (pageLimitReached) limitations.add(`The ${pageLimit === 5 ? "five" : pageLimit === 8 ? "eight" : pageLimit}-page search limit was reached. Other public pages may contain additional information.`);
   if (networkBudgetReached) limitations.add("The total network-request budget was reached.");
-  return { skippedPages, sourcesChecked, attemptedPages, pageLimit, limitations: [...limitations], incomplete: failed || signal.aborted || pageLimitReached || networkBudgetReached };
+  return { skippedPages, sourcesChecked, attemptedPages, pageLimit, limitations: [...limitations], incomplete: failed || signal.aborted || pageLimitReached || networkBudgetReached || extractionTimeReserved };
 }

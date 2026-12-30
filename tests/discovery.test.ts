@@ -14,6 +14,11 @@ const profile = '<article><h2>Alex Morgan</h2><p>Engineering</p><a href="mailto:
 const extract = (html: string, name = person.fullName) => extractPublicContacts(html, "https://example.org/team", name, "example.org");
 
 describe("discovery input and reviewed synthetic evidence", () => {
+  it("discovers public team links in responsive menus without exposing hidden contacts", () => {
+    const result = extract('<nav hidden><a href="/about-us/meet-the-team/">Team</a><p>Alex Morgan hidden@example.org</p><a href="https://other.org/team">Other</a></nav>');
+    expect(result.links).toEqual(["https://example.org/about-us/meet-the-team/"]);
+    expect(result.contacts).toEqual([]);
+  });
   it("normalizes IDN/HTTPS domains and rejects arbitrary URLs and network destinations", () => {
     expect(normalizeDomain("https://WWW.Example.org/")).toBe("example.org");
     expect(normalizeDomain("bücher.de")).toBe("xn--bcher-kva.de");

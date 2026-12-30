@@ -54,7 +54,7 @@ it.runIf(process.env.TEST_CRAWL4AI === "true")("renders real Markdown with origi
 }, 30000);
 
 describe("domain evidence extraction", () => {
-  it("retains priority for previously discovered contact pages", async () => {
+  it("prioritizes discovered staff pages ahead of general contacts", async () => {
     const { transport } = fixture({ "/": "home", "/team": "team", "/contact": "contact", "/people": "people" });
     const seen: string[] = [];
     await crawlPublicSite("example.org", AbortSignal.timeout(5000), {
@@ -66,7 +66,7 @@ describe("domain evidence extraction", () => {
           .map(value => "https://example.org" + value) };
       },
     });
-    expect(seen).toEqual(["/", "/team", "/contact"]);
+    expect(seen).toEqual(["/", "/team", "/people"]);
   });
   it("includes published footer/role addresses and multiple addresses without attributing identities", () => {
     const html = '<footer>Contact <a href="mailto:Support%40Example.ORG">Support team</a> <p>alex@example.org</p></footer><article>sam@example.org pat@example.org</article>';
