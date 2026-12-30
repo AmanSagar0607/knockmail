@@ -36,8 +36,8 @@ export function EnvelopeCanvas({ number, title }: { number: string; title: strin
       const fibres = grain.getContext("2d")!;
       fibres.fillStyle = "#fff";
       fibres.fillRect(0, 0, 256, 256);
-      fibres.fillStyle = "rgba(85,65,40,.055)";
-      for (let i = 0; i < 24000; i++) fibres.fillRect(Math.random()*256, Math.random()*256, 1.6, .8);
+      fibres.fillStyle = "rgba(85,65,40,.032)";
+      for (let i = 0; i < 8500; i++) fibres.fillRect(Math.random()*256, Math.random()*256, 1.6, .8);
       const stock = new T.CanvasTexture(grain);
       stock.colorSpace = T.SRGBColorSpace;
       const paper = (color: number) => new T.MeshStandardMaterial({ color, map: stock, roughness: .96, side: T.DoubleSide });
@@ -47,8 +47,8 @@ export function EnvelopeCanvas({ number, title }: { number: string; title: strin
       stack.add(cover);
       for (let i = count - 1; i >= 0; i--) {
         const page = new T.Mesh(sheet, paper(i ? 0xf6f3ed : 0xe2d9cb));
-        page.position.set(Math.sin(i * 4) * .083, -i * .012, -i * .095);
-        page.rotation.z = Math.sin(i * 7) * .054;
+        page.position.set(Math.sin(i * 4) * .045, -i * .012, -i * .058);
+        page.rotation.z = Math.sin(i * 7) * .026;
         (i ? stack : cover).add(page);
       }
       const fold = (vertices: number[], color: number) => {

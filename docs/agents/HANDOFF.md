@@ -227,3 +227,5 @@ Email Finder now checks a scoped sitemap without Python when no preferred homepa
 ## Sitemap indexes
 
 Finder follows at most one scoped child sitemap with staff priority and robots checks. A live lookup remained inconclusive with restricted pages and no qualifying profile. Tested product-map exclusion, child map selection and robots denial. 125 tests including Crawl4AI, typecheck and lint passed. Next evaluate additional authorized sites.
+
+Landing typography keeps Geist with readable tracking and measured body text. Thinner 3D paper layers and finer grain improve stationery proportions. Lint and compiled build passed. Chromium reflow checked at 320,390,768,1366 using reduced motion. Physical mobile review pending.

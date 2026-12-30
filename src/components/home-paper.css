@@ -146,3 +146,51 @@ body:has(.paper-home) .site-header { position:relative; }
   padding:5% 2%; background:#fffdf7; color:#191714; border-top:3px solid #ffcd08; font-size:5cqw;
 }
 @media(min-width:701px) and (max-width:1199px) { .paper-home .home-letters { margin-inline:0; } }
+
+/* Editorial hierarchy: readable tracking, stable measures and deliberate rhythm. */
+.paper-home .home-hero { padding-top:clamp(32px,4.6vw,68px); }
+.paper-home .home-hero h1 {
+  font-family:var(--font-sans),Arial,sans-serif;
+  font-size:clamp(48px,7.25vw,100px); font-weight:550;
+  line-height:1.06; letter-spacing:-.058em; text-wrap:balance;
+}
+.paper-home .home-hero h1 span:last-child { margin-top:4px; color:color-mix(in srgb,var(--foreground) 56%,var(--background)); }
+.paper-home .home-introduction { margin-top:28px; }
+.paper-home .home-introduction > div > p { max-width:43ch; font-size:clamp(16px,1.3vw,18px); line-height:1.65; }
+.paper-home .home-actions { margin-top:24px; gap:26px; }
+.paper-home .home-actions .home-primary { height:52px; font-size:14px; }
+.paper-home .home-overline p { top:18px; right:0; font-size:11px; letter-spacing:.055em; }
+.paper-home .home-side-note { font-size:13px; }
+.paper-home :is(.home-section-intro h2,.paper-demo h2,.paper-questions h2,.home-closing > p) {
+  letter-spacing:-.052em; line-height:1.08; font-weight:520;
+}
+.paper-home .home-letter .folio { letter-spacing:-.02em; }
+.paper-home .home-letter .folio b { font-variant-numeric:tabular-nums; }
+.paper-home .paper-record { border:1px solid var(--border); }
+.paper-home .paper-sample,.paper-home .paper-slip,.paper-home .paper-questions details {
+  background-image:radial-gradient(#887e6a0a .6px,transparent .6px),linear-gradient(115deg,#fffefa,#eeebe3);
+  background-size:3px 3px,100% 100%;
+}
+.paper-home .paper-questions summary { min-height:32px; line-height:1.5; }
+.paper-home .paper-questions details { transition:translate .22s ease,box-shadow .22s ease; }
+.paper-home .paper-questions details:hover { translate:0 -2px; box-shadow:0 2px #ccc8bd,0 6px #faf8f1,0 7px #ccc8bd,0 20px 24px -12px #19171047; }
+@media(min-width:1200px) {
+  .paper-home .home-hero h1 span:last-child { padding-left:22%; text-align:right; }
+}
+@media(max-width:700px) {
+  .paper-home .home-hero { padding-top:30px; }
+  .paper-home .home-hero h1 { font-size:clamp(39px,10.1vw,68px); letter-spacing:-.048em; line-height:1.08; }
+  .paper-home .home-hero h1 span:last-child { margin-top:8px; }
+  .paper-home .home-introduction { margin-top:24px; }
+  .paper-home .home-introduction > div > p { font-size:16px; line-height:1.65; }
+  .paper-home .home-how,.paper-home .paper-questions { padding-block:72px; }
+  .paper-home .home-actions { gap:20px; }
+  .paper-home .paper-demo h2,.paper-home .paper-questions h2 { font-size:42px; }
+}
+@media(prefers-reduced-motion:reduce) { .paper-home .paper-questions details { transition:none; } }
+
+@media(max-width:390px) {
+  .paper-home .home-hero h1 { font-size:clamp(32px,9.8vw,38px); letter-spacing:-.048em; text-wrap:initial; }
+  .paper-home .home-actions { gap:14px; }
+  .paper-home .home-how-link { font-size:12px; }
+}
