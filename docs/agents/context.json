@@ -321,5 +321,6 @@
   "finderIndex": "Finder follows at most one scoped child sitemap with staff priority and robots checks. A live lookup remained inconclusive with restricted pages and no qualifying profile. Tested product-map exclusion, child map selection and robots denial. 125 tests including Crawl4AI, typecheck and lint passed. Next evaluate additional authorized sites.",
   "heroRefinement": "Landing typography keeps Geist with readable tracking and measured body text. Thinner 3D paper layers and finer grain improve stationery proportions. Lint and compiled build passed. Chromium reflow checked at 320,390,768,1366 using reduced motion. Physical mobile review pending.",
   "heroComposition": "Hero desktop composition matches the supplied image with inset grey second line, left description and actions, and right question link. Mobile keeps stacked content. Compiled layout preview reviewed at 1518px.",
-  "heroGrid": "Hero redesigned with intrinsic grid and distinct caption column. Verified 320,768,1518px without overflow. Lint and compiled build passed."
+  "heroGrid": "Hero redesigned with intrinsic grid and distinct caption column. Verified 320,768,1518px without overflow. Lint and compiled build passed.",
+  "heroReferenceMatch": "Hero matched to supplied desktop screenshot using equal 112px headline scale, 1230px composition, caption alignment and 54px action. Compiled build and lint passed. Chromium 1518,1200,320px checks passed without overflow; desktop screenshot inspected."
 }

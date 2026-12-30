@@ -245,3 +245,17 @@ body:has(.paper-home) .site-header { position:relative; }
  .hero-questions { order:3; align-self:flex-end; }
  .hero-caption > p { font-size:16px; }
 }
+
+/* Reference proportions at a 1518px desktop viewport. */
+@media(min-width:1101px) {
+ .paper-home .hero-editorial { max-width:1230px; grid-template-columns:minmax(0,430fr) minmax(0,776fr); column-gap:24px; row-gap:8px; grid-template-rows:auto auto 54px; padding-top:0; padding-bottom:34px; }
+ .paper-home .hero-editorial h1 span { font-size:clamp(78px,7.38vw,112px); line-height:1.04; letter-spacing:-.064em; font-weight:550; }
+ .paper-home .hero-editorial h1 span:first-child { padding-right:0; }
+ .paper-home .hero-editorial h1 span:last-child { font-size:clamp(72px,7.38vw,112px); white-space:nowrap; text-align:right; color:color-mix(in srgb,var(--foreground) 49%,var(--background)); }
+ .hero-category { padding-top:38px; font-size:13px; letter-spacing:0; }
+ .hero-caption { padding-top:26px; }
+ .hero-caption > p { font-size:18px; line-height:1.55; letter-spacing:0; }
+ .paper-home .hero-caption .home-actions { margin-top:26px; gap:26px; flex-wrap:nowrap; }
+ .paper-home .hero-caption .home-primary { height:54px; padding-left:22px; padding-right:8px; gap:20px; font-size:14px; }
+ .hero-questions { align-self:end; margin-bottom:3px; }
+}

@@ -235,3 +235,5 @@ Full-page Crawl4AI processing added with sanitized HTML, paragraph boundaries an
 Hero desktop composition matches the supplied image with inset grey second line, left description and actions, and right question link. Mobile keeps stacked content. Compiled layout preview reviewed at 1518px.
 
 Hero redesigned with intrinsic grid and distinct caption column. Verified 320,768,1518px without overflow. Lint and compiled build passed.
+
+Hero matched to supplied desktop screenshot using equal 112px headline scale, 1230px composition, caption alignment and 54px action. Compiled build and lint passed. Chromium 1518,1200,320px checks passed without overflow; desktop screenshot inspected.
