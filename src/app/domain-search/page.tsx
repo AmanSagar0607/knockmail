@@ -19,7 +19,7 @@ async function SearchPage() {
   return <><SiteHeader /><main id="main" className="finder-main page-container">
     <div className="finder-page-heading"><p>Domain search</p><h1>Find the addresses <em>a company publishes.</em></h1><span>A domain, a bounded search of its public website, and a source for every returned address.</span></div>
     <ApplicationNavigation finder={featureAvailable(config, "EMAIL_FINDER")} verifier={featureAvailable(config, "EMAIL_VERIFIER")} domainSearch active="domain" />
-    <DomainSearch verifierEnabled={featureAvailable(config, "EMAIL_VERIFIER")} smtpEnabled={config.verification.smtpEnabled} />
+    <DomainSearch persistenceEnabled={config.discovery.persistence} retentionHours={config.discovery.retentionHours} reacherEnabled={config.verification.reacher.enabled} verifierEnabled={featureAvailable(config, "EMAIL_VERIFIER")} smtpEnabled={config.verification.smtpEnabled} />
   </main><SiteFooter githubUrl={config.githubUrl} /></>;
 }
 export default function Page() { return <Suspense fallback={<main id="main" className="page-container p-6">Loading domain search…</main>}><SearchPage /></Suspense>; }

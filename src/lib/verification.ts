@@ -14,6 +14,7 @@ export type MailRoutingCheck = {
   records: { exchange: string; priority: number }[];
 };
 export type VerificationResult = {
+  reacher?: { provider: "reacher"; status: "reported_accepted" | "reported_rejected" | "accept_all" | "unknown"; checkedAt: string; detail: string };
   email: string;
   domain: string | null;
   verificationStatus: VerificationStatus;

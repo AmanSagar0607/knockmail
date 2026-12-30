@@ -10,6 +10,69 @@ test.beforeEach(async ({ page, baseURL }) => {
 
 const checkedAt = "2026-12-29T12:00:00.000Z";
 
+test("background search requires consent, shows preliminary evidence and completes", async ({ page }) => {
+  let completed = false;
+  const id = crypto.randomUUID();
+  await page.route("**/api/discovery-jobs**", route => {
+    if (route.request().method() === "POST") {
+      expect(route.request().postDataJSON()).toMatchObject({ consent: true, retentionHours: 24, input: { fullName: "Alex Morgan", domain: "example.org" } });
+      return route.fulfill({ status: 202, json: { id } });
+    }
+    return route.fulfill({ json: { id, state: completed ? "completed" : "running",
+      progress: [{ provider: "website", state: "running" }], partial: [{ email: found.results[0].email, evidence: found.results[0].evidence }],
+      ...(completed ? { result: found } : {}) } });
+  });
+  await page.goto("/email-finder"); await fillSearch(page);
+  const consent = page.getByRole("checkbox", { name: "Run in background and keep this search for 24 hours" });
+  await expect(consent).not.toBeChecked(); await consent.check();
+  await page.getByRole("button", { name: "Find email", exact: true }).click();
+  await expect(page.getByLabel("Candidates found so far")).toContainText("alex.morgan@example.org");
+  await expect(page.getByLabel("Candidates found so far")).toContainText("Identity and mailbox not checked");
+  completed = true;
+  await expect(page.getByRole("heading", { name: "alex.morgan@example.org" })).toBeVisible();
+});
+
+test("canceling a queued background search sends an owned cancellation request", async ({ page }) => {
+  const id = crypto.randomUUID(); let canceled = false;
+  await page.route("**/api/discovery-jobs**", route => {
+    if (route.request().method() === "POST") return route.fulfill({ status: 202, json: { id } });
+    if (route.request().method() === "DELETE") { expect(route.request().postDataJSON()).toEqual({ id }); canceled = true; return route.fulfill({ json: { cancelled: true } }); }
+    return route.fulfill({ json: { id, state: "queued", progress: [], partial: [] } });
+  });
+  await page.goto("/email-finder"); await fillSearch(page);
+  await page.getByRole("checkbox", { name: "Run in background and keep this search for 24 hours" }).check();
+  await page.getByRole("button", { name: "Find email", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Cancel search" })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel search" }).click();
+  await expect.poll(() => canceled).toBe(true);
+  await expect(page.getByRole("button", { name: "Find email", exact: true })).toBeEnabled();
+});
+
+test("retention is optional and saved data can be reviewed and erased in both themes", async ({ page }) => {
+  let deleted = false;
+  await page.route("**/api/email-finder", route => {
+    expect(route.request().postDataJSON()).toMatchObject({ remember: true, retentionHours: 24 });
+    return route.fulfill({ json: found });
+  });
+  await page.goto("/email-finder"); await fillSearch(page);
+  const keep = page.getByRole("checkbox", { name: "Keep these results for 24 hours" });
+  await expect(keep).not.toBeChecked(); await keep.check();
+  await page.getByRole("button", { name: "Find email", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "alex.morgan@example.org" })).toBeVisible();
+  await page.route("**/api/discovery-data", route => {
+    if (route.request().method() === "DELETE") { deleted = true; return route.fulfill({ json: { deleted: true } }); }
+    return route.fulfill({ json: { jobs: [], verifications: [], contacts: deleted ? [] : [{ id: "sample", email: found.results[0].email, domain: "example.org", fullName: "Alex Morgan", expires: Date.now() + 3600000, evidence: found.results[0].evidence }] } });
+  });
+  await page.goto("/discovery-history");
+  await expect(page.getByText("alex.morgan@example.org", { exact: true })).toBeVisible();
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate(value => { document.documentElement.classList.remove("light", "dark"); document.documentElement.classList.add(value); }, theme);
+    for (const width of [320, 1366]) { await page.setViewportSize({ width, height: 900 }); await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width); }
+  }
+  await page.getByRole("button", { name: "Delete all my saved discovery data" }).click();
+  await expect(page.getByText("No saved contacts.", { exact: true })).toBeVisible();
+});
+
 test("TinyFish is opt-in, keyboard accessible and labels snippet evidence", async ({ page }) => {
   const payloads: Record<string, unknown>[] = [];
   await page.route("**/api/email-finder", route => {
@@ -17,7 +80,7 @@ test("TinyFish is opt-in, keyboard accessible and labels snippet evidence", asyn
     payloads.push(input);
     return route.fulfill({ json: { ...found, tinyFish: input.tinyFish ? { checked: 1, matched: 1 } : undefined,
       results: input.tinyFish ? [{ ...found.results[0], discoveryMethod: "search_snippet",
-        evidence: [{ ...found.results[0].evidence[0], snippet: true, provider: "tinyfish" }] }] : found.results } });
+        evidence: [{ ...found.results[0].evidence[0], url: "https://www.linkedin.com/in/alex-morgan", snippet: true, provider: "tinyfish", thirdParty: true }] }] : found.results } });
   });
   await page.goto("/email-finder");
   await fillSearch(page);
@@ -32,6 +95,7 @@ test("TinyFish is opt-in, keyboard accessible and labels snippet evidence", asyn
   await page.getByRole("button", { name: "Find email", exact: true }).click();
   await expect(page.getByText("TinyFish search snippet - Check the original page", { exact: true })).toBeVisible();
   await expect(page.getByText("Search snippet only", { exact: true })).toBeVisible();
+  await expect(page.getByText("Third-party source. Current employment and email ownership are unconfirmed.", { exact: true })).toBeVisible();
   expect(payloads[1]).toMatchObject({ tinyFish: true });
   expect(payloads[1].hasData).toBeUndefined();
   for (const theme of ["light", "dark"]) {

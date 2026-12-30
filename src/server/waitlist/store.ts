@@ -70,6 +70,10 @@ export class WaitlistStore {
     }
   }
 
+  consumeDiscoveryJobQuota(owner: string, now = Date.now()) {
+    this.consumeLimits([[this.key("discovery:job:" + owner), 20, 3_600_000], ["discovery:jobs:minute", 60, 60_000], ["discovery:jobs:day", 200, 86_400_000]], now);
+  }
+
   reserveHasData(now = Date.now()) {
     try {
       this.consumeLimits([["hasdata:global:day", 6, 86_400_000]], now);

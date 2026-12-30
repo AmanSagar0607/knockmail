@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRightIcon, CheckIcon, CopyIcon, ExternalLinkIcon, GlobeIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { RetentionOption } from "./retention-option";
 import { Input } from "@/components/ui/input";
 import { EmailVerifier } from "./email-verifier";
 import type { DomainContact, DomainSearchResponse } from "@/lib/domain-search";
 
-function DomainContactCard({ contact, verifierEnabled, smtpEnabled }: { contact: DomainContact; verifierEnabled: boolean; smtpEnabled: boolean }) {
+function DomainContactCard({ contact, verifierEnabled, smtpEnabled, reacherEnabled }: { contact: DomainContact; verifierEnabled: boolean; smtpEnabled: boolean; reacherEnabled: boolean }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -27,12 +28,13 @@ function DomainContactCard({ contact, verifierEnabled, smtpEnabled }: { contact:
     {(copied || copyError) && <p role="status" className="finder-help mt-3">{copyError ? "Clipboard access is unavailable. Select the address to copy it." : "Email address copied."}</p>}
     {verifierEnabled && <div className="verifier-discovery-action">
       <Button type="button" variant="outline" aria-expanded={verifying} aria-label={`${verifying ? "Close verification for" : "Verify"} ${contact.email}`} onClick={() => setVerifying(!verifying)}>{verifying ? "Close verification" : "Verify address"}</Button>
-      {verifying && <section aria-label={`Check ${contact.email}`}><EmailVerifier initialEmail={contact.email} smtpEnabled={smtpEnabled} compact /></section>}
+      {verifying && <section aria-label={`Check ${contact.email}`}><EmailVerifier initialEmail={contact.email} smtpEnabled={smtpEnabled} reacherEnabled={reacherEnabled} compact /></section>}
     </div>}
   </article>;
 }
 
-export function DomainSearch({ verifierEnabled = false, smtpEnabled = false }: { verifierEnabled?: boolean; smtpEnabled?: boolean }) {
+export function DomainSearch({ persistenceEnabled = false, retentionHours = 24, reacherEnabled = false, verifierEnabled = false, smtpEnabled = false }: { persistenceEnabled?: boolean; retentionHours?: number; reacherEnabled?: boolean; verifierEnabled?: boolean; smtpEnabled?: boolean }) {
+  const [remember, setRemember] = useState(false);
   const [domain, setDomain] = useState("");
   const [pending, setPending] = useState(false);
   const [canceled, setCanceled] = useState(false);
@@ -59,7 +61,7 @@ export function DomainSearch({ verifierEnabled = false, smtpEnabled = false }: {
         setPending(true); setCanceled(false); setError(undefined); setResult(undefined); setPage(1); setFilter("all");
         try {
           const response = await fetch("/api/domain-search", {
-            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domain }),
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domain, ...(remember && persistenceEnabled ? { remember: true, retentionHours } : {}) }),
             signal: AbortSignal.any([active.signal, AbortSignal.timeout(23_000)]),
           });
           const body = await response.json();
@@ -76,11 +78,12 @@ export function DomainSearch({ verifierEnabled = false, smtpEnabled = false }: {
               aria-invalid={error?.field === "domain"} aria-describedby={error?.field === "domain" ? "domain-search-error" : "domain-search-help"} />
             <p id="domain-search-help" className="finder-help">Use an official domain. We check public HTTPS pages on that website.</p>
           </div>
+          <RetentionOption enabled={persistenceEnabled} checked={remember} onChange={setRemember} hours={retentionHours} />
           <Button type="submit" className="finder-submit">{pending ? <LoaderCircleIcon className="motion-safe:animate-spin" aria-hidden="true" /> : <GlobeIcon aria-hidden="true" />}{pending ? "Searching domain…" : "Search domain"}{!pending && <ArrowRightIcon aria-hidden="true" />}</Button>
         </fieldset>
         {pending && <button type="button" className="finder-cancel" onClick={() => { setCanceled(true); controller.current?.abort(); }}>Cancel domain search</button>}
         {error && <p id="domain-search-error" role="alert" className="finder-error">{error.message}</p>}
-        <p className="finder-privacy">Searches and addresses are not saved. No mailbox probing or emails are sent during a domain search.</p>
+        <p className="finder-privacy">Addresses are not saved unless you choose to keep them. No mailbox probing or emails are sent during a domain search.</p>
       </form>
     </section>
     <section className="finder-results" aria-labelledby="domain-results-heading" aria-busy={pending}>
@@ -97,7 +100,7 @@ export function DomainSearch({ verifierEnabled = false, smtpEnabled = false }: {
                 <option value="all">All addresses</option><option value="role">Role addresses</option><option value="unclassified">Unclassified addresses</option>
               </select></div>
               {contacts.length ? <><p className="finder-help mb-4">Showing {(page - 1) * 10 + 1}–{Math.min(page * 10, filtered.length)} of {filtered.length} returned addresses</p>
-                <div className="finder-result-list">{contacts.map(contact => <DomainContactCard key={contact.email} contact={contact} verifierEnabled={verifierEnabled} smtpEnabled={smtpEnabled} />)}</div>
+                <div className="finder-result-list">{contacts.map(contact => <DomainContactCard key={contact.email} contact={contact} verifierEnabled={verifierEnabled} smtpEnabled={smtpEnabled} reacherEnabled={reacherEnabled} />)}</div>
               </> : <div className="finder-empty"><h3>No addresses match this filter.</h3><p>Choose another address type to see the returned results.</p></div>}
               {totalPages > 1 && <nav aria-label="Domain result pages" className="domain-pagination">
                 <Button type="button" variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button><span>Page {page} of {totalPages}</span>

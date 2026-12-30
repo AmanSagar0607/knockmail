@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { reacherSettings } from "./verification/reacher";
+import { discoveryOptions } from "./discovery/options";
 import { normalizeDomain } from "./discovery/schema";
 import { inspectSyntax, publicMailHostname } from "./verification/schema";
 
@@ -54,9 +56,10 @@ export function parseConfig(env: Record<string, string | undefined>) {
     }
   }
   return {
+    discovery: discoveryOptions(env),
     mode, flags, origin: url.origin, adminToken, ipHeader, privacyContact, githubUrl,
     production: env.NODE_ENV === "production", discoveryBlockedDomains,
-    verification: { smtpEnabled, requireTLS, helo, from },
+    verification: { smtpEnabled, requireTLS, helo, from, reacher: reacherSettings(env) },
     databasePath: env.WAITLIST_DB_PATH || "./data/knockmail.sqlite",
   };
 }

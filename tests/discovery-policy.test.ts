@@ -83,7 +83,8 @@ it("requires explicit TinyFish consent and preserves independent provider eviden
   vi.stubEnv("TINYFISH_API_KEY", "tinyfish-server-test-key");
   const hit = { url: "https://example.org/team", snippet: "Alex Morgan: alex.morgan@example.org" };
   const tinyFishFetch = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ results: [
-    hit, hit, { ...hit, url: "https://example.org.evil.net/team" },
+    hit, hit, { ...hit, url: "https://127.0.0.1/team" },
+    { ...hit, url: "https://www.linkedin.com/in/alex-morgan" },
     { ...hit, url: "http://example.org/team" },
     { ...hit, snippet: "Alex Morgan mentions Lisa. lisa@example.org" },
     { ...hit, snippet: "Alex Morgan ... alex.morgan@example.org" },
@@ -97,16 +98,18 @@ it("requires explicit TinyFish consent and preserves independent provider eviden
   await findProfessionalEmail({ ...query, tinyFish: true }, context, dependencies);
   expect(tinyFishFetch).not.toHaveBeenCalled();
   const result = await findProfessionalEmail({ ...input, tinyFish: true, hasData: false }, context, dependencies);
-  expect(result.tinyFish).toMatchObject({ checked: 7, matched: 1 });
+  expect(result.tinyFish).toMatchObject({ checked: 8, matched: 2 });
   expect(result.hasData).toBeUndefined();
   expect(result.results).toMatchObject([{ email: "alex.morgan@example.org", discoveryMethod: "search_snippet",
-    verificationStatus: "not_checked", evidence: [{ url: hit.url, snippet: true, provider: "tinyfish" }] }]);
+    verificationStatus: "not_checked", evidence: [{ url: hit.url, snippet: true, provider: "tinyfish" },
+      { url: "https://www.linkedin.com/in/alex-morgan", snippet: true, provider: "tinyfish", thirdParty: true }] }]);
+  expect(result.limitations.some(text => text.includes("Third-party pages"))).toBe(true);
   expect(result.sourcesChecked).toEqual([]);
   expect(JSON.stringify(result)).not.toContain("tinyfish-server-test-key");
   const [raw, options] = tinyFishFetch.mock.calls[0];
   const url = new URL(String(raw));
   expect(url.origin).toBe("https://api.search.tinyfish.ai");
-  expect(url.searchParams.get("include_domains")).toBe("example.org");
+  expect(url.searchParams.has("include_domains")).toBe(false);
   expect(options).toMatchObject({ redirect: "error", credentials: "omit", cache: "no-store",
     headers: { "X-API-Key": "tinyfish-server-test-key" } });
   expect(tinyFishFetch).toHaveBeenCalledTimes(1);
@@ -133,6 +136,20 @@ it("shares the TinyFish hourly and daily budgets across connections", () => {
     expect(second.reserveTinyFish(7201001)).toBe(false);
     expect(second.reserveTinyFish(86401000)).toBe(true);
   } finally { first.close(); second.close(); }
+});
+
+it("charges both TinyFish query variants through the shared service budget", async () => {
+  vi.stubEnv("TINYFISH_API_KEY", "tinyfish-server-test-key");
+  const tinyFishFetch = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ results: [] }));
+  const result = await findProfessionalEmail({ fullName: "Alex Morgan", domain: "example.org", tinyFish: true },
+    { config: config(), userId: "tester" }, { tinyFishFetch, transport: async () => { throw new Error("offline"); } });
+  expect(result.tinyFish).toMatchObject({ requests: 2, checked: 0, matched: 0 });
+  expect(tinyFishFetch).toHaveBeenCalledTimes(2);
+  const db = new DatabaseSync(database);
+  try {
+    expect(db.prepare("SELECT count FROM rate_limits WHERE key='tinyfish:global:hour'").get()).toMatchObject({ count: 2 });
+    expect(db.prepare("SELECT count FROM rate_limits WHERE key='tinyfish:global:day'").get()).toMatchObject({ count: 2 });
+  } finally { db.close(); }
 });
 
 it("bounds TinyFish responses and never retries allowance failures", async () => {

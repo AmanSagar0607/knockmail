@@ -1,11 +1,13 @@
+import { checkWithReacher, type ReacherSettings } from "./reacher";
 import type { VerificationResult } from "@/lib/verification";
 import { inspectSyntax } from "./schema";
 import { addressSignals } from "./signals";
 import { inspectMailRouting, type MailDnsDependencies } from "./dns";
 import { probeMailbox, type SmtpDependencies } from "../network/smtp";
 
-export type VerificationOptions = { smtpEnabled: boolean; helo: string; from: string; requireTLS: boolean };
+export type VerificationOptions = { reacher?: ReacherSettings; smtpEnabled: boolean; helo: string; from: string; requireTLS: boolean };
 export type VerificationDependencies = {
+  reacherFetch?: typeof fetch;
   dns?: MailDnsDependencies;
   smtp?: SmtpDependencies;
   now?: () => Date;
@@ -33,13 +35,18 @@ export async function runVerification(email: string, mailboxRequested: boolean, 
   } else if (!["mx", "implicit_mx"].includes(routing.check.status)) {
     result.verificationStatus = "unknown";
     result.checks.mailbox.detail = "Domain checks were inconclusive, so no mailbox connection was made.";
+  } else if (mailboxRequested && options.reacher?.enabled) {
+    result.reacher = await checkWithReacher(syntax.email, options.reacher, signal, dependencies.reacherFetch);
+    result.verificationStatus = result.reacher.status === "accept_all" ? "accept_all" : "unknown";
+    result.checks.mailbox = { status: result.reacher.status === "accept_all" ? "accept_all" : "unknown", detail: result.reacher.detail };
+    result.limitations.push("The opted-in address was sent to the operator-configured Reacher backend. Its reported result does not establish identity or inbox placement.");
   } else if (mailboxRequested && options.smtpEnabled) {
     result.checks.mailbox = await probeMailbox(syntax.email, routing.destinations, options, signal, dependencies.smtp);
     result.verificationStatus = ({
       accepted: "verified", rejected: "invalid", accept_all: "accept_all", unknown: "unknown", not_checked: "not_checked",
     } as const)[result.checks.mailbox.status];
   } else {
-    result.checks.mailbox.detail = options.smtpEnabled
+    result.checks.mailbox.detail = (options.smtpEnabled || options.reacher?.enabled)
       ? "Mailbox probing was not requested. Mail records alone cannot confirm this mailbox."
       : "Mailbox probing is disabled by this operator. Mail records alone cannot confirm this mailbox.";
   }

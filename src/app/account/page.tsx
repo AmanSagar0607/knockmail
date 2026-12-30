@@ -20,7 +20,7 @@ async function Account() {
     <header className="border-b border-border pb-8"><p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Your account</p><h1 className="mt-3 text-3xl font-medium tracking-tight sm:text-4xl">Account settings</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">Manage your profile and keep your account secure.</p></header>
     <AccountSettings initialName={user.name} email={user.email} />
     <section aria-label="Account navigation" className="flex flex-wrap items-start justify-between gap-6 border-t border-border py-8">
-      <div className="grid gap-3 text-sm">{finder && <Link href="/email-finder" className="underline underline-offset-4">Open email finder →</Link>}{verifier && <Link href="/email-verifier" className="underline underline-offset-4">Open email verifier →</Link>}{domainSearch && <Link href="/domain-search" className="underline underline-offset-4">Open domain search →</Link>}</div>
+      <div className="grid gap-3 text-sm"><Link href="/discovery-history" className="underline underline-offset-4">Review or delete saved discovery data</Link>{finder && <Link href="/email-finder" className="underline underline-offset-4">Open email finder →</Link>}{verifier && <Link href="/email-verifier" className="underline underline-offset-4">Open email verifier →</Link>}{domainSearch && <Link href="/domain-search" className="underline underline-offset-4">Open domain search →</Link>}</div>
       <SignOutButton />
     </section>
   </div></main><SiteFooter /></>;

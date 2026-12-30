@@ -3,13 +3,15 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { LoaderCircleIcon, ShieldCheckIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { RetentionOption } from "./retention-option";
 import { Input } from "@/components/ui/input";
 import { verificationLabels, type VerificationResult } from "@/lib/verification";
 
-export function EmailVerifier({ initialEmail = "", smtpEnabled = false, compact = false }: {
-  initialEmail?: string; smtpEnabled?: boolean; compact?: boolean;
+export function EmailVerifier({ persistenceEnabled = false, retentionHours = 24, reacherEnabled = false, initialEmail = "", smtpEnabled = false, compact = false }: {
+  persistenceEnabled?: boolean; retentionHours?: number; reacherEnabled?: boolean; initialEmail?: string; smtpEnabled?: boolean; compact?: boolean;
 }) {
   const id = useId();
+  const [remember, setRemember] = useState(false);
   const [email, setEmail] = useState(initialEmail);
   const [mailboxCheck, setMailboxCheck] = useState(false);
   const [pending, setPending] = useState(false);
@@ -37,7 +39,7 @@ export function EmailVerifier({ initialEmail = "", smtpEnabled = false, compact 
         try {
           const response = await fetch("/api/email-verifier", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, mailboxCheck }),
+            body: JSON.stringify({ email, mailboxCheck, ...(remember && persistenceEnabled ? { remember: true, retentionHours } : {}) }),
             signal: AbortSignal.any([active.signal, AbortSignal.timeout(23_000)]),
           });
           const body = await response.json();
@@ -59,17 +61,18 @@ export function EmailVerifier({ initialEmail = "", smtpEnabled = false, compact 
             <p id={id + "-help"} className="finder-help">Checks address format, public mail routing and domain signals.</p>
           </div>
           <div className="verifier-mailbox-option">
-            <label htmlFor={id + "-mailbox"}><input id={id + "-mailbox"} type="checkbox" checked={mailboxCheck} disabled={!smtpEnabled}
+            <label htmlFor={id + "-mailbox"}><input id={id + "-mailbox"} type="checkbox" checked={mailboxCheck} disabled={!smtpEnabled && !reacherEnabled}
               onChange={event => setMailboxCheck(event.target.checked)} aria-describedby={id + "-mailbox-help"} />Include a mailbox check</label>
-            <p id={id + "-mailbox-help"} className="finder-help">{smtpEnabled
+            <p id={id + "-mailbox-help"} className="finder-help">{reacherEnabled ? "Sends this address to the operator-configured Reacher backend, which may contact mail servers. Its report does not confirm ownership or delivery." : smtpEnabled
               ? "Contacts the domain’s mail server with this address and a random comparison address. No email message is sent."
               : "Mailbox probing is disabled by this operator. Domain checks remain available."}</p>
           </div>
+          <RetentionOption enabled={persistenceEnabled} checked={remember} onChange={setRemember} hours={retentionHours} />
           <Button type="submit" className="finder-submit">{pending ? <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" /> : <ShieldCheckIcon aria-hidden="true" />}{pending ? "Checking address…" : "Verify email"}</Button>
         </fieldset>
         {pending && <button type="button" className="finder-cancel" onClick={() => { setCanceled(true); controller.current?.abort(); }}>Cancel verification</button>}
         {error && <p id={id + "-error"} role="alert" className="finder-error">{error.message}</p>}
-        <p className="finder-privacy">Addresses and results are not saved. Verification does not send an email or establish consent to contact.</p>
+        <p className="finder-privacy">Addresses and results are not saved unless you choose to keep them. Verification does not send an email or establish consent to contact.</p>
       </form>
     </section>
     <section className="finder-results" aria-labelledby={id + "-results"} aria-busy={pending}>
@@ -90,6 +93,7 @@ export function EmailVerifier({ initialEmail = "", smtpEnabled = false, compact 
               <div><dt>Role address <span>{result.checks.role.status === "detected" ? "Detected" : result.checks.role.status === "not_detected" ? "Not detected" : "Not checked"}</span></dt><dd>{result.checks.role.detail}</dd></div>
               <div><dt>Mailbox check <span>{({ accepted: "Recipient accepted", rejected: "Recipient rejected", accept_all: "Accept-all", unknown: "Unknown", not_checked: "Not checked" } as const)[result.checks.mailbox.status]}</span></dt><dd>{result.checks.mailbox.detail}
                 {result.checks.mailbox.server && <p className="mt-2 break-all">Server {result.checks.mailbox.server}{result.checks.mailbox.tls ? " · TLS" : ""}{result.checks.mailbox.smtpCode ? ` · SMTP ${result.checks.mailbox.smtpCode}${result.checks.mailbox.enhancedCode ? " " + result.checks.mailbox.enhancedCode : ""}` : ""}</p>}</dd></div>
+              {result.reacher && <div><dt>Reacher report <span>{result.reacher.status.replaceAll("_", " ")}</span></dt><dd>{result.reacher.detail} Checked {new Date(result.reacher.checkedAt).toLocaleString()}.</dd></div>}
             </dl>
             {result.checks.dns.records.length > 0 && <details className="finder-coverage"><summary>Mail exchanger records ({result.checks.dns.records.length})</summary><ul>{result.checks.dns.records.map((record, index) => <li key={record.exchange + index}><span className="verifier-mx-priority">{record.priority}</span> <span className="break-all">{record.exchange}</span></li>)}</ul></details>}
             <div className="finder-limitations"><h3>Check limitations</h3><ul>{result.limitations.map(limitation => <li key={limitation}>{limitation}</li>)}</ul></div>

@@ -75,7 +75,7 @@ The bundled disposable-domain list contains 12,730 domains from disposable-email
 
 scripts/update-disposable-domains.mjs refreshes the deliberately pinned snapshot after its revision/license have been reviewed. It does not fetch a new list during a user request. Role-address names are a small documented heuristic in verification/signals.ts.
 
-Submitted addresses and verification results are not stored in application tables or logs. Account data is separate. SQLite counters store keyed hashes of account IDs, addresses, domains and optional trusted IPs. Counters expire within 24 hours and are removed by later requests. Raw SMTP replies are bounded and discarded. DNS providers and contacted mail servers may keep their own logs.
+Submitted addresses and verification results are not stored in application tables by default and are not logged. Operator-enabled storage requires explicit user consent and a bounded retention period, with owner-scoped review/deletion. The optional Reacher adapter also requires operator configuration and a user mailbox-check opt-in; backend reports remain distinct from verified identity or delivery. See [Discovery architecture](DISCOVERY_ARCHITECTURE.md). Account data is separate. SQLite counters store keyed hashes of account IDs, addresses, domains and optional trusted IPs. Counters expire within 24 hours and are removed by later requests. Raw SMTP replies are bounded and discarded. DNS providers and contacted mail servers may keep their own logs.
 
 ## Verification and limits of testing
 

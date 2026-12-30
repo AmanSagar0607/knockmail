@@ -19,7 +19,7 @@ async function Verifier() {
   return <><SiteHeader /><main id="main" className="finder-main page-container">
     <div className="finder-page-heading"><p>Email verification</p><h1>Know what an address <em>can tell you.</em></h1><span>Separate address format, mail routing and mailbox findings, with clear limits for every check.</span></div>
     <ApplicationNavigation finder={featureAvailable(config, "EMAIL_FINDER")} verifier domainSearch={featureAvailable(config, "DOMAIN_SEARCH")} active="verifier" />
-    <EmailVerifier smtpEnabled={config.verification.smtpEnabled} />
+    <EmailVerifier persistenceEnabled={config.discovery.persistence} retentionHours={config.discovery.retentionHours} reacherEnabled={config.verification.reacher.enabled} smtpEnabled={config.verification.smtpEnabled} />
   </main><SiteFooter githubUrl={config.githubUrl} /></>;
 }
 export default function Page() { return <Suspense fallback={<main id="main" className="page-container p-6">Loading email verifier…</main>}><Verifier /></Suspense>; }

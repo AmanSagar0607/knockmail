@@ -6,9 +6,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { DiscoveryResponse } from "@/lib/discovery";
 import { EmailVerifier } from "./email-verifier";
+import { RetentionOption } from "./retention-option";
+import { waitForDiscoveryJob, type JobProgress, type PartialDiscoveryContact } from "@/lib/discovery-jobs";
+import Link from "next/link";
 import { CompanySearch } from "./company-search";
 
-export function EmailFinder({ tinyFishEnabled = false, hasDataEnabled = false, companyEnabled = false, verifierEnabled = false, smtpEnabled = false }: { tinyFishEnabled?: boolean; hasDataEnabled?: boolean; companyEnabled?: boolean; verifierEnabled?: boolean; smtpEnabled?: boolean }) {
+export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, retentionHours = 24, reacherEnabled = false, tinyFishEnabled = false, hasDataEnabled = false, companyEnabled = false, verifierEnabled = false, smtpEnabled = false }: { persistenceEnabled?: boolean; jobsEnabled?: boolean; retentionHours?: number; reacherEnabled?: boolean; tinyFishEnabled?: boolean; hasDataEnabled?: boolean; companyEnabled?: boolean; verifierEnabled?: boolean; smtpEnabled?: boolean }) {
+  const [remember, setRemember] = useState(false);
+  const [background, setBackground] = useState(false);
+  const [progress, setProgress] = useState<JobProgress[]>([]);
+  const [partial, setPartial] = useState<PartialDiscoveryContact[]>([]);
+  const jobRef = useRef<string | null>(null);
   const [fullName, setFullName] = useState("");
   const [publicProfiles, setPublicProfiles] = useState(false);
   const [hasData, setHasData] = useState(false);
@@ -65,18 +73,23 @@ export function EmailFinder({ tinyFishEnabled = false, hasDataEnabled = false, c
         setCopied("");
         setCopyError(false);
         setVerifying("");
-        setResult(undefined);
+        setResult(undefined); setProgress([]); setPartial([]); jobRef.current = null;
         try {
-          const response = await fetch("/api/email-finder", {
+          const input = { fullName, ...(remember && persistenceEnabled ? { remember: true, retentionHours } : {}), ...(tinyFish && domain ? { tinyFish: true } : {}), ...(hasData && domain ? { hasData: true } : {}), ...(publicProfiles ? { publicProfiles } : {}), ...(mode === "company" ? { companyName, ...(domain ? { domain } : {}) } : { domain }) };
+          const useBackground = background && jobsEnabled && !!domain;
+          const response = await fetch(useBackground ? "/api/discovery-jobs" : "/api/email-finder", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ fullName, ...(tinyFish && domain ? { tinyFish: true } : {}), ...(hasData && domain ? { hasData: true } : {}), ...(publicProfiles ? { publicProfiles } : {}), ...(mode === "company" ? { companyName, ...(domain ? { domain } : {}) } : { domain }) }),
+            body: JSON.stringify(useBackground ? { consent: true, retentionHours, input } : input),
             signal: AbortSignal.any([active.signal, AbortSignal.timeout(38_000)]),
           });
           const body = await response.json();
           if (!response.ok) setError({ message: body.message ?? "The search could not be completed. Please try again.", field: body.field });
-          else setResult(body);
-        } catch {
-          if (!active.signal.aborted) setError({ message: "The search could not be completed. Check your connection and try again." });
+          else if (useBackground) {
+            jobRef.current = body.id;
+            setResult(await waitForDiscoveryJob(body.id, active.signal, setProgress, setPartial));
+          } else setResult(body);
+        } catch (failure) {
+          if (!active.signal.aborted) setError({ message: background ? failure instanceof Error ? failure.message : "Check the saved search from your account." : "The search could not be completed. Check your connection and try again." });
         } finally {
           controller.current = null;
           setPending(false);
@@ -116,7 +129,7 @@ export function EmailFinder({ tinyFishEnabled = false, hasDataEnabled = false, c
                 onChange={event => setTinyFish(event.target.checked)} />
               Include TinyFish search snippets
             </label>
-            <p id="tinyfish-help" className="finder-help">Sends the name and domain to TinyFish. Requires the operator&apos;s free Hobby allowance; shared limits apply. Snippets may be outdated.</p>
+            <p id="tinyfish-help" className="finder-help">Searches public sites, including LinkedIn, via TinyFish using the name and company domain. Up to two queries per lookup. Requires the operator&apos;s free Hobby allowance; shared limits apply. Snippets may be outdated.</p>
           </div>}
           {hasDataEnabled && <div className="grid gap-1">
             <label className="finder-help flex min-h-8 items-center gap-2">
@@ -126,17 +139,24 @@ export function EmailFinder({ tinyFishEnabled = false, hasDataEnabled = false, c
             </label>
             <p id="hasdata-help" className="finder-help">Sends the name and domain to HasData for Google search. Uses one of six shared daily lookups.</p>
           </div>}
+          <RetentionOption enabled={persistenceEnabled && !background} checked={remember} onChange={setRemember} hours={retentionHours} />
+          {jobsEnabled && <div className="grid gap-1"><label className="finder-help flex min-h-11 items-center gap-2"><input type="checkbox" checked={background} onChange={event => setBackground(event.target.checked)} aria-describedby="background-discovery-help" />Run in background and keep this search for {retentionHours} hours</label><p id="background-discovery-help" className="finder-help">Stores the name, domain, selected sources and results in your account until expiry. Confirm a company domain first. You can cancel or delete it from Saved data.</p></div>}
           <Button type="submit" className="finder-submit">{pending ? <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" /> : <SearchIcon aria-hidden="true" />}{pending ? "Searching public pages…" : mode === "company" && !domain ? "Confirm company" : "Find email"}{!pending && <ArrowRightIcon aria-hidden="true" />}</Button>
         </fieldset>
-        {pending && <button type="button" className="finder-cancel" onClick={() => { controller.current?.abort(); }}>Cancel search</button>}
+        {pending && <button type="button" className="finder-cancel" onClick={() => {
+          controller.current?.abort(); setPartial([]);
+          if (jobRef.current) void fetch("/api/discovery-jobs", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: jobRef.current }), signal: AbortSignal.timeout(8000) }).catch(() => setError({ message: "Check Saved data to confirm whether the background search stopped." }));
+        }}>Cancel search</button>}
         {error && <p id="finder-error" role="alert" className="finder-error">{error.message}</p>}
-        <p className="finder-privacy">KnockMail doesn’t save searches or results. External providers may retain queries.</p>
+        <p className="finder-privacy">Searches stay in your browser unless you choose to keep results or run a background search. External providers may retain queries. <Link href="/discovery-history" className="underline">Saved data</Link></p>
       </form>
     </section>
 
     <section className="finder-results" aria-labelledby="finder-results-heading" aria-busy={pending}>
       <div className="finder-results-header"><h2 id="finder-results-heading">Discovery results</h2><span>Public sources</span></div>
       <p role="status" aria-live="polite" className="sr-only">{pending ? "Searching public company pages. This can take up to 35 seconds." : result?.status === "found" ? `${result.results.length} candidate ${result.results.length === 1 ? "address" : "addresses"} found. Mailboxes have not been checked.` : result?.status === "not_found" ? emptyTitle : needsDomain ? "Confirm the company's official domain to continue." : ""}</p>
+      {pending && progress.length > 0 && <p className="finder-help" role="status">{progress.at(-1)!.provider}: {progress.at(-1)!.state}. <Link href="/discovery-history" className="underline">View saved search</Link></p>}
+      {pending && partial.length > 0 && <div className="mt-4 grid gap-3" aria-label="Candidates found so far"><h3>Public candidates found so far</h3>{partial.map(contact => <div key={contact.email} className="min-w-0 border-t border-border py-3"><p className="break-all">{contact.email}</p><p className="finder-help">Preliminary evidence. Identity and mailbox not checked.</p>{contact.evidence.slice(0, 2).map(source => <a key={source.url + source.provider} href={source.url} target="_blank" rel="noopener noreferrer" className="block break-all text-sm underline">{source.url}<span className="sr-only"> (opens in a new tab)</span></a>)}</div>)}</div>}
       {pending ? <div className="finder-empty">
         <span className="finder-state-icon"><LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" /></span>
         <h3>Checking public company pages</h3><p>Looking for the person’s name alongside a published address. This can take up to 35 seconds.</p>
@@ -169,10 +189,10 @@ export function EmailFinder({ tinyFishEnabled = false, hasDataEnabled = false, c
               catch { setCopyError(true); }
             }}>{copied === item.email ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}{copied === item.email ? "Copied" : "Copy"}</Button></div>
             <dl className="finder-checks"><div><dt>Email syntax</dt><dd>Valid</dd></div><div><dt>Domain mail records</dt><dd>{item.checks.mx === "present" ? "Present" : item.checks.mx === "missing" ? "Not found" : "Unknown"}</dd></div><div><dt>Mailbox</dt><dd>Not checked</dd></div></dl>
-            <div className="finder-evidence"><h4>Public evidence</h4>{item.evidence.map(source => <div key={source.url + (source.provider ?? "page")} className="finder-source"><p>{source.snippet ? source.provider === "tinyfish" ? "TinyFish search snippet - Check the original page" : "Google snippet via HasData - Check the original page" : source.engine === "crawl4ai" ? "Company page - Crawl4AI extraction" : source.engine === "structured_data" ? "Company page - Structured metadata" : "Public page - Standard extraction"}</p><a href={source.url} target="_blank" rel="noopener noreferrer">{source.url.replace(/^https:\/\//, "")}<ExternalLinkIcon aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a><blockquote>{source.excerpt}</blockquote><p>Checked <time dateTime={source.observedAt}>{new Date(source.observedAt).toLocaleString()}</time></p></div>)}</div>
-            <ul className="finder-result-limits">{item.limitations.map(limitation => <li key={limitation}>{limitation}</li>)}</ul>
+            <div className="finder-evidence"><h4>Public evidence</h4>{item.evidence.map(source => <div key={source.url + (source.provider ?? "page")} className="finder-source"><p>{source.snippet ? source.provider === "tinyfish" ? "TinyFish search snippet - Check the original page" : "Google snippet via HasData - Check the original page" : source.engine === "crawl4ai" ? "Company page - Crawl4AI extraction" : source.engine === "structured_data" ? "Company page - Structured metadata" : source.provider === "github" ? "GitHub public profile" : source.provider === "gitlab" ? "GitLab public profile" : "Public page - Standard extraction"}</p>{source.thirdParty && <p>Third-party source. Current employment and email ownership are unconfirmed.</p>}<a href={source.url} target="_blank" rel="noopener noreferrer">{source.url.replace(/^https:\/\//, "")}<ExternalLinkIcon aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a><blockquote>{source.excerpt}</blockquote><p>Checked <time dateTime={source.observedAt}>{new Date(source.observedAt).toLocaleString()}</time></p></div>)}</div>
+            {item.assessment && <p className="finder-help">Evidence basis: {item.assessment.basis.replaceAll("_", " ")}. Identity unconfirmed; no accuracy percentage is assigned.</p>}<ul className="finder-result-limits">{item.limitations.map(limitation => <li key={limitation}>{limitation}</li>)}</ul>
             {verifierEnabled && <div className="verifier-discovery-action"><Button type="button" variant="outline" aria-expanded={verifying === item.email} onClick={() => setVerifying(verifying === item.email ? "" : item.email)}>{verifying === item.email ? "Close verification" : "Verify address"}</Button>
-              {verifying === item.email && <section aria-label="Check discovered address"><EmailVerifier key={item.email} initialEmail={item.email} smtpEnabled={smtpEnabled} compact /></section>}</div>}
+              {verifying === item.email && <section aria-label="Check discovered address"><EmailVerifier key={item.email} initialEmail={item.email} smtpEnabled={smtpEnabled} reacherEnabled={reacherEnabled} persistenceEnabled={persistenceEnabled} retentionHours={retentionHours} compact /></section>}</div>}
           </article>)}</div>}
         {(copied || copyError) && <p role="status" className="finder-help">{copyError ? "Clipboard access is unavailable. Select the address to copy it." : "Email address copied."}</p>}
         <details className="finder-coverage"><summary>Pages checked ({result.sourcesChecked.length})</summary><ul>{result.sourcesChecked.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.url}<span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul></details>

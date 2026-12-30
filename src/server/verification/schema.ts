@@ -6,6 +6,8 @@ export const verificationSchema = z.object({
   email: z.string().trim().min(1, "Enter an email address.").max(320, "Enter an address of at most 320 characters.")
     .refine(value => !/[\p{Cc}\p{Cf}]/u.test(value), "Control characters are not allowed in an email address."),
   mailboxCheck: z.boolean().optional().default(false),
+  remember: z.boolean().optional(),
+  retentionHours: z.number().int().min(1).max(168).optional(),
 }).strict();
 export type VerificationInput = z.infer<typeof verificationSchema>;
 

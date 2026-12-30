@@ -69,9 +69,9 @@ export function HomeHero({ githubUrl }: { githubUrl?: string }) {
         ["Where do addresses come from?", "KnockMail checks public company pages. You can also choose to send the name to GitHub and GitLab to check public developer profiles."],
         ["What if there’s no match?", "Review which pages were checked and confirm the name and official domain. Some directories are private or block automated requests."],
         ["Does KnockMail send email?", "No. You decide whether to contact someone and write the message in your own email app."],
-        ["Are my searches saved?", "KnockMail keeps results in browser memory. It uses expiring counters to limit abuse. External providers may retain queries under their own policies."]
+        ["Are my searches saved?", "By default, results stay in your browser. When the operator enables saved data, you can choose to retain results or background searches for a limited period and delete them from your account. External providers may retain queries under their own policies."]
       ].map(([question,answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
     </section>
-    <section className="home-closing page-container" aria-label="Start email discovery"><p>Your next introduction<br /><span>starts with a name.</span></p><Link href="/email-finder" className="home-closing-link">Open email finder <ArrowUpRightIcon aria-hidden="true" /></Link><span className="home-closing-note">Login required. Searches and results aren’t saved.</span></section>
+    <section className="home-closing page-container" aria-label="Start email discovery"><p>Your next introduction<br /><span>starts with a name.</span></p><Link href="/email-finder" className="home-closing-link">Open email finder <ArrowUpRightIcon aria-hidden="true" /></Link><span className="home-closing-note">Login required. Results are not saved by default.</span></section>
   </main><FooterCrowd /><SiteFooter githubUrl={githubUrl} /></>;
 }

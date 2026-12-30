@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
+vi.mock("../src/server/network/domain-pacing", () => ({ paceDomain: async () => {} }));
 import { robotsCache, navigationCache } from "../src/server/network/discovery-cache";
 const network = vi.hoisted(() => vi.fn());
 vi.mock("../src/server/network/public-web", async original => ({

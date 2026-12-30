@@ -1,4 +1,5 @@
 import robotsParser from "robots-parser";
+import { paceDomain } from "./domain-pacing";
 import { selectCrawlRequest } from "./crawlee-frontier";
 import { cacheableRobots, navigationCache, robotsCache } from "./discovery-cache";
 import { selectStaffMap, matchesProfilePath, renderBlocks, sitemapLinks, type MarkdownBlock } from "./crawl4ai";
@@ -14,7 +15,15 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
 }) {
   const pageLimit = Math.max(1, Math.min(8, options.pageLimit));
   const depthLimit = Math.max(0, Math.min(2, options.depthLimit));
-  const transport = options.transport ?? createPublicTransport(domain);
+  const network = options.transport ? undefined : createPublicTransport(domain);
+  const transport: PublicTransport = options.transport ?? ((url, settings) => network!(url, {
+    ...settings, beforeRequest: async target => {
+      await settings.beforeRequest?.(target);
+      const policy = robots.get(target.origin);
+      const declared = policy?.getCrawlDelay(CRAWLER_AGENT);
+      await paceDomain(target.hostname, declared && Number.isFinite(declared) ? declared * 1000 : 1000, settings.signal);
+    },
+  }));
   const useCache = !options.transport;
   const now = options.now ?? (() => new Date());
   const robots = new Map<string, ReturnType<typeof robotsParser> | null>();
