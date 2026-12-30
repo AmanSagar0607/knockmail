@@ -18,11 +18,15 @@ const steps = [
 export function HomeHero({ githubUrl }: { githubUrl?: string }) {
   return <><SiteHeader /><main id="main" className="home-main paper-home">
     <section className="home-hero page-container" aria-labelledby="home-heading">
-      <div className="home-overline"><p>Open-source email discovery</p></div>
-      <h1 id="home-heading"><span>A name. A company.</span><span>A new beginning.</span></h1>
-      <div className="home-introduction"><div><p>Find published professional email addresses.<br className="hidden sm:block" /> See the source. Make your next introduction.</p>
-        <div className="home-actions"><Link href="/email-finder" className={buttonVariants({ className: "home-primary" })}>Open email finder <ArrowRightIcon aria-hidden="true" /></Link><a href="#home-how" className="home-how-link">How it works <span aria-hidden="true">↓</span></a></div>
-      </div><p className="home-side-note"><a href="#questions">Questions ↓</a></p></div>
+      <div className="hero-editorial">
+        <p className="hero-category">Open-source email discovery</p>
+        <h1 id="home-heading"><span>A name. A company.</span><span>A new beginning.</span></h1>
+        <div className="hero-caption">
+          <p>Find published professional email addresses.<br className="hidden sm:block" /> See the source. Make your next introduction.</p>
+          <div className="home-actions"><Link href="/email-finder" className={buttonVariants({ className: "home-primary" })}>Open email finder <ArrowRightIcon aria-hidden="true" /></Link><a href="#home-how" className="home-how-link">How it works <span aria-hidden="true">↓</span></a></div>
+        </div>
+        <a href="#questions" className="hero-questions">Questions <span aria-hidden="true">↘</span></a>
+      </div>
       <MailSorter titles={titles}>
       <div className="home-letters" role="group" aria-label="Open a letter to explore each step">
         {titles.map((title, index) =>

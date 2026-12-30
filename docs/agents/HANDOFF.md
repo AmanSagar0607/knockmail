@@ -233,3 +233,5 @@ Landing typography keeps Geist with readable tracking and measured body text. Th
 Full-page Crawl4AI processing added with sanitized HTML, paragraph boundaries and evidence engine attribution. Ten-company rerun without HasData returned three matches, all standard extraction; six access failures and one no-match. Larger page cap follow-up pending. TypeScript, lint and 11 extraction tests passed before cap adjustment. No coverage improvement attributed to Crawl4AI yet.
 
 Hero desktop composition matches the supplied image with inset grey second line, left description and actions, and right question link. Mobile keeps stacked content. Compiled layout preview reviewed at 1518px.
+
+Hero redesigned with intrinsic grid and distinct caption column. Verified 320,768,1518px without overflow. Lint and compiled build passed.
