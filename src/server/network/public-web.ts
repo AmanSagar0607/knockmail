@@ -4,7 +4,7 @@ import { checkServerIdentity } from "node:tls";
 import ipaddr from "ipaddr.js";
 
 export class PublicWebError extends Error {
-  constructor(public code: "blocked" | "timeout" | "unavailable" | "too_large" | "unsupported" | "budget") { super(code); }
+  constructor(public code: "blocked" | "timeout" | "unavailable" | "too_large" | "unsupported" | "budget", public reason?: "non_public_dns") { super(code); }
 }
 export type PublicDocument = { url: string; status: number; body: string; contentType: string };
 export type PublicTransport = (url: URL, options: {
@@ -28,7 +28,7 @@ export async function validatedAddresses(hostname: string, signal: AbortSignal,
   resolve = (host: string) => lookup(host, { all: true, verbatim: true })) {
   signal.throwIfAborted();
   const addresses = await abortable(resolve(hostname), signal);
-  if (!addresses.length || addresses.some(item => !isPublicAddress(item.address))) throw new PublicWebError("blocked");
+  if (!addresses.length || addresses.some(item => !isPublicAddress(item.address))) throw new PublicWebError("blocked", "non_public_dns");
   return addresses;
 }
 

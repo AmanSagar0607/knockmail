@@ -14,6 +14,18 @@ const profile = '<article><h2>Alex Morgan</h2><p>Engineering</p><a href="mailto:
 const extract = (html: string, name = person.fullName) => extractPublicContacts(html, "https://example.org/team", name, "example.org");
 
 describe("discovery input and reviewed synthetic evidence", () => {
+  it("reports non-public DNS as unavailable instead of a missing contact", async () => {
+    const transport: PublicTransport = async () => { throw new PublicWebError("blocked", "non_public_dns"); };
+    await expect(runDiscovery(person, AbortSignal.timeout(5000), { transport }))
+      .rejects.toMatchObject({ status: 503, message: "The company domain resolved to a non-public network address. Public discovery is unavailable." });
+  });
+  it("associates only the immediately adjacent name cell with its explicit mailto link", () => {
+    const grid = '<div><div>Other Person</div><a href="mailto:other@example.org">Email OP</a>' +
+      '<div>Alex Morgan</div> <a href="mailto:alex@example.org">Email AM</a>' +
+      '<div>Third Person</div><a href="mailto:third@example.org">Email TP</a></div>';
+    expect(extract(grid).contacts).toEqual([{ email: "alex@example.org", excerpt: "Alex Morgan — alex@example.org" }]);
+    expect(extract(grid.replace('<div>Alex Morgan</div>', '<div hidden>Alex Morgan</div>')).contacts).toEqual([]);
+  });
   it("discovers public team links in responsive menus without exposing hidden contacts", () => {
     const result = extract('<nav hidden><a href="/about-us/meet-the-team/">Team</a><p>Alex Morgan hidden@example.org</p><a href="https://other.org/team">Other</a></nav>');
     expect(result.links).toEqual(["https://example.org/about-us/meet-the-team/"]);

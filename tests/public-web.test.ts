@@ -36,6 +36,7 @@ describe("public network boundary", () => {
     expect(isPublicAddress("2606:4700:4700::1111")).toBe(true);
   });
   it("rejects mixed DNS answers and cancellation", async () => {
+    await expect(validatedAddresses("example.org", options().signal, async () => [{ address: "127.0.0.1", family: 4 }])).rejects.toMatchObject({ code: "blocked", reason: "non_public_dns" });
     await expect(validatedAddresses("example.org", options().signal, async () => [{ address: "8.8.8.8", family: 4 }, { address: "10.0.0.1", family: 4 }])).rejects.toMatchObject({ code: "blocked" });
     await expect(validatedAddresses("example.org", AbortSignal.timeout(10), () => new Promise(() => {}))).rejects.toMatchObject({ code: "timeout" });
   });

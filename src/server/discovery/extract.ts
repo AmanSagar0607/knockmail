@@ -82,6 +82,22 @@ function extractContacts(html: string, pageUrl: string, fullName: string | null,
     return emailCache.get(node)!;
   };
   const context = (node: Node, email: string) => {
+    // Some contact grids use adjacent name and mailto cells without a wrapper.
+    if (fullName && element(node) && node.tagName === "a" && node.parentNode &&
+        new Set(mailto(node).map(eligibleEmail).filter(Boolean)).size === 1) {
+      const siblings = node.parentNode.childNodes;
+      let index = siblings.indexOf(node) - 1;
+      while (index >= 0) {
+        const sibling = siblings[index];
+        if (sibling.nodeName !== "#text" || !("value" in sibling) || sibling.value.trim()) break;
+        index--;
+      }
+      const previous = siblings[index];
+      if (previous && element(previous) && !hidden(previous) && !addresses(previous).length &&
+          canonical(text(previous)) === canonical(fullName)) {
+        return `${text(previous)} — ${email}`;
+      }
+    }
     let current = "parentNode" in node ? node.parentNode : null;
     for (let depth = 0; current && depth < 5; depth++, current = "parentNode" in current ? current.parentNode : null) {
       if (!element(current) || ["body", "html"].includes(current.tagName)) break;

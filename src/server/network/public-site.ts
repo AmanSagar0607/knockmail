@@ -20,6 +20,7 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
   const limitations = new Set<string>();
   const pending: { block: MarkdownBlock; url: string; observedAt: string }[] = [];
   let mapped = false;
+  let nonPublicDns = false;
   const started = performance.now();
   let extractionTimeReserved = false;
   const permitted = async (url: URL) => {
@@ -30,7 +31,10 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
         const result = await transport(resource, { signal });
         if (result.status === 404 || result.status === 410) policy = robotsParser(resource.href, "");
         else if (result.status >= 200 && result.status < 300 && /text\/plain|text\/html/.test(result.contentType)) policy = robotsParser(resource.href, result.body);
-      } catch { /* A failed policy fetch does not grant access. */ }
+      } catch (error) {
+        if (error instanceof PublicWebError && error.reason === "non_public_dns") nonPublicDns = true;
+        // A failed policy fetch does not grant access.
+      }
       robots.set(url.origin, policy);
     }
     const policy = robots.get(url.origin);
@@ -146,6 +150,7 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
         } else skipPage("Duplicate destination");
       }
     } catch (error) {
+      if (error instanceof PublicWebError && error.reason === "non_public_dns") nonPublicDns = true;
       if (!successful) skipPage(error instanceof PublicWebError && error.code === "blocked" ? "Access restricted"
         : signal.aborted ? "Search stopped" : "Request failed");
       failed = true;
@@ -159,7 +164,9 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
     if (networkBudgetReached) break;
   }
   if (signal.aborted && !sourcesChecked.length) throw new HttpError(408, "The search timed out. Try again later.");
-  if (!options.allowEmptyReport && !sourcesChecked.length && failed) throw new HttpError(503, "Public company pages could not be checked. Check the official domain or try again later.");
+  if (!options.allowEmptyReport && !sourcesChecked.length && failed) throw new HttpError(503, nonPublicDns
+    ? "The company domain resolved to a non-public network address. Public discovery is unavailable."
+    : "Public company pages could not be checked. Check the official domain or try again later.");
   if (pending.length && !signal.aborted) {
     try {
       const lines = await renderBlocks(pending.map(item => item.block), signal);
