@@ -259,3 +259,17 @@ body:has(.paper-home) .site-header { position:relative; }
  .paper-home .hero-caption .home-primary { height:54px; padding-left:22px; padding-right:8px; gap:20px; font-size:14px; }
  .hero-questions { align-self:end; margin-bottom:3px; }
 }
+
+/* Restrained fibre and contact shadows for the scrolling paper sheets. */
+.sort-sheet .mail-paper {
+ background-blend-mode:multiply;
+ filter:drop-shadow(0 1px 0 #fff9);
+ box-shadow:0 .7px #b9b3a7,0 2px #faf7ef,0 2.8px #c9c2b5,2px 7px 12px #201b1629;
+}
+.sort-sheet .mail-paper::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.24;
+ background:repeating-linear-gradient(14deg,#93866b09 0 .5px,transparent .5px 3px); }
+.sort-sheet .mail-stamp { box-shadow:1px 1px 2px #3e341e24; }
+@media(max-width:700px) {
+ .sort-track[data-sorting]::after { height:125svh; }
+ [data-sorting] .sort-stage { top:clamp(52px,12svh,100px); }
+}

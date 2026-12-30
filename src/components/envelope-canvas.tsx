@@ -41,13 +41,13 @@ export function EnvelopeCanvas({ number, title }: { number: string; title: strin
       const stock = new T.CanvasTexture(grain);
       stock.colorSpace = T.SRGBColorSpace;
       const paper = (color: number) => new T.MeshStandardMaterial({ color, map: stock, roughness: .96, side: T.DoubleSide });
-      const sheet = new T.BoxGeometry(4.9, 2.5, .067);
+      const sheet = new T.BoxGeometry(4.9, 2.5, .043);
       const count = number === "03" ? 9 : number === "02" ? 4 : 6;
       const cover = new T.Group();
       stack.add(cover);
       for (let i = count - 1; i >= 0; i--) {
-        const page = new T.Mesh(sheet, paper(i ? 0xf6f3ed : 0xe2d9cb));
-        page.position.set(Math.sin(i * 4) * .045, -i * .012, -i * .058);
+        const page = new T.Mesh(sheet, paper(i ? (i % 2 ? 0xf7f4ee : 0xeee9df) : 0xe2d9cb));
+        page.position.set(Math.sin(i * 4) * .045, -i * .012, -i * .045);
         page.rotation.z = Math.sin(i * 7) * .026;
         (i ? stack : cover).add(page);
       }

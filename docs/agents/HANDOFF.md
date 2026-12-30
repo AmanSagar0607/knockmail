@@ -1,5 +1,7 @@
 # Coding-agent handoff
 
+Envelope stacks use thinner layers and subtle paper variation. Scroll sorting uses frame-rate-independent easing, snaps near endpoints, suspends offscreen document work and shortens mobile scroll travel. Compiled build, typecheck and lint passed before endpoint tolerance. Forward/reverse Chromium checks at 390 and 1366 passed. Physical phone testing pending.
+
 ## Free local Crawl4AI path
 
 User asked to reuse TrueMemory's AmanCrawl approach in place of a paid dependency. Enabled CRAWL4AI_ENABLED locally for finder and any enabled domain search. The shared transport reads a bounded same-site sitemap and a local Crawl4AI 0.9.2 worker converts split inline contact text. See docs/DISCOVERY.md. No direct browser crawling or Google index access. HasData is optional and hidden without a key. Domain Search retains its existing release gate.

@@ -28,15 +28,24 @@ export function MailSorter({ children, titles }: { children: ReactNode; titles: 
     let top = 0;
     let travel = 0;
     let previous = -1;
+    let displayed = -1;
+    let lastTime = 0;
     let targets: { x: number; y: number; width: number }[] = [];
 
-    function paint() {
+    function paint(time = performance.now(), immediate = false) {
       frame = 0;
       if (!motion.matches || !travel) return;
-      const progress = clamp((top - root.getBoundingClientRect().top) / travel);
+      const raw = clamp((top - root.getBoundingClientRect().top) / travel);
+      const target = raw > .999 ? 1 : raw < .001 ? 0 : raw;
+      const dt = Math.min(48, time - lastTime || 16);
+      lastTime = time;
+      displayed = immediate || displayed < 0 ? target : displayed + (target - displayed) * (1 - Math.exp(-dt / 85));
+      if (Math.abs(target - displayed) < .0004) displayed = target;
+      const progress = displayed;
+      if (progress !== target) frame = requestAnimationFrame(paint);
       if (progress === previous) return;
       previous = progress;
-      const reveal = ease((progress - .93) / .06);
+      const reveal = ease((progress - .90) / .09);
       piles.inert = reveal < 1;
       root.toggleAttribute("data-sorted", reveal === 1);
       stage.style.setProperty("--reveal", String(reveal));
@@ -73,6 +82,8 @@ export function MailSorter({ children, titles }: { children: ReactNode; titles: 
     }
 
     function measure() {
+      cancelAnimationFrame(frame);
+      frame = 0;
       root.toggleAttribute("data-sorting", motion.matches);
       if (!motion.matches) {
         piles.inert = false;
@@ -87,17 +98,19 @@ export function MailSorter({ children, titles }: { children: ReactNode; titles: 
           y: rect.top + rect.height * .54 - box.top, width: rect.width * .9 };
       });
       previous = -1;
-      paint();
+      paint(performance.now(), true);
     }
     function scroll() {
       if (!frame && motion.matches) frame = requestAnimationFrame(paint);
     }
     function finish() {
       window.scrollBy({ top: root.getBoundingClientRect().top - top + travel + 2, behavior: "instant" });
-      paint();
+      paint(performance.now(), true);
       piles.querySelector("button")?.focus({ preventScroll: true });
     }
     const observer = new ResizeObserver(measure);
+    const visibility = () => { if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else scroll(); };
+    document.addEventListener("visibilitychange", visibility);
     observer.observe(stage);
     observer.observe(root);
     motion.addEventListener("change", measure);
@@ -106,6 +119,7 @@ export function MailSorter({ children, titles }: { children: ReactNode; titles: 
     skip.addEventListener("click", finish);
     measure();
     return () => {
+      document.removeEventListener("visibilitychange", visibility);
       observer.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", scroll);
