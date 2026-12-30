@@ -1,27 +1,13 @@
-import { execFile } from "node:child_process";
-import { join } from "node:path";
+import { runMarkdownJob } from "./markdown-worker";
 import { z } from "zod";
 
 export type MarkdownBlock = { html: string; visible: string; fullPage?: boolean };
 
-// One bounded local process per search. Pass no account, API or database credentials.
+// Reuse the local worker, with bounded messages and no account/API credentials.
 export async function renderBlocks(blocks: MarkdownBlock[], signal: AbortSignal) {
-  const env: NodeJS.ProcessEnv = { NODE_ENV: process.env.NODE_ENV };
-  for (const key of ["PATH", "SystemRoot", "TEMP", "TMP", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA"]) {
-    if (process.env[key]) env[key] = process.env[key];
-  }
-  const input = JSON.stringify(blocks.map(block => block.fullPage ? { html: block.html } : block.html));
-  if (Buffer.byteLength(input) > 6000000) throw new Error("Markdown input too large");
-  signal.throwIfAborted();
-  const output = await new Promise<string>((resolve, reject) => {
-    const child = execFile(process.platform === "win32" ? "python" : "python3",
-      ["-I", "-B", join(process.cwd(), "scripts", "crawl4ai_markdown.py")],
-      { env, signal, timeout: 8000, windowsHide: true, maxBuffer: 512000, encoding: "utf8" },
-      (error, stdout) => error ? reject(error) : resolve(stdout));
-    child.stdin?.on("error", () => child.kill());
-    child.stdin?.end(input);
-  });
-  const lines = z.array(z.string().max(60000)).length(blocks.length).parse(JSON.parse(output));
+  if (blocks.length > 100) throw new Error("Too many Markdown blocks");
+  const output = await runMarkdownJob(blocks.map(block => block.fullPage ? { html: block.html } : block.html), signal);
+  const lines = z.array(z.string().max(60000)).length(blocks.length).parse(output);
   // Conversion must preserve visible text. Never let Markdown create an address.
   return lines.map((line, i) => blocks[i].fullPage || line === blocks[i].visible ? line : "");
 }

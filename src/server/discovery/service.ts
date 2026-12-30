@@ -6,6 +6,7 @@ import { discoverySchema } from "./schema";
 import { runDiscovery } from "./engine";
 import { lookupCompanies } from "./companies";
 import { searchSnippets } from "./hasdata";
+import { searchTinyFish } from "./tinyfish";
 import { z } from "zod";
 
 export class DiscoveryInputError extends HttpError {
@@ -32,7 +33,7 @@ export async function findCompanies(raw: unknown, context: Context, request?: ty
     lookupCompanies(query.data.companyName, context.config.discoveryBlockedDomains, signal, request));
 }
 
-export async function findProfessionalEmail(raw: unknown, context: Context, dependencies?: Omit<NonNullable<Parameters<typeof runDiscovery>[2]>, "snippets"> & { hasDataFetch?: typeof fetch }) {
+export async function findProfessionalEmail(raw: unknown, context: Context, dependencies?: Omit<NonNullable<Parameters<typeof runDiscovery>[2]>, "snippets" | "tinyFish"> & { hasDataFetch?: typeof fetch; tinyFishFetch?: typeof fetch }) {
   if (!featureAvailable(context.config, "EMAIL_FINDER")) throw new HttpError(404, "Email discovery is unavailable on this instance.");
   if (!context.userId) throw new HttpError(401, "Log in to use email discovery.");
   const parsed = discoverySchema.safeParse(raw);
@@ -44,6 +45,15 @@ export async function findProfessionalEmail(raw: unknown, context: Context, depe
   return withQuota(context, domain, signal => runDiscovery(parsed.data, signal, {
     crawl4ai: process.env.CRAWL4AI_ENABLED === "true",
     ...dependencies,
+    tinyFish: async (name, target) => {
+      const key = process.env.TINYFISH_API_KEY?.trim();
+      if (!key) return { checked: 0, matches: [], issue: "TinyFish is not configured." };
+      const store = openWaitlist(context.config.databasePath);
+      try {
+        if (!store.reserveTinyFish()) return { checked: 0, matches: [], issue: "The shared TinyFish limit was reached." };
+      } finally { store.close(); }
+      return searchTinyFish(name, target, signal, key, dependencies?.tinyFishFetch);
+    },
     snippets: async (name, target) => {
       const key = process.env.HASDATA_API_KEY?.trim();
       if (!key) return { checked: 0, matches: [], issue: "HasData is not configured." };

@@ -1,4 +1,6 @@
 import robotsParser from "robots-parser";
+import { selectCrawlRequest } from "./crawlee-frontier";
+import { cacheableRobots, navigationCache, robotsCache } from "./discovery-cache";
 import { selectStaffMap, matchesProfilePath, renderBlocks, sitemapLinks, type MarkdownBlock } from "./crawl4ai";
 import { HttpError } from "../http";
 import { assertPublicUrl, CRAWLER_AGENT, createPublicTransport, PublicWebError, type PublicTransport } from "./public-web";
@@ -13,6 +15,7 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
   const pageLimit = Math.max(1, Math.min(8, options.pageLimit));
   const depthLimit = Math.max(0, Math.min(2, options.depthLimit));
   const transport = options.transport ?? createPublicTransport(domain);
+  const useCache = !options.transport;
   const now = options.now ?? (() => new Date());
   const robots = new Map<string, ReturnType<typeof robotsParser> | null>();
   const lastAccess = new Map<string, number>();
@@ -28,9 +31,15 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
       let policy: ReturnType<typeof robotsParser> | null = null;
       try {
         const resource = new URL("/robots.txt", url.origin);
-        const result = await transport(resource, { signal });
+        const cached = useCache ? robotsCache.get(url.origin) : undefined;
+        const result = cached !== undefined ? { status: 200, contentType: "text/plain", body: cached }
+          : await transport(resource, { signal });
         if (result.status === 404 || result.status === 410) policy = robotsParser(resource.href, "");
         else if (result.status >= 200 && result.status < 300 && /text\/plain|text\/html/.test(result.contentType)) policy = robotsParser(resource.href, result.body);
+        if (useCache && cached === undefined && policy) {
+          const safe = cacheableRobots(result.body);
+          if (safe !== undefined) robotsCache.set(url.origin, safe);
+        }
       } catch (error) {
         if (error instanceof PublicWebError && error.reason === "non_public_dns") nonPublicDns = true;
         // A failed policy fetch does not grant access.
@@ -64,6 +73,9 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
       if (!scheduled.has(url.href)) { scheduled.add(url.href); queue.push({ url: url.href, depth }); }
     } catch { /* Scope and URL rules apply to every candidate, including adapter-provided links. */ }
   };
+  for (const link of useCache ? navigationCache.get(domain) ?? [] : []) {
+    try { assertPublicUrl(new URL(link), domain); discovered.add(link); enqueue(link, 1); } catch { /* Recheck every cached URL. */ }
+  }
   let attemptedPages = 0, failed = false, networkBudgetReached = false;
   const skippedPages: Record<string, number> = {};
   const skipPage = (reason: string) => { skippedPages[reason] = (skippedPages[reason] ?? 0) + 1; };
@@ -73,10 +85,12 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
       extractionTimeReserved = true;
       break;
     }
-    const current = queue.shift()!;
+    const current = await selectCrawlRequest(queue);
+    queue.splice(queue.findIndex(item => item.url === current.url), 1);
     attemptedPages++;
     let homeOrigin = new URL(current.url).origin, successful = false;
     try {
+      signal.throwIfAborted();
       const page = await transport(new URL(current.url), { signal, beforeRequest: permitted });
       const actual = new URL(page.url);
       assertPublicUrl(actual, domain);
@@ -97,7 +111,9 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
           if (options.crawl4ai && pending.filter(item => item.block.fullPage).length < 5 && Buffer.byteLength(page.body) <= 1048576) {
             pending.push({ block: { html: page.body, visible: "", fullPage: true }, url: page.url, observedAt });
           }
-          for (const block of blocks ?? []) {
+          // A detached fragment can lose the staff heading that identifies its owner.
+          // Named searches use the full-page sections, not unscoped fragments.
+          for (const block of options.profileName ? [] : blocks ?? []) {
             if (pending.length < 100) pending.push({ block, url: page.url, observedAt });
           }
           if (current.depth < depthLimit) {
@@ -113,6 +129,10 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
                 : /\/(?:contact|contact-us)\/?$/i.test(new URL(value).pathname) ? 1 : 2;
               return rank(a.url) - rank(b.url);
             });
+            if (useCache) {
+              const publicLinks = [...discovered].filter(link => /team|people|staff|leadership|directory|about|contact/i.test(new URL(link).pathname)).slice(0, 32);
+              if (publicLinks.length) navigationCache.set(domain, publicLinks);
+            }
             const hasContactPage = queue.some(item => discovered.has(item.url) && /\/(?:meet-the-team|team|contact|contact-us|people)\/?$/i.test(new URL(item.url).pathname));
             if (!mapped && current.depth === 0 && !hasContactPage && (options.profileName ? !extracted.preferred : options.crawl4ai && queue.length < pageLimit - 1)) {
               mapped = true;
@@ -173,8 +193,12 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
       for (const [index, line] of lines.entries()) {
         if (!line) continue;
         const { url, observedAt } = pending[index];
-        const paragraphs = [...line.split(/\n\s*\n/), ...line.split(/\n(?=#{1,6} )/)].filter(part => part.length <= 700);
+        const sections = line.split(/\n(?=#{1,6} )/);
+        const paragraphs = (sections.length > 1 ? sections : line.split(/\n\s*\n/)).filter(part => part.length <= 700);
         for (const paragraph of paragraphs) {
+          const heading = paragraph.match(/^#{1,6}\s+([^\n]+)/)?.[1];
+          if (heading && options.profileName && heading !== "Contact card" &&
+              !heading.normalize("NFKC").toLowerCase().includes(options.profileName.normalize("NFKC").toLowerCase())) continue;
           const safe = paragraph.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
           options.visit({ url, observedAt, engine: "crawl4ai", body: "<p>" + safe + "</p>" });
         }

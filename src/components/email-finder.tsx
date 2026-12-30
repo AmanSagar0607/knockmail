@@ -8,10 +8,11 @@ import type { DiscoveryResponse } from "@/lib/discovery";
 import { EmailVerifier } from "./email-verifier";
 import { CompanySearch } from "./company-search";
 
-export function EmailFinder({ hasDataEnabled = false, companyEnabled = false, verifierEnabled = false, smtpEnabled = false }: { hasDataEnabled?: boolean; companyEnabled?: boolean; verifierEnabled?: boolean; smtpEnabled?: boolean }) {
+export function EmailFinder({ tinyFishEnabled = false, hasDataEnabled = false, companyEnabled = false, verifierEnabled = false, smtpEnabled = false }: { tinyFishEnabled?: boolean; hasDataEnabled?: boolean; companyEnabled?: boolean; verifierEnabled?: boolean; smtpEnabled?: boolean }) {
   const [fullName, setFullName] = useState("");
   const [publicProfiles, setPublicProfiles] = useState(false);
   const [hasData, setHasData] = useState(false);
+  const [tinyFish, setTinyFish] = useState(false);
   const [domain, setDomain] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [mode, setMode] = useState("domain");
@@ -68,7 +69,7 @@ export function EmailFinder({ hasDataEnabled = false, companyEnabled = false, ve
         try {
           const response = await fetch("/api/email-finder", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ fullName, ...(hasData && domain ? { hasData: true } : {}), ...(publicProfiles ? { publicProfiles } : {}), ...(mode === "company" ? { companyName, ...(domain ? { domain } : {}) } : { domain }) }),
+            body: JSON.stringify({ fullName, ...(tinyFish && domain ? { tinyFish: true } : {}), ...(hasData && domain ? { hasData: true } : {}), ...(publicProfiles ? { publicProfiles } : {}), ...(mode === "company" ? { companyName, ...(domain ? { domain } : {}) } : { domain }) }),
             signal: AbortSignal.any([active.signal, AbortSignal.timeout(38_000)]),
           });
           const body = await response.json();
@@ -109,6 +110,14 @@ export function EmailFinder({ hasDataEnabled = false, companyEnabled = false, ve
           </div>}
           <label className="finder-help"><input type="checkbox" checked={publicProfiles} onChange={event => setPublicProfiles(event.target.checked)} /> Include public developer profiles</label>
           <p className="finder-help">Sends the name to GitHub and GitLab. GitLab may require server configuration. Only public profiles matching the full name and exact email domain qualify.</p>
+          {tinyFishEnabled && <div className="grid gap-1">
+            <label className="finder-help flex min-h-11 items-center gap-2">
+              <input type="checkbox" aria-describedby="tinyfish-help" checked={tinyFish}
+                onChange={event => setTinyFish(event.target.checked)} />
+              Include TinyFish search snippets
+            </label>
+            <p id="tinyfish-help" className="finder-help">Sends the name and domain to TinyFish. Requires the operator&apos;s free Hobby allowance; shared limits apply. Snippets may be outdated.</p>
+          </div>}
           {hasDataEnabled && <div className="grid gap-1">
             <label className="finder-help flex min-h-8 items-center gap-2">
               <input type="checkbox" aria-describedby="hasdata-help" checked={hasData}
@@ -144,6 +153,7 @@ export function EmailFinder({ hasDataEnabled = false, companyEnabled = false, ve
         </p>}
         {Object.entries(result.coverage?.skippedPages ?? {}).map(([reason, count]) =>
           <p key={reason} className="finder-help">{reason} ({count})</p>)}
+        {result.tinyFish && <p className="finder-help my-3"><strong>TinyFish search snippets</strong> - {result.tinyFish.issue ?? `${result.tinyFish.checked} snippets checked, ${result.tinyFish.matched} matches`}</p>}
         {result.hasData && <p className="finder-help my-3"><strong>Google snippets via HasData</strong> · {result.hasData.issue ??
           `${result.hasData.checked} results reviewed · ${result.hasData.matched} matched`}</p>}
         {result.profiles && <ul className="finder-result-limits">{result.profiles.map(source =>
@@ -153,13 +163,13 @@ export function EmailFinder({ hasDataEnabled = false, companyEnabled = false, ve
           </li>)}</ul>}
         {result.status === "not_found" ? <div className="finder-empty"><SearchIcon aria-hidden="true" /><h3>{emptyTitle}</h3><p>We could not find the name and a published address together. Private directories and hidden email fields are outside this search. An employee directory may require sign-in.</p><p>Check the spelling or try another confirmed company domain.</p></div> :
           <div className="finder-result-list">{result.results.map(item => <article key={item.email} className="finder-result">
-            <div className="finder-result-labels"><span className="finder-public-label">{item.discoveryMethod === "search_snippet" ? "Google snippet only" : "Publicly found"}</span><span>Mailbox not checked</span></div>
+            <div className="finder-result-labels"><span className="finder-public-label">{item.discoveryMethod === "search_snippet" ? "Search snippet only" : "Publicly found"}</span><span>Mailbox not checked</span></div>
             <div className="finder-address-row"><h3>{item.email.split("@")[0]}<wbr />@{item.email.split("@")[1]}</h3><Button type="button" variant="outline" size="sm" aria-label={`Copy ${item.email}`} onClick={async () => {
               try { await navigator.clipboard.writeText(item.email); setCopied(item.email); setCopyError(false); }
               catch { setCopyError(true); }
             }}>{copied === item.email ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}{copied === item.email ? "Copied" : "Copy"}</Button></div>
             <dl className="finder-checks"><div><dt>Email syntax</dt><dd>Valid</dd></div><div><dt>Domain mail records</dt><dd>{item.checks.mx === "present" ? "Present" : item.checks.mx === "missing" ? "Not found" : "Unknown"}</dd></div><div><dt>Mailbox</dt><dd>Not checked</dd></div></dl>
-            <div className="finder-evidence"><h4>Public evidence</h4>{item.evidence.map(source => <div key={source.url} className="finder-source">{source.snippet && <p>Google snippet via HasData · Check the original page</p>}<a href={source.url} target="_blank" rel="noopener noreferrer">{source.url.replace(/^https:\/\//, "")}<ExternalLinkIcon aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a><blockquote>{source.excerpt}</blockquote><p>Checked <time dateTime={source.observedAt}>{new Date(source.observedAt).toLocaleString()}</time></p></div>)}</div>
+            <div className="finder-evidence"><h4>Public evidence</h4>{item.evidence.map(source => <div key={source.url + (source.provider ?? "page")} className="finder-source"><p>{source.snippet ? source.provider === "tinyfish" ? "TinyFish search snippet - Check the original page" : "Google snippet via HasData - Check the original page" : source.engine === "crawl4ai" ? "Company page - Crawl4AI extraction" : source.engine === "structured_data" ? "Company page - Structured metadata" : "Public page - Standard extraction"}</p><a href={source.url} target="_blank" rel="noopener noreferrer">{source.url.replace(/^https:\/\//, "")}<ExternalLinkIcon aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a><blockquote>{source.excerpt}</blockquote><p>Checked <time dateTime={source.observedAt}>{new Date(source.observedAt).toLocaleString()}</time></p></div>)}</div>
             <ul className="finder-result-limits">{item.limitations.map(limitation => <li key={limitation}>{limitation}</li>)}</ul>
             {verifierEnabled && <div className="verifier-discovery-action"><Button type="button" variant="outline" aria-expanded={verifying === item.email} onClick={() => setVerifying(verifying === item.email ? "" : item.email)}>{verifying === item.email ? "Close verification" : "Verify address"}</Button>
               {verifying === item.email && <section aria-label="Check discovered address"><EmailVerifier key={item.email} initialEmail={item.email} smtpEnabled={smtpEnabled} compact /></section>}</div>}

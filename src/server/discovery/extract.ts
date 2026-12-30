@@ -2,6 +2,7 @@ import { parse, serialize, type DefaultTreeAdapterMap } from "parse5";
 import type { MarkdownBlock } from "../network/crawl4ai";
 import { assertPublicUrl } from "../network/public-web";
 import { inspectSyntax } from "../verification/schema";
+import { extractStructuredContacts } from "./structured";
 
 type Node = DefaultTreeAdapterMap["node"];
 export { canonical, emailPattern };
@@ -108,6 +109,13 @@ function extractContacts(html: string, pageUrl: string, fullName: string | null,
         continue;
       }
       const emails = new Set(addresses(current).map(eligibleEmail).filter(Boolean));
+      const siblings = current.parentNode?.childNodes ?? [];
+      const prior = siblings.slice(0, siblings.indexOf(current)).reverse()
+        .find(sibling => element(sibling) || ("value" in sibling && sibling.value.trim()));
+      if (prior && element(prior) && /^h[1-6]$/.test(prior.tagName) && !hidden(prior)) {
+        if (!(` ${canonical(text(prior))} `).includes(` ${canonical(fullName!)} `)) return undefined;
+        if (emails.size === 1 && emails.has(email)) return `${text(prior)} — ${email}`;
+      }
       const headings = headingCount(current);
       if (value.length <= 700 && headings <= 1 && emails.size === 1 && emails.has(email) &&
         (` ${canonical(value)} `).includes(` ${canonical(fullName!)} `)) return value.slice(0, 240);
@@ -156,8 +164,12 @@ function extractContacts(html: string, pageUrl: string, fullName: string | null,
     }
     if ("childNodes" in node) for (const child of [...node.childNodes].reverse()) queue.push({ node: child, depth: depth + 1, linksOnly: skipContacts });
   }
+  const found: { email: string; excerpt: string; engine?: "structured_data" }[] = [...contacts].map(([email, excerpt]) => ({ email, excerpt }));
+  for (const item of extractStructuredContacts(html, fullName, domain)) {
+    if (!contacts.has(item.email)) found.push(item);
+  }
   return {
-    contacts: [...contacts].slice(0, domainSearch ? 26 : 5).map(([email, excerpt]) => ({ email, excerpt })),
+    contacts: found.slice(0, domainSearch ? 26 : 5),
     preferred: [...links].find(([, rank]) => rank === 3)?.[0],
     links: [...links].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([url]) => url),
   };

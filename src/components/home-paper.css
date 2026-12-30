@@ -269,6 +269,10 @@ body:has(.paper-home) .site-header { position:relative; }
 .sort-sheet .mail-paper::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.24;
  background:repeating-linear-gradient(14deg,#93866b09 0 .5px,transparent .5px 3px); }
 .sort-sheet .mail-stamp { box-shadow:1px 1px 2px #3e341e24; }
+.hero-caption > .hero-agent-note { margin-top:18px; font-size:13px; line-height:1.6; }
+@media(min-width:701px) {
+ .paper-home .hero-editorial h1 span:first-child { font-size:clamp(44px,5.4vw,82px); }
+}
 @media(max-width:700px) {
  .sort-track[data-sorting]::after { height:125svh; }
  [data-sorting] .sort-stage { top:clamp(52px,12svh,100px); }

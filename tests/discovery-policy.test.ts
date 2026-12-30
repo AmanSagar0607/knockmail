@@ -8,6 +8,7 @@ import { findCompanies, findProfessionalEmail } from "../src/server/discovery/se
 import { POST, GET } from "../src/app/api/email-finder/route";
 import { WaitlistStore } from "../src/server/waitlist/store";
 import type { PublicTransport } from "../src/server/network/public-web";
+import { searchTinyFish } from "../src/server/discovery/tinyfish";
 
 const sessionMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/auth", () => ({ auth: { api: { getSession: sessionMock } } }));
@@ -76,6 +77,80 @@ it("shares the HasData budget across connections and resets after 24 hours", () 
     expect(second.reserveHasData(1001)).toBe(false);
     expect(second.reserveHasData(1000 + 86400000)).toBe(true);
   } finally { first.close(); second.close(); }
+});
+
+it("requires explicit TinyFish consent and preserves independent provider evidence", async () => {
+  vi.stubEnv("TINYFISH_API_KEY", "tinyfish-server-test-key");
+  const hit = { url: "https://example.org/team", snippet: "Alex Morgan: alex.morgan@example.org" };
+  const tinyFishFetch = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ results: [
+    hit, hit, { ...hit, url: "https://example.org.evil.net/team" },
+    { ...hit, url: "http://example.org/team" },
+    { ...hit, snippet: "Alex Morgan mentions Lisa. lisa@example.org" },
+    { ...hit, snippet: "Alex Morgan ... alex.morgan@example.org" },
+    { ...hit, snippet: "Alex Morgan: alex.morgan@example.org and other@example.org" },
+  ] }));
+  const transport: PublicTransport = async () => { throw new Error("offline"); };
+  const dependencies = { transport, tinyFishFetch, mx: async () => "present" as const };
+  const context = { config: config(), userId: "tester" };
+  const input = { fullName: "Alex Morgan", domain: "example.org" };
+  await expect(findProfessionalEmail(input, context, dependencies)).rejects.toMatchObject({ status: 503 });
+  await findProfessionalEmail({ ...query, tinyFish: true }, context, dependencies);
+  expect(tinyFishFetch).not.toHaveBeenCalled();
+  const result = await findProfessionalEmail({ ...input, tinyFish: true, hasData: false }, context, dependencies);
+  expect(result.tinyFish).toMatchObject({ checked: 7, matched: 1 });
+  expect(result.hasData).toBeUndefined();
+  expect(result.results).toMatchObject([{ email: "alex.morgan@example.org", discoveryMethod: "search_snippet",
+    verificationStatus: "not_checked", evidence: [{ url: hit.url, snippet: true, provider: "tinyfish" }] }]);
+  expect(result.sourcesChecked).toEqual([]);
+  expect(JSON.stringify(result)).not.toContain("tinyfish-server-test-key");
+  const [raw, options] = tinyFishFetch.mock.calls[0];
+  const url = new URL(String(raw));
+  expect(url.origin).toBe("https://api.search.tinyfish.ai");
+  expect(url.searchParams.get("include_domains")).toBe("example.org");
+  expect(options).toMatchObject({ redirect: "error", credentials: "omit", cache: "no-store",
+    headers: { "X-API-Key": "tinyfish-server-test-key" } });
+  expect(tinyFishFetch).toHaveBeenCalledTimes(1);
+});
+
+it("enforces TinyFish suppression and authentication before sending a query", async () => {
+  vi.stubEnv("TINYFISH_API_KEY", "tinyfish-server-test-key");
+  const tinyFishFetch = vi.fn();
+  const input = { fullName: "Alex Morgan", domain: "example.org", tinyFish: true };
+  await expect(findProfessionalEmail(input, { config: config() }, { tinyFishFetch })).rejects.toMatchObject({ status: 401 });
+  await expect(findProfessionalEmail(input, { config: config({ DISCOVERY_BLOCKED_DOMAINS: "example.org" }), userId: "tester" }, { tinyFishFetch }))
+    .rejects.toMatchObject({ status: 403 });
+  expect(tinyFishFetch).not.toHaveBeenCalled();
+});
+
+it("shares the TinyFish hourly and daily budgets across connections", () => {
+  const first = new WaitlistStore(database), second = new WaitlistStore(database);
+  try {
+    for (let hour = 0; hour < 2; hour++) {
+      for (let i = 0; i < 20; i++) expect(first.reserveTinyFish(1000 + hour * 3600000)).toBe(true);
+      expect(second.reserveTinyFish(1001 + hour * 3600000)).toBe(false);
+    }
+    for (let i = 0; i < 10; i++) expect(first.reserveTinyFish(7201000)).toBe(true);
+    expect(second.reserveTinyFish(7201001)).toBe(false);
+    expect(second.reserveTinyFish(86401000)).toBe(true);
+  } finally { first.close(); second.close(); }
+});
+
+it("bounds TinyFish responses and never retries allowance failures", async () => {
+  for (const status of [401, 402, 429, 503]) {
+    const request = vi.fn<typeof fetch>().mockResolvedValue(new Response("failure", { status }));
+    const result = await searchTinyFish("Alex Morgan", "example.org", AbortSignal.timeout(5000), "key", request);
+    expect(result).toMatchObject({ checked: 0, matches: [], issue: expect.any(String) });
+    expect(request).toHaveBeenCalledTimes(1);
+  }
+  for (const content of ["not json", JSON.stringify({ results: "invalid" }), "x".repeat(512001)]) {
+    const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(content));
+    expect(await searchTinyFish("Alex Morgan", "example.org", AbortSignal.timeout(5000), "key", request))
+      .toMatchObject({ checked: 0, matches: [], issue: "TinyFish is unavailable." });
+  }
+  const request = vi.fn<typeof fetch>();
+  expect(await searchTinyFish("Alex Morgan", "example.org", AbortSignal.abort(), "key", request))
+    .toMatchObject({ checked: 0, issue: "TinyFish lookup stopped or timed out." });
+  expect(request).not.toHaveBeenCalled();
 });
 
 it("gates company lookup and never forwards the finder payload to Wikidata", async () => {

@@ -60,6 +60,16 @@ export class WaitlistStore {
     this.consumeLimits(limits, now);
   }
 
+  reserveTinyFish(now = Date.now()) {
+    try {
+      this.consumeLimits([["tinyfish:global:hour", 20, 3_600_000], ["tinyfish:global:day", 50, 86_400_000]], now);
+      return true;
+    } catch (error) {
+      if (error instanceof RateLimitError) return false;
+      throw error;
+    }
+  }
+
   reserveHasData(now = Date.now()) {
     try {
       this.consumeLimits([["hasdata:global:day", 6, 86_400_000]], now);

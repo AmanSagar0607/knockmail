@@ -14,6 +14,21 @@ const profile = '<article><h2>Alex Morgan</h2><p>Engineering</p><a href="mailto:
 const extract = (html: string, name = person.fullName) => extractPublicContacts(html, "https://example.org/team", name, "example.org");
 
 describe("discovery input and reviewed synthetic evidence", () => {
+  it("uses the contact's heading instead of another person's name mentioned in a biography", () => {
+    const html = '<div><h6>Alex Morgan Managing Director</h6><p>' + 'Long biography. '.repeat(80) +
+      '<a href="mailto:alex@example.org">Email Alex</a></p>' +
+      '<h6>Sam Hill Director</h6><p>Sam works with Alex Morgan. <a href="mailto:sam@example.org">Email Sam</a></p></div>';
+    expect(extract(html).contacts.map(item => item.email)).toEqual(["alex@example.org"]);
+  });
+  it("matches only the exact Person's own structured email, without joining adjacent records", () => {
+    const html = '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+      { '@type': 'Person', name: 'Alex Morgan', email: 'alex@example.org' },
+      { '@type': 'Person', name: 'Sam Hill', email: 'sam@example.org', description: 'Works with Alex Morgan' },
+      { '@type': 'Organization', name: 'Alex Morgan', email: 'other@example.org' },
+      { '@type': 'Person', name: 'Alex Morgan', email: 'wrong@other.org' },
+    ] }) + '</script>';
+    expect(extract(html).contacts).toEqual([{ email: 'alex@example.org', excerpt: 'Structured Person record: Alex Morgan — alex@example.org', engine: 'structured_data' }]);
+  });
   it("reports non-public DNS as unavailable instead of a missing contact", async () => {
     const transport: PublicTransport = async () => { throw new PublicWebError("blocked", "non_public_dns"); };
     await expect(runDiscovery(person, AbortSignal.timeout(5000), { transport }))
@@ -116,6 +131,29 @@ describe("bounded discovery engine", () => {
     });
     expect(result.results[0].discoveryMethod).toBe("publicly_found");
     expect(result.hasData?.issue).toContain("Credit limit");
+    expect(result.coverage?.incomplete).toBe(true);
+  });
+
+  it("retains live evidence alongside TinyFish snippets from the same URL", async () => {
+    const fixture = fixtureTransport({ "/": profile.replace("alex%40", "alex.morgan%40") });
+    const result = await runDiscovery({ ...person, tinyFish: true }, AbortSignal.timeout(5000), {
+      transport: fixture.transport, mx: async () => "present",
+      tinyFish: async () => ({ checked: 1, matches: [{ email: "alex.morgan@example.org", url: "https://example.org/", excerpt: "Alex Morgan: alex.morgan@example.org" }], issue: undefined }),
+    });
+    expect(result.tinyFish).toEqual({ checked: 1, matched: 1, issue: undefined });
+    expect(result.results[0].discoveryMethod).toBe("publicly_found");
+    expect(result.results[0].evidence).toHaveLength(2);
+    expect(result.results[0].evidence[1]).toMatchObject({ snippet: true, provider: "tinyfish" });
+  });
+
+  it("keeps live results when TinyFish is unavailable", async () => {
+    const fixture = fixtureTransport({ "/": profile });
+    const result = await runDiscovery({ ...person, tinyFish: true }, AbortSignal.timeout(5000), {
+      transport: fixture.transport, mx: async () => "present",
+      tinyFish: async () => ({ checked: 0, matches: [], issue: "TinyFish is not configured." }),
+    });
+    expect(result.results).toHaveLength(1);
+    expect(result.tinyFish?.issue).toBe("TinyFish is not configured.");
     expect(result.coverage?.incomplete).toBe(true);
   });
 

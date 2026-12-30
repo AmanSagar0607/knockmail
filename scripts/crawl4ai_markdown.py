@@ -7,8 +7,7 @@ from crawl4ai import DefaultMarkdownGenerator
 from bs4 import BeautifulSoup
 
 
-def main():
-    blocks = json.loads(sys.stdin.buffer.read(6_000_001))
+def convert(blocks):
     if not isinstance(blocks, list) or len(blocks) > 100:
         raise ValueError("Invalid batch")
     generator = DefaultMarkdownGenerator(options={
@@ -45,7 +44,26 @@ def main():
             raise ValueError("Invalid block")
         result = generator.generate_markdown(html)
         results.append(result.raw_markdown[:60000] if full_page else " ".join(result.raw_markdown.split())[:1000])
-    sys.stdout.buffer.write(json.dumps(results).encode("utf-8"))
+    return results
+
+
+def main():
+    if "--serve" not in sys.argv:
+        data = convert(json.loads(sys.stdin.buffer.read(6_000_001)))
+        sys.stdout.buffer.write(json.dumps(data).encode("utf-8"))
+        return
+    for line in sys.stdin.buffer:
+        job = None
+        try:
+            if len(line) > 6_100_000:
+                raise ValueError("Oversized job")
+            job = json.loads(line)
+            response = {"id": job["id"], "lines": convert(job["blocks"])}
+        except Exception:
+            response = {"id": job.get("id") if isinstance(locals().get("job"), dict) else None, "error": "Conversion failed"}
+        sys.stdout.buffer.write(json.dumps(response).encode("utf-8") + b"\n")
+        sys.stdout.buffer.flush()
+        del job, response, line
 
 
 if __name__ == "__main__":

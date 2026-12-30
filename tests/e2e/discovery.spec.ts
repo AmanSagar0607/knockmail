@@ -9,6 +9,39 @@ test.beforeEach(async ({ page, baseURL }) => {
 });
 
 const checkedAt = "2026-12-29T12:00:00.000Z";
+
+test("TinyFish is opt-in, keyboard accessible and labels snippet evidence", async ({ page }) => {
+  const payloads: Record<string, unknown>[] = [];
+  await page.route("**/api/email-finder", route => {
+    const input = route.request().postDataJSON();
+    payloads.push(input);
+    return route.fulfill({ json: { ...found, tinyFish: input.tinyFish ? { checked: 1, matched: 1 } : undefined,
+      results: input.tinyFish ? [{ ...found.results[0], discoveryMethod: "search_snippet",
+        evidence: [{ ...found.results[0].evidence[0], snippet: true, provider: "tinyfish" }] }] : found.results } });
+  });
+  await page.goto("/email-finder");
+  await fillSearch(page);
+  const option = page.getByLabel("Include TinyFish search snippets");
+  await expect(option).not.toBeChecked();
+  await page.getByRole("button", { name: "Find email", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "alex.morgan@example.org" })).toBeVisible();
+  expect(payloads[0].tinyFish).toBeUndefined();
+  await option.focus();
+  await option.press("Space");
+  await expect(option).toBeChecked();
+  await page.getByRole("button", { name: "Find email", exact: true }).click();
+  await expect(page.getByText("TinyFish search snippet - Check the original page", { exact: true })).toBeVisible();
+  await expect(page.getByText("Search snippet only", { exact: true })).toBeVisible();
+  expect(payloads[1]).toMatchObject({ tinyFish: true });
+  expect(payloads[1].hasData).toBeUndefined();
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate(value => { document.documentElement.classList.remove("light", "dark"); document.documentElement.classList.add(value); }, theme);
+    for (const width of [320, 1366]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  }
+});
 test("searches by company alone and requires a separate finder submission", async ({ page }) => {
   const requests: unknown[] = [];
   await page.route("**/api/email-finder", route => {
@@ -98,7 +131,7 @@ test("Google snippets require selection and show separate evidence", async ({ pa
   await expect(toggle).not.toBeChecked();
   await toggle.press("Space");
   await page.getByRole("button", { name: "Find email", exact: true }).click();
-  await expect(page.getByText("Google snippet only")).toBeVisible();
+  await expect(page.getByText("Search snippet only")).toBeVisible();
   await expect(page.getByText("Mailbox not checked", { exact: true })).toBeVisible();
   expect(bodies).toEqual([{ fullName: "Alex Morgan", domain: "example.org", hasData: true }]);
   expect(await page.content()).not.toContain("e2e-placeholder");

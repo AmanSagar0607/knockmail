@@ -15,17 +15,17 @@ export async function runDomainSearch(domain: string, signal: AbortSignal, depen
     pageLimit: 8, depthLimit: 2, fallbackOnFailure: true, transport: dependencies.transport, now,
     visit: page => {
       const extracted = extractDomainContacts(page.body, page.url, domain, page.blocks);
-      for (const { email, excerpt } of extracted.contacts) {
+      for (const { email, excerpt, engine } of extracted.contacts) {
         const existing = contacts.get(email);
         if (existing) {
           if (existing.evidence.length < 3 && !existing.evidence.some(source => source.url === page.url)) {
-            existing.evidence.push({ url: page.url, observedAt: page.observedAt, excerpt });
+            existing.evidence.push({ url: page.url, observedAt: page.observedAt, excerpt, engine: page.engine ?? engine });
           }
         } else if (contacts.size < 25) {
           contacts.set(email, {
             email, domain: email.slice(email.lastIndexOf("@") + 1), kind: addressKind(email),
             discoveryMethod: "publicly_found", verificationStatus: "not_checked", checks: { syntax: "valid", mailbox: "not_checked" },
-            checkedAt: page.observedAt, evidence: [{ url: page.url, observedAt: page.observedAt, excerpt }],
+            checkedAt: page.observedAt, evidence: [{ url: page.url, observedAt: page.observedAt, excerpt, engine: page.engine ?? engine }],
             limitations: ["Published on the checked company website. A person's identity or ownership has not been inferred.",
               "The address may be outdated. Mail routing and this mailbox have not been checked."],
           });

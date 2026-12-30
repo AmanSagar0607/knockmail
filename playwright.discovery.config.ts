@@ -8,6 +8,6 @@ export default defineConfig({
     url: "http://localhost:3102/email-finder", reuseExistingServer: false, timeout: 120_000,
     env: { NODE_ENV: "development", NODE_TLS_REJECT_UNAUTHORIZED: "1", KNOCKMAIL_DISCOVERY_E2E: "true",
       APP_ORIGIN: "http://localhost:3102", BETTER_AUTH_URL: "http://localhost:3102", PORT: "3102", APP_RELEASE_MODE: "public_beta", FEATURE_EMAIL_FINDER: "true",
-      HASDATA_API_KEY: "e2e-placeholder", FEATURE_COMPANY_SEARCH: "true", DISCOVERY_BLOCKED_DOMAINS: "", WAITLIST_DB_PATH: "./test-results/discovery.sqlite", TRUSTED_CLIENT_IP_HEADER: "" },
+      HASDATA_API_KEY: "e2e-placeholder", TINYFISH_API_KEY: "e2e-placeholder", FEATURE_COMPANY_SEARCH: "true", DISCOVERY_BLOCKED_DOMAINS: "", WAITLIST_DB_PATH: "./test-results/discovery.sqlite", TRUSTED_CLIENT_IP_HEADER: "" },
   },
 });

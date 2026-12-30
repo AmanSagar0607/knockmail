@@ -20,10 +20,11 @@ export function HomeHero({ githubUrl }: { githubUrl?: string }) {
     <section className="home-hero page-container" aria-labelledby="home-heading">
       <div className="hero-editorial">
         <p className="hero-category">Open-source email discovery</p>
-        <h1 id="home-heading"><span>A name. A company.</span><span>A new beginning.</span></h1>
+        <h1 id="home-heading"><span>Job hunters, go straight</span>{" "}<span>to the recruiter.</span></h1>
         <div className="hero-caption">
-          <p>Find published professional email addresses.<br className="hidden sm:block" /> See the source. Make your next introduction.</p>
+          <p>Find published work emails, check the source, and make your next introduction.</p>
           <div className="home-actions"><Link href="/email-finder" className={buttonVariants({ className: "home-primary" })}>Open email finder <ArrowRightIcon aria-hidden="true" /></Link><a href="#home-how" className="home-how-link">How it works <span aria-hidden="true">↓</span></a></div>
+          <p className="hero-agent-note">Search here today. Direct access for AI agents is coming.</p>
         </div>
         <a href="#questions" className="hero-questions">Questions <span aria-hidden="true">↘</span></a>
       </div>
@@ -64,6 +65,7 @@ export function HomeHero({ githubUrl }: { githubUrl?: string }) {
       <h2>Before you <span>say hello.</span></h2>
       <div>{[
         ["Is KnockMail free?", "The core finder is open source. You can run it yourself without a paid search API. Search limits apply."],
+        ["Can my AI agent use KnockMail?", "Direct access for AI agents is planned. For now, use the email finder on this site. The public API and MCP connection are not available yet."],
         ["Where do addresses come from?", "KnockMail checks public company pages. You can also choose to send the name to GitHub and GitLab to check public developer profiles."],
         ["What if there’s no match?", "Review which pages were checked and confirm the name and official domain. Some directories are private or block automated requests."],
         ["Does KnockMail send email?", "No. You decide whether to contact someone and write the message in your own email app."],

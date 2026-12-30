@@ -14,6 +14,11 @@ export const metadata = {
 
 const sections = [
   {
+    id: "tinyfish-snippets",
+    title: "TinyFish search snippets",
+    text: "If you select TinyFish snippets, KnockMail sends the name and confirmed company domain to TinyFish's TinySearch API. TinyFish may retain queries under its own policies. Only snippets linking to the confirmed company domain can qualify. Search snippets can be stale and do not confirm identity, employment or mailbox ownership. KnockMail stores shared hourly and daily request counters without names, addresses or result content. The optional source requires an operator-configured API key and is subject to TinyFish's plan allowances.",
+  },
+  {
     id: "google-snippets",
     title: "Google search snippets",
     text: "If you select Google snippets, KnockMail sends the name and confirmed domain to HasData for a Google search. These providers may retain queries under their own policies. The finder reads public result snippets and links. A snippet may be outdated and does not confirm identity or mailbox ownership. KnockMail stores a shared request count for 24 hours without names or addresses.",

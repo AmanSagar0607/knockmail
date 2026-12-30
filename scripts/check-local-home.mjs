@@ -18,7 +18,7 @@ try {
       const response = await page.goto(origin);
       assert.equal(response.status(), 200);
       await expect(page).toHaveURL(origin + "/");
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("A name. A company.A new beginning.");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Job hunters, go straight to the recruiter.");
       await expect(page.locator("html")).toHaveClass(new RegExp(theme));
       await expect(page.locator(".home-letters canvas[data-ready]")).toHaveCount(3);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

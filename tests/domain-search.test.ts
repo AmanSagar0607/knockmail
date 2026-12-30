@@ -43,7 +43,7 @@ it("uses scoped sitemap entries without treating XML as evidence", async () => {
 it.runIf(process.env.TEST_CRAWL4AI === "true")("renders real Markdown with original sources and hidden-content exclusions", async () => {
   const pages = { "/": '<template id="B:1"></template><div hidden id="S:1"><h3>Alex Morgan</h3><p>alex@example.org</p></div><script>$RC("B:1","S:1")</script>' +
     "<p hidden>Alex Morgan <span>hidden</span>@example.org</p><p>Alex Morgan <span>bad</span>@other.org</p>" +
-    "<h3>Sam Hill</h3><div>Sam Hill <span>sam</span>@example.org</div>" };
+    "<h3>Sam Hill</h3><div>Sam Hill works with Alex Morgan <span>sam</span>@example.org</div>" };
   const result = await runDiscovery({ fullName: "Alex Morgan", domain: "example.org" }, AbortSignal.timeout(18000),
     { transport: fixture(pages).transport, crawl4ai: true, mx: async () => "present" });
   expect(result.results.map(item => item.email)).toEqual(["alex@example.org"]);
