@@ -219,3 +219,7 @@ Added pnpm test:home:local, and adapted local auth/discovery browser expectation
 The homepage now sorts twelve paper envelopes from a leaning stack into the three interactive piles. MailSorter uses the shared paper artwork, CSS perspective and scroll-driven transforms for the flight, postage and cancellation marks. The existing WebGL stacks take over at the end. Scrolling backward reverses the sequence. Skip sorting moves focus to the first letter. Reduced motion and viewports shorter than 480px go directly to the piles. The finder entry and authentication are unchanged.
 
 Local Chromium checks passed at 1280 and 390px for scroll progress, postmarks, reverse scrolling, keyboard skip, opening a letter and switching to reduced motion using fresh pages. Existing theme, reflow, fallback and protected entry checks, targeted lint and typecheck passed. Next review scroll feel on physical touch devices. No deployment.
+
+## Finder sitemap ranking
+
+Email Finder now checks a scoped sitemap without Python when no preferred homepage profile link exists. Exact full-name paths get priority within five attempts. Only HTML evidence can qualify a sitemap candidate. 121 default tests passed plus the optional Crawl4AI test separately. Typecheck and lint passed. Next evaluate on authorized examples. Live recall remains unmeasured.

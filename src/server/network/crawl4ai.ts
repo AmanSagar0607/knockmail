@@ -26,8 +26,20 @@ export async function renderBlocks(blocks: MarkdownBlock[], signal: AbortSignal)
   return lines.map((line, i) => line === blocks[i].visible ? line : "");
 }
 
-export function sitemapLinks(xml: string, domain: string) {
+function slug(value: string) {
+  return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+export function matchesProfilePath(path: string, fullName: string) {
+  const name = slug(fullName);
+  const leaf = path.split("/").filter(Boolean).at(-1)?.replace(/\.html?$/i, "") ?? "";
+  return name.includes(" ") && slug(leaf) === name;
+}
+
+export function sitemapLinks(xml: string, domain: string, fullName?: string) {
   const links: string[] = [];
+  const profiles: string[] = [];
+  const name = slug(fullName ?? "");
   if (!/<urlset(?:\s|>)/i.test(xml) || /<!DOCTYPE/i.test(xml)) return links;
   for (const match of xml.matchAll(/<loc>\s*([^<\s]{1,2048})\s*<\/loc>/gi)) {
     try {
@@ -37,10 +49,12 @@ export function sitemapLinks(xml: string, domain: string) {
       const path = decodeURIComponent(url.pathname);
       if (/login|logout|sign.?in|delete|remove|unsubscribe|\/admin/i.test(path)) continue;
       if (/(?:^|[\/_-])(?:team|people|staff|leadership|directory|about|contact|careers|press|faculty)(?:[\/_.-]|$)/i.test(path)) {
-        links.push(url.href);
-        if (links.length >= 8) break;
+        const exact = matchesProfilePath(path, name);
+        const group = exact ? profiles : links;
+        if (group.length < 8 && !group.includes(url.href)) group.push(url.href);
+        if (profiles.length >= 8 || (!name && links.length >= 8)) break;
       }
     } catch { /* Ignore invalid sitemap entries. */ }
   }
-  return links;
+  return [...profiles, ...links].slice(0, 8);
 }

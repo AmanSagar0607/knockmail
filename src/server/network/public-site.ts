@@ -1,12 +1,12 @@
 import robotsParser from "robots-parser";
-import { renderBlocks, sitemapLinks, type MarkdownBlock } from "./crawl4ai";
+import { matchesProfilePath, renderBlocks, sitemapLinks, type MarkdownBlock } from "./crawl4ai";
 import { HttpError } from "../http";
 import { assertPublicUrl, CRAWLER_AGENT, createPublicTransport, PublicWebError, type PublicTransport } from "./public-web";
 
 export type SitePage = { url: string; body: string; observedAt: string; blocks?: MarkdownBlock[] };
 export async function crawlPublicSite(domain: string, signal: AbortSignal, options: {
   pageLimit: number; depthLimit: number;
-  crawl4ai?: boolean;
+  crawl4ai?: boolean; profileName?: string;
   visit: (page: SitePage) => { links: string[]; preferred?: string };
   transport?: PublicTransport; now?: () => Date; fallbackOnFailure?: boolean; allowEmptyReport?: boolean;
 }) {
@@ -86,7 +86,7 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
             for (const link of extracted.links.slice(0, 12)) enqueue(link, current.depth + 1);
             const priority = queue.findIndex(item => item.url === extracted.preferred);
             if (priority > 0) queue.unshift(...queue.splice(priority, 1));
-            if (options.crawl4ai && !mapped && current.depth === 0 && queue.length < pageLimit - 1) {
+            if (!mapped && current.depth === 0 && (options.profileName ? !extracted.preferred : options.crawl4ai && queue.length < pageLimit - 1)) {
               mapped = true;
               try {
                 const declared = robots.get(homeOrigin)?.getSitemaps() ?? [];
@@ -100,7 +100,12 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
                 assertPublicUrl(new URL(map.url), domain);
                 if (map.status === 200 && /^(application\/xml|text\/xml|text\/plain)/.test(map.contentType)) {
                   const before = queue.length;
-                  for (const link of sitemapLinks(map.body, domain)) enqueue(link, 1);
+                  const links = sitemapLinks(map.body, domain, options.profileName);
+                  for (const link of links) enqueue(link, 1);
+                  if (options.profileName && links.length && matchesProfilePath(decodeURIComponent(new URL(links[0]).pathname), options.profileName)) {
+                    const preferred = queue.findIndex(item => item.url === links[0]);
+                    if (preferred > 0) queue.unshift(...queue.splice(preferred, 1));
+                  }
                   if (queue.length > before) limitations.add("The company sitemap suggested pages. Only checked pages count as evidence.");
                 }
               } catch { /* Optional sitemap failure leaves the normal queue intact. */ }

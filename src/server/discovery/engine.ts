@@ -40,7 +40,7 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
   const profiles = input.publicProfiles ? Promise.all((["GitHub", "GitLab"] as const).map(provider =>
     searchProfiles(provider, input.fullName, domain, signal, dependencies?.profileFetch))) : undefined;
   const report = await crawlPublicSite(domain, signal, {
-    crawl4ai: dependencies?.crawl4ai,
+    profileName: input.fullName, crawl4ai: dependencies?.crawl4ai,
     allowEmptyReport: !!profiles || !!snippets, pageLimit: 5, depthLimit: 2, transport: dependencies?.transport, now,
     visit: page => {
       const extracted = extractPublicContacts(page.body, page.url, input.fullName, domain, page.blocks);

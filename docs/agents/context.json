@@ -176,8 +176,8 @@
       "page": "/account",
       "component": "src/components/account-settings.tsx",
       "reference": "Adapted the user-supplied shadcn account-settings block sections using existing Base UI/Nova primitives",
-      "name": "Better Auth updateUser; trimmed 1–120 characters; persisted and reflected in header",
-      "password": "Better Auth changePassword; current password required; matching 8–128 character new password; other sessions revoked; current session retained",
+      "name": "Better Auth updateUser; trimmed 1\u2013120 characters; persisted and reflected in header",
+      "password": "Better Auth changePassword; current password required; matching 8\u2013128 character new password; other sessions revoked; current session retained",
       "email": "Read-only; email-change verification not configured",
       "checks": "pnpm test:account:local and existing local auth/header/discovery flow passed on localhost:3000; TypeScript, targeted ESLint and isolated production build passed; desktop/mobile both-theme reflow checked and screenshots reviewed",
       "data": "Only uniquely named temporary test accounts were changed and removed; no real-user password was changed"
@@ -310,11 +310,12 @@
     "sorting": "Twelve CSS 3D letters lift, receive stamps and sort with scroll into three interactive Three.js piles. Keyboard skip, reverse scroll and reduced motion tested in local Chromium at 1280 and 390px. Physical devices pending.",
     "route": "/",
     "type": "Public paper-envelope hero when finder is enabled",
-    "cta": "Open email finder → /email-finder",
+    "cta": "Open email finder \u2192 /email-finder",
     "finder": "Separate existing page; login and feature gates remain enforced",
     "postAuth": "/email-finder remains default after signup/login",
     "reference": "User-supplied Floo Mail screenshot; original KnockMail implementation with existing Three.js artwork",
     "checks": "pnpm test:home:local passed eight theme/viewport combinations, three actual WebGL canvases, keyboard anchor, protected entry and disabled-WebGL fallback; existing local auth/header/discovery smoke passed",
     "scope": "Local only; waitlist/maintenance gates preserved"
-  }
+  },
+  "finderSitemap": "Email Finder now checks a scoped sitemap without Python when no preferred homepage profile link exists. Exact full-name paths get priority within five attempts. Only HTML evidence can qualify a sitemap candidate. 121 default tests passed plus the optional Crawl4AI test separately. Typecheck and lint passed. Next evaluate on authorized examples. Live recall remains unmeasured."
 }

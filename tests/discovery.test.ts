@@ -59,7 +59,7 @@ function fixtureTransport(pages: Record<string, string>, robots = "") {
     await options.beforeRequest?.(url);
     calls.push(url.pathname);
     return { url: url.href, status: url.pathname === "/robots.txt" || pages[url.pathname] ? 200 : 404,
-      contentType: url.pathname === "/robots.txt" ? "text/plain" : "text/html", body: url.pathname === "/robots.txt" ? robots : pages[url.pathname] ?? "" };
+      contentType: url.pathname === "/robots.txt" ? "text/plain" : url.pathname.endsWith(".xml") ? "application/xml" : "text/html", body: url.pathname === "/robots.txt" ? robots : pages[url.pathname] ?? "" };
   };
   return { transport, calls };
 }
@@ -135,6 +135,29 @@ describe("bounded discovery engine", () => {
     expect(result.profiles?.[1]).toMatchObject({ matched: 1, checked: 3 });
     expect(result.results.flatMap(item => item.evidence.map(e => e.url))).toContain("https://gitlab.com/alex3");
   });
+  it("prioritizes an exact staff slug deep in a sitemap without Python or sending a name query", async () => {
+    const fixture = fixtureTransport({
+      "/": Array.from({ length: 6 }, (_, i) => '<a href="/team-' + i + '">Team</a>').join(""),
+      "/sitemap.xml": "<urlset>" + Array.from({ length: 12 }, (_, i) =>
+        "<url><loc>https://example.org/staff/other-" + i + "</loc></url>").join("") +
+        "<url><loc>https://example.org/staff/alex-morgan</loc></url></urlset>",
+      "/staff/alex-morgan": profile,
+    });
+    const result = await runDiscovery(person, AbortSignal.timeout(5000), { transport: fixture.transport, mx: async () => "present" });
+    expect(fixture.calls.slice(0, 4)).toEqual(["/robots.txt", "/", "/sitemap.xml", "/staff/alex-morgan"]);
+    expect(result.results[0].evidence.map(item => item.url)).toEqual(["https://example.org/staff/alex-morgan"]);
+    expect(result.coverage?.attemptedPages).toBe(5);
+  });
+  it("requires page evidence even when a sitemap path matches the full name", async () => {
+    const fixture = fixtureTransport({
+      "/": "<p>Home</p>",
+      "/sitemap.xml": "<urlset><url><loc>https://example.org/staff/alex-morgan</loc></url></urlset>",
+      "/staff/alex-morgan": "<p>Other Person other@example.org</p>",
+    });
+    const result = await runDiscovery(person, AbortSignal.timeout(5000), { transport: fixture.transport });
+    expect(fixture.calls).toContain("/staff/alex-morgan");
+    expect(result.results).toEqual([]);
+  });
   it("checks mail records for the actual email domain", async () => {
     const fixture = fixtureTransport({ "/": "<p>Alex Morgan alex@mail.example.org</p>" });
     const mx = vi.fn(async () => "missing" as const);
@@ -160,7 +183,7 @@ describe("bounded discovery engine", () => {
     const result = await runDiscovery(person, AbortSignal.timeout(5000), { transport: fixture.transport });
     expect(result).toMatchObject({ status: "not_found", results: [] });
     expect(result.sourcesChecked).toHaveLength(5);
-    expect(fixture.calls).toHaveLength(6);
+    expect(fixture.calls).toHaveLength(7);
     expect(result.limitations.some(item => item.includes("five-page"))).toBe(true);
   });
   it("honors cancellation before crawling", async () => {
