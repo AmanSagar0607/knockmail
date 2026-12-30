@@ -229,3 +229,7 @@ Email Finder now checks a scoped sitemap without Python when no preferred homepa
 Finder follows at most one scoped child sitemap with staff priority and robots checks. A live lookup remained inconclusive with restricted pages and no qualifying profile. Tested product-map exclusion, child map selection and robots denial. 125 tests including Crawl4AI, typecheck and lint passed. Next evaluate additional authorized sites.
 
 Landing typography keeps Geist with readable tracking and measured body text. Thinner 3D paper layers and finer grain improve stationery proportions. Lint and compiled build passed. Chromium reflow checked at 320,390,768,1366 using reduced motion. Physical mobile review pending.
+
+Full-page Crawl4AI processing added with sanitized HTML, paragraph boundaries and evidence engine attribution. Ten-company rerun without HasData returned three matches, all standard extraction; six access failures and one no-match. Larger page cap follow-up pending. TypeScript, lint and 11 extraction tests passed before cap adjustment. No coverage improvement attributed to Crawl4AI yet.
+
+Hero desktop composition matches the supplied image with inset grey second line, left description and actions, and right question link. Mobile keeps stacked content. Compiled layout preview reviewed at 1518px.

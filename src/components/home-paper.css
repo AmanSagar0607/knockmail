@@ -194,3 +194,24 @@ body:has(.paper-home) .site-header { position:relative; }
   .paper-home .home-actions { gap:14px; }
   .paper-home .home-how-link { font-size:12px; }
 }
+
+/* Desktop composition supplied by the user. */
+@media(min-width:1000px) {
+  .paper-home .home-hero { padding-top:clamp(26px,3.2vw,48px); }
+  .paper-home .home-hero h1 { font-size:clamp(64px,7.45vw,112px); line-height:1.04; letter-spacing:-.064em; text-wrap:initial; }
+  .paper-home .home-hero h1 span:last-child { padding-left:0; text-align:right; margin-top:10px; }
+  .paper-home .home-introduction { margin-top:clamp(-74px,-5.2vw,-52px); min-height:132px; align-items:flex-end; }
+  .paper-home .home-introduction > div > p { max-width:29vw; font-size:clamp(14px,1.25vw,18px); line-height:1.55; }
+  .paper-home .home-actions { margin-top:24px; }
+  .paper-home .home-overline p { top:clamp(48px,5vw,74px); }
+  .paper-home .home-side-note { margin-bottom:0; }
+}
+
+@media(min-width:1000px) {
+  .paper-home .home-hero.page-container { width:calc(100% - 9.7vw); max-width:1370px; }
+  .paper-home .home-introduction > div > p { max-width:calc(100vw - 810px); }
+}
+@media(min-width:1000px) and (max-width:1250px) {
+  .paper-home .home-hero h1 { font-size:7.1vw; }
+  .paper-home .home-introduction > div > p { max-width:29vw; font-size:14px; }
+}
