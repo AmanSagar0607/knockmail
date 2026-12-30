@@ -41,9 +41,9 @@ it("uses scoped sitemap entries without treating XML as evidence", async () => {
 });
 
 it.runIf(process.env.TEST_CRAWL4AI === "true")("renders real Markdown with original sources and hidden-content exclusions", async () => {
-  const pages = { "/": "<p>Alex Morgan <span>alex</span><span>@</span><b>example.org</b></p>" +
+  const pages = { "/": '<template id="B:1"></template><div hidden id="S:1"><h3>Alex Morgan</h3><p>alex@example.org</p></div><script>$RC("B:1","S:1")</script>' +
     "<p hidden>Alex Morgan <span>hidden</span>@example.org</p><p>Alex Morgan <span>bad</span>@other.org</p>" +
-    "<div>Sam Hill <span>sam</span>@example.org</div>" };
+    "<h3>Sam Hill</h3><div>Sam Hill <span>sam</span>@example.org</div>" };
   const result = await runDiscovery({ fullName: "Alex Morgan", domain: "example.org" }, AbortSignal.timeout(18000),
     { transport: fixture(pages).transport, crawl4ai: true, mx: async () => "present" });
   expect(result.results.map(item => item.email)).toEqual(["alex@example.org"]);
@@ -54,6 +54,20 @@ it.runIf(process.env.TEST_CRAWL4AI === "true")("renders real Markdown with origi
 }, 30000);
 
 describe("domain evidence extraction", () => {
+  it("retains priority for previously discovered contact pages", async () => {
+    const { transport } = fixture({ "/": "home", "/team": "team", "/contact": "contact", "/people": "people" });
+    const seen: string[] = [];
+    await crawlPublicSite("example.org", AbortSignal.timeout(5000), {
+      pageLimit: 3, depthLimit: 2, transport,
+      visit: page => {
+        const path = new URL(page.url).pathname;
+        seen.push(path);
+        return { links: (path === "/" ? ["/team", "/contact"] : path === "/team" ? ["/people"] : [])
+          .map(value => "https://example.org" + value) };
+      },
+    });
+    expect(seen).toEqual(["/", "/team", "/contact"]);
+  });
   it("includes published footer/role addresses and multiple addresses without attributing identities", () => {
     const html = '<footer>Contact <a href="mailto:Support%40Example.ORG">Support team</a> <p>alex@example.org</p></footer><article>sam@example.org pat@example.org</article>';
     const result = extract(html);

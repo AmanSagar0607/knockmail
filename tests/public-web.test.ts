@@ -63,7 +63,7 @@ describe("public network boundary", () => {
     expect(mocks.calls).toHaveLength(1);
   });
   it("rejects oversized and compressed responses and bounds redirects and requests", async () => {
-    for (const spec of [{ status: 200, body: "x".repeat(384 * 1024 + 1) }, { status: 200, headers: { "content-encoding": "gzip" } }]) {
+    for (const spec of [{ status: 200, body: "x".repeat(1024 * 1024 + 1) }, { status: 200, headers: { "content-encoding": "gzip" } }]) {
       mocks.responses.push(spec);
       await expect(createPublicTransport("example.org")(new URL("https://example.org/"), options())).rejects.toMatchObject({ code: spec.body ? "too_large" : "unsupported" });
     }

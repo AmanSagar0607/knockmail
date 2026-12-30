@@ -58,7 +58,7 @@ export async function findProfessionalEmail(raw: unknown, context: Context, depe
 
 async function withQuota<T>(context: Context, domain: string | undefined, run: (signal: AbortSignal) => Promise<T>) {
   if (active >= 2) throw new HttpError(503, "Other searches are running. Please try again shortly.");
-  const signal = AbortSignal.any([context.signal ?? new AbortController().signal, AbortSignal.timeout(20_000)]);
+  const signal = AbortSignal.any([context.signal ?? new AbortController().signal, AbortSignal.timeout(35_000)]);
   signal.throwIfAborted();
   const store = openWaitlist(context.config.databasePath);
   try { store.consumeDiscoveryQuota(domain, context.userId, Date.now(), context.caller); }

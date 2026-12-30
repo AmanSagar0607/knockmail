@@ -30,7 +30,7 @@ The finder and domain search now share src/server/network/public-site.ts for rob
 | Link depth | 2 |
 | HTTP requests including robots/redirects | 12 |
 | Redirects per resource | 2 |
-| Response body | 384 KiB, identity encoding only |
+| Response body | 1 MiB, identity encoding only |
 | Individual request including DNS | 4 seconds |
 | Entire service search | 20 seconds |
 | Returned addresses | 25 |

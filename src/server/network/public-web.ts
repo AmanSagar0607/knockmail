@@ -72,7 +72,7 @@ function pinnedGet(url: URL, address: { address: string; family: number }, signa
         response.destroy();
         return;
       }
-      const maximum = 384 * 1024;
+      const maximum = 1024 * 1024;
       let bytes = 0;
       const chunks: Buffer[] = [];
       response.on("data", (chunk: Buffer) => {
@@ -100,7 +100,7 @@ export function createPublicTransport(domain: string): PublicTransport {
       assertPublicUrl(url, domain);
       await beforeRequest?.(url);
       if (++requests > 12) throw new PublicWebError("budget");
-      const bounded = AbortSignal.any([signal, AbortSignal.timeout(4000)]);
+      const bounded = AbortSignal.any([signal, AbortSignal.timeout(8000)]);
       const addresses = await validatedAddresses(url.hostname, bounded);
       const response = await pinnedGet(url, addresses[0], bounded);
       if (![301, 302, 303, 307, 308].includes(response.status)) return response;

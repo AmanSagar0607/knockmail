@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { join } from "node:path";
 import { z } from "zod";
 
-export type MarkdownBlock = { html: string; visible: string };
+export type MarkdownBlock = { html: string; visible: string; fullPage?: boolean };
 
 // One bounded local process per search. Pass no account, API or database credentials.
 export async function renderBlocks(blocks: MarkdownBlock[], signal: AbortSignal) {
@@ -10,8 +10,8 @@ export async function renderBlocks(blocks: MarkdownBlock[], signal: AbortSignal)
   for (const key of ["PATH", "SystemRoot", "TEMP", "TMP", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA"]) {
     if (process.env[key]) env[key] = process.env[key];
   }
-  const input = JSON.stringify(blocks.map(block => block.html));
-  if (Buffer.byteLength(input) > 512000) throw new Error("Markdown input too large");
+  const input = JSON.stringify(blocks.map(block => block.fullPage ? { html: block.html } : block.html));
+  if (Buffer.byteLength(input) > 6000000) throw new Error("Markdown input too large");
   signal.throwIfAborted();
   const output = await new Promise<string>((resolve, reject) => {
     const child = execFile(process.platform === "win32" ? "python" : "python3",
@@ -21,9 +21,9 @@ export async function renderBlocks(blocks: MarkdownBlock[], signal: AbortSignal)
     child.stdin?.on("error", () => child.kill());
     child.stdin?.end(input);
   });
-  const lines = z.array(z.string().max(1000)).length(blocks.length).parse(JSON.parse(output));
+  const lines = z.array(z.string().max(60000)).length(blocks.length).parse(JSON.parse(output));
   // Conversion must preserve visible text. Never let Markdown create an address.
-  return lines.map((line, i) => line === blocks[i].visible ? line : "");
+  return lines.map((line, i) => blocks[i].fullPage || line === blocks[i].visible ? line : "");
 }
 
 function slug(value: string) {

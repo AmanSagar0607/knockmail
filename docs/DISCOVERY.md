@@ -54,12 +54,12 @@ Pattern inference, automatic email delivery, a developer API and MCP are unavail
 | --- | --- |
 | Scheme and port | HTTPS, 443 |
 | Destination hosts | Confirmed domain and its www host |
-| Search duration | 20 seconds, plus bounded request-body reading |
+| Search duration | 35 seconds, plus bounded request-body reading; client deadline 38 seconds |
 | Individual network request | 4 seconds including DNS |
 | Public content pages | 5 |
 | Total HTTP requests | 12 including robots and redirects |
 | Redirects | 2 per fetched resource |
-| Response body | 384 KiB |
+| Response body | 1 MiB; per-resource network deadline 8 seconds |
 | Response encoding | Identity only. Compressed responses are rejected |
 | Headers | 16 KiB |
 | Name/address candidates | At most 200 examined per page |

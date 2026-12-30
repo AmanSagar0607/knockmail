@@ -3,7 +3,7 @@ import { selectStaffMap, matchesProfilePath, renderBlocks, sitemapLinks, type Ma
 import { HttpError } from "../http";
 import { assertPublicUrl, CRAWLER_AGENT, createPublicTransport, PublicWebError, type PublicTransport } from "./public-web";
 
-export type SitePage = { url: string; body: string; observedAt: string; blocks?: MarkdownBlock[] };
+export type SitePage = { url: string; body: string; observedAt: string; blocks?: MarkdownBlock[]; engine?: "crawl4ai" };
 export async function crawlPublicSite(domain: string, signal: AbortSignal, options: {
   pageLimit: number; depthLimit: number;
   crawl4ai?: boolean; profileName?: string;
@@ -48,6 +48,7 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
   };
   const queue = [{ url: `https://${domain}/`, depth: 0 }];
   const scheduled = new Set(queue.map(item => item.url));
+  const discovered = new Set<string>();
   const enqueue = (candidate: string, depth: number) => {
     if (depth > depthLimit || queue.length >= 32) return;
     try {
@@ -79,14 +80,25 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
           sourcesChecked.push({ url: page.url, observedAt });
           const blocks: MarkdownBlock[] | undefined = options.crawl4ai ? [] : undefined;
           const extracted = options.visit({ url: page.url, body: page.body, observedAt, blocks });
+          if (options.crawl4ai && pending.filter(item => item.block.fullPage).length < 5 && Buffer.byteLength(page.body) <= 1048576) {
+            pending.push({ block: { html: page.body, visible: "", fullPage: true }, url: page.url, observedAt });
+          }
           for (const block of blocks ?? []) {
             if (pending.length < 100) pending.push({ block, url: page.url, observedAt });
           }
           if (current.depth < depthLimit) {
-            for (const link of extracted.links.slice(0, 12)) enqueue(link, current.depth + 1);
+            for (const link of extracted.links.slice(0, 12)) {
+              discovered.add(link);
+              enqueue(link, current.depth + 1);
+            }
             const priority = queue.findIndex(item => item.url === extracted.preferred);
             if (priority > 0) queue.unshift(...queue.splice(priority, 1));
-            if (!mapped && current.depth === 0 && (options.profileName ? !extracted.preferred : options.crawl4ai && queue.length < pageLimit - 1)) {
+            queue.sort((a, b) => {
+              const rank = (value: string) => discovered.has(value) && /\/(?:meet-the-team|team|contact\/?|contact-us\/?|people)\/?$/i.test(new URL(value).pathname) ? 0 : 1;
+              return rank(a.url) - rank(b.url);
+            });
+            const hasContactPage = queue.some(item => discovered.has(item.url) && /\/(?:meet-the-team|team|contact|contact-us|people)\/?$/i.test(new URL(item.url).pathname));
+            if (!mapped && current.depth === 0 && !hasContactPage && (options.profileName ? !extracted.preferred : options.crawl4ai && queue.length < pageLimit - 1)) {
               mapped = true;
               try {
                 const declared = robots.get(homeOrigin)?.getSitemaps() ?? [];
@@ -142,10 +154,13 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
       for (const [index, line] of lines.entries()) {
         if (!line) continue;
         const { url, observedAt } = pending[index];
-        const safe = line.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-        options.visit({ url, observedAt, body: "<p>" + safe + "</p>" });
+        const paragraphs = [...line.split(/\n\s*\n/), ...line.split(/\n(?=#{1,6} )/)].filter(part => part.length <= 700);
+        for (const paragraph of paragraphs) {
+          const safe = paragraph.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+          options.visit({ url, observedAt, engine: "crawl4ai", body: "<p>" + safe + "</p>" });
+        }
       }
-      limitations.add("Crawl4AI checked contact text split across inline formatting on the listed pages.");
+      limitations.add("Crawl4AI processed eligible page content. Evidence identifies any additional matches.");
     } catch {
       failed = true;
       limitations.add("Local Markdown extraction was unavailable. Standard page results are included.");

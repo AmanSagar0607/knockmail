@@ -207,7 +207,7 @@ describe("bounded discovery engine", () => {
   it("honors robots restrictions and does not disguise failed searches as no-result", async () => {
     const fixture = fixtureTransport({ "/": profile }, "User-agent: *\nDisallow: /");
     await expect(runDiscovery(person, AbortSignal.timeout(5000), { transport: fixture.transport })).rejects.toMatchObject({ status: 503 });
-    expect(fixture.calls).toEqual(["/robots.txt"]);
+    expect(fixture.calls).toEqual(["/robots.txt", "/robots.txt"]);
     await expect(runDiscovery(person, AbortSignal.timeout(5000), { transport: async () => { throw new PublicWebError("unavailable"); } })).rejects.toMatchObject({ status: 503 });
   });
   it("returns a genuine empty result and caps page coverage", async () => {

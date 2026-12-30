@@ -41,12 +41,12 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
     searchProfiles(provider, input.fullName, domain, signal, dependencies?.profileFetch))) : undefined;
   const report = await crawlPublicSite(domain, signal, {
     profileName: input.fullName, crawl4ai: dependencies?.crawl4ai,
-    allowEmptyReport: !!profiles || !!snippets, pageLimit: 5, depthLimit: 2, transport: dependencies?.transport, now,
+    fallbackOnFailure: true, allowEmptyReport: !!profiles || !!snippets, pageLimit: 5, depthLimit: 2, transport: dependencies?.transport, now,
     visit: page => {
       const extracted = extractPublicContacts(page.body, page.url, input.fullName, domain, page.blocks);
       for (const { email, excerpt } of extracted.contacts) {
         const result = results.get(email) ?? { email, evidence: [] };
-        if (!result.evidence.some(item => item.url === page.url)) result.evidence.push({ url: page.url, observedAt: page.observedAt, excerpt });
+        if (!result.evidence.some(item => item.url === page.url)) result.evidence.push({ url: page.url, observedAt: page.observedAt, excerpt, ...(page.engine ? { engine: page.engine } : {}) });
         results.set(email, result);
       }
       return { links: extracted.links, preferred: extracted.preferred };

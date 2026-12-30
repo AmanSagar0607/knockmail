@@ -69,7 +69,7 @@ export function EmailFinder({ hasDataEnabled = false, companyEnabled = false, ve
           const response = await fetch("/api/email-finder", {
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ fullName, ...(hasData && domain ? { hasData: true } : {}), ...(publicProfiles ? { publicProfiles } : {}), ...(mode === "company" ? { companyName, ...(domain ? { domain } : {}) } : { domain }) }),
-            signal: AbortSignal.any([active.signal, AbortSignal.timeout(23_000)]),
+            signal: AbortSignal.any([active.signal, AbortSignal.timeout(38_000)]),
           });
           const body = await response.json();
           if (!response.ok) setError({ message: body.message ?? "The search could not be completed. Please try again.", field: body.field });
@@ -127,10 +127,10 @@ export function EmailFinder({ hasDataEnabled = false, companyEnabled = false, ve
 
     <section className="finder-results" aria-labelledby="finder-results-heading" aria-busy={pending}>
       <div className="finder-results-header"><h2 id="finder-results-heading">Discovery results</h2><span>Public sources</span></div>
-      <p role="status" aria-live="polite" className="sr-only">{pending ? "Searching public company pages. This can take up to 20 seconds." : result?.status === "found" ? `${result.results.length} candidate ${result.results.length === 1 ? "address" : "addresses"} found. Mailboxes have not been checked.` : result?.status === "not_found" ? emptyTitle : needsDomain ? "Confirm the company's official domain to continue." : ""}</p>
+      <p role="status" aria-live="polite" className="sr-only">{pending ? "Searching public company pages. This can take up to 35 seconds." : result?.status === "found" ? `${result.results.length} candidate ${result.results.length === 1 ? "address" : "addresses"} found. Mailboxes have not been checked.` : result?.status === "not_found" ? emptyTitle : needsDomain ? "Confirm the company's official domain to continue." : ""}</p>
       {pending ? <div className="finder-empty">
         <span className="finder-state-icon"><LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" /></span>
-        <h3>Checking public company pages</h3><p>Looking for the person’s name alongside a published address. This can take up to 20 seconds.</p>
+        <h3>Checking public company pages</h3><p>Looking for the person’s name alongside a published address. This can take up to 35 seconds.</p>
       </div> : !result ? <div className="finder-empty">
         <span className="finder-state-icon"><SearchIcon aria-hidden="true" /></span><h3>A source for every introduction.</h3>
         <p>Find published contact information and review the evidence before you reach out.</p>

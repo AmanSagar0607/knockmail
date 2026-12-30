@@ -95,7 +95,7 @@ function extractContacts(html: string, pageUrl: string, fullName: string | null,
       const headings = headingCount(current);
       if (value.length <= 700 && headings <= 1 && emails.size === 1 && emails.has(email) &&
         (` ${canonical(value)} `).includes(` ${canonical(fullName!)} `)) return value.slice(0, 240);
-      if (headings || boundary.has(current.tagName) || /(?:^|[\s_-])(?:person|member|profile|card)(?:$|[\s_-])/.test(attr(current, "class") ?? "")) break;
+      if (headings > 1 || boundary.has(current.tagName) || (headings === 1 && /(?:^|[\s_-])(?:person|member|profile|card)(?:$|[\s_-])/.test(attr(current, "class") ?? ""))) break;
     }
     return domainSearch ? email : undefined;
   };
