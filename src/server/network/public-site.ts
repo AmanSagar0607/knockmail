@@ -1,5 +1,5 @@
 import robotsParser from "robots-parser";
-import { matchesProfilePath, renderBlocks, sitemapLinks, type MarkdownBlock } from "./crawl4ai";
+import { selectStaffMap, matchesProfilePath, renderBlocks, sitemapLinks, type MarkdownBlock } from "./crawl4ai";
 import { HttpError } from "../http";
 import { assertPublicUrl, CRAWLER_AGENT, createPublicTransport, PublicWebError, type PublicTransport } from "./public-web";
 
@@ -96,9 +96,17 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
                   sitemap.pathname = entry.slice(homeOrigin.length);
                   break;
                 }
-                const map = await transport(sitemap, { signal, beforeRequest: permitted });
-                assertPublicUrl(new URL(map.url), domain);
-                if (map.status === 200 && /^(application\/xml|text\/xml|text\/plain)/.test(map.contentType)) {
+                const readMap = async (url: URL) => {
+                  const map = await transport(url, { signal, beforeRequest: permitted });
+                  assertPublicUrl(new URL(map.url), domain);
+                  return map.status === 200 && /^(application\/xml|text\/xml|text\/plain)(?:;|$)/.test(map.contentType) ? map : undefined;
+                };
+                let map = await readMap(sitemap);
+                if (map && options.profileName) {
+                  const child = selectStaffMap(map.body, new URL(map.url));
+                  if (child) map = await readMap(child);
+                }
+                if (map) {
                   const before = queue.length;
                   const links = sitemapLinks(map.body, domain, options.profileName);
                   for (const link of links) enqueue(link, 1);

@@ -158,6 +158,38 @@ describe("bounded discovery engine", () => {
     expect(fixture.calls).toContain("/staff/alex-morgan");
     expect(result.results).toEqual([]);
   });
+  it("prefers one scoped staff sitemap and checks only its published HTML for evidence", async () => {
+    const fixture = fixtureTransport({
+      "/": "Home",
+      "/sitemap.xml": "<sitemapindex>" + ["https://other.org/team-sitemap.xml", "https://example.org/about/sitemap.xml",
+        "https://example.org/admin/team-sitemap.xml", "https://example.org/team-sitemap.xml?token=x",
+        "https://example.org/people-sitemap.xml"].map(url => "<sitemap><loc>" + url + "</loc></sitemap>").join("") + "</sitemapindex>",
+      "/people-sitemap.xml": "<urlset><url><loc>https://example.org/profiles/alex-morgan</loc></url></urlset>",
+      "/profiles/alex-morgan": profile,
+    });
+    const result = await runDiscovery(person, AbortSignal.timeout(5000), { transport: fixture.transport, mx: async () => "present" });
+    expect(fixture.calls.filter(path => path.endsWith(".xml"))).toEqual(["/sitemap.xml", "/people-sitemap.xml"]);
+    expect(result.results[0].evidence.map(source => source.url)).toEqual(["https://example.org/profiles/alex-morgan"]);
+  });
+  it("does not spend the crawl budget on a product onboarding sitemap", async () => {
+    const fixture = fixtureTransport({
+      "/": "Home",
+      "/sitemap.xml": "<sitemapindex><sitemap><loc>https://example.org/partners/about/sitemap.xml</loc></sitemap></sitemapindex>",
+      "/team": profile,
+    });
+    const result = await runDiscovery(person, AbortSignal.timeout(5000), { transport: fixture.transport, mx: async () => "present" });
+    expect(fixture.calls).not.toContain("/partners/about/sitemap.xml");
+    expect(result.status).toBe("found");
+  });
+  it("respects robots exclusions on child maps", async () => {
+    const fixture = fixtureTransport({
+      "/": "Home",
+      "/sitemap.xml": "<sitemapindex><sitemap><loc>https://example.org/team-sitemap.xml</loc></sitemap></sitemapindex>",
+    }, "User-agent: *\nDisallow: /team-sitemap.xml");
+    const result = await runDiscovery(person, AbortSignal.timeout(5000), { transport: fixture.transport });
+    expect(fixture.calls).not.toContain("/team-sitemap.xml");
+    expect(result.results).toEqual([]);
+  });
   it("checks mail records for the actual email domain", async () => {
     const fixture = fixtureTransport({ "/": "<p>Alex Morgan alex@mail.example.org</p>" });
     const mx = vi.fn(async () => "missing" as const);

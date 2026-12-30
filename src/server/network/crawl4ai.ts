@@ -48,7 +48,7 @@ export function sitemapLinks(xml: string, domain: string, fullName?: string) {
           ![domain, "www." + domain].includes(url.hostname)) continue;
       const path = decodeURIComponent(url.pathname);
       if (/login|logout|sign.?in|delete|remove|unsubscribe|\/admin/i.test(path)) continue;
-      if (/(?:^|[\/_-])(?:team|people|staff|leadership|directory|about|contact|careers|press|faculty)(?:[\/_.-]|$)/i.test(path)) {
+      if (/(?:^|[\/_-])(?:team|people|staff|leadership|directory|authors|profiles|about|contact|careers|press|faculty)(?:[\/_.-]|$)/i.test(path)) {
         const exact = matchesProfilePath(path, name);
         const group = exact ? profiles : links;
         if (group.length < 8 && !group.includes(url.href)) group.push(url.href);
@@ -57,4 +57,23 @@ export function sitemapLinks(xml: string, domain: string, fullName?: string) {
     } catch { /* Ignore invalid sitemap entries. */ }
   }
   return [...profiles, ...links].slice(0, 8);
+}
+
+// Select one promising child. Indexes are never recursively expanded.
+export function selectStaffMap(xml: string, parent: URL) {
+  if (!/<sitemapindex(?:\s|>)/i.test(xml) || /<!DOCTYPE/i.test(xml)) return;
+  let fallback: URL | undefined;
+  for (const entry of xml.matchAll(/<loc>\s*([^<\s]{1,2048})\s*<\/loc>/gi)) {
+    try {
+      const url = new URL(entry[1]);
+      if (url.origin !== parent.origin || url.href === parent.href || url.username || url.password ||
+          url.search || url.hash || !/^\/[-a-z0-9_/]*sitemap[-a-z0-9_]*\.xml$/i.test(url.pathname) ||
+          /login|logout|sign.?in|delete|remove|unsubscribe|admin/i.test(url.pathname)) continue;
+      const parts = url.pathname.toLowerCase().split(/[\/_.-]/);
+      if (parts.some(part => ["staff", "team", "people", "faculty", "authors", "leadership", "directory", "profiles"].includes(part))) return url;
+      // Product-specific about maps often lead to onboarding pages.
+      if (/^\/(?:about|contact|press|company)[/_-]sitemap(?:[-_]\d+)?\.xml$/i.test(url.pathname)) fallback ??= url;
+    } catch { /* Malformed entries are ignored. */ }
+  }
+  return fallback;
 }

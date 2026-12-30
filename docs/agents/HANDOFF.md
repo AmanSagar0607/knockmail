@@ -223,3 +223,7 @@ Local Chromium checks passed at 1280 and 390px for scroll progress, postmarks, r
 ## Finder sitemap ranking
 
 Email Finder now checks a scoped sitemap without Python when no preferred homepage profile link exists. Exact full-name paths get priority within five attempts. Only HTML evidence can qualify a sitemap candidate. 121 default tests passed plus the optional Crawl4AI test separately. Typecheck and lint passed. Next evaluate on authorized examples. Live recall remains unmeasured.
+
+## Sitemap indexes
+
+Finder follows at most one scoped child sitemap with staff priority and robots checks. A live lookup remained inconclusive with restricted pages and no qualifying profile. Tested product-map exclusion, child map selection and robots denial. 125 tests including Crawl4AI, typecheck and lint passed. Next evaluate additional authorized sites.

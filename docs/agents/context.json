@@ -317,5 +317,6 @@
     "checks": "pnpm test:home:local passed eight theme/viewport combinations, three actual WebGL canvases, keyboard anchor, protected entry and disabled-WebGL fallback; existing local auth/header/discovery smoke passed",
     "scope": "Local only; waitlist/maintenance gates preserved"
   },
-  "finderSitemap": "Email Finder now checks a scoped sitemap without Python when no preferred homepage profile link exists. Exact full-name paths get priority within five attempts. Only HTML evidence can qualify a sitemap candidate. 121 default tests passed plus the optional Crawl4AI test separately. Typecheck and lint passed. Next evaluate on authorized examples. Live recall remains unmeasured."
+  "finderSitemap": "Email Finder now checks a scoped sitemap without Python when no preferred homepage profile link exists. Exact full-name paths get priority within five attempts. Only HTML evidence can qualify a sitemap candidate. 121 default tests passed plus the optional Crawl4AI test separately. Typecheck and lint passed. Next evaluate on authorized examples. Live recall remains unmeasured.",
+  "finderIndex": "Finder follows at most one scoped child sitemap with staff priority and robots checks. A live lookup remained inconclusive with restricted pages and no qualifying profile. Tested product-map exclusion, child map selection and robots denial. 125 tests including Crawl4AI, typecheck and lint passed. Next evaluate additional authorized sites."
 }
