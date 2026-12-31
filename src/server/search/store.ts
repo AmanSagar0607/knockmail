@@ -60,12 +60,12 @@ export class SearchIndexStore {
       }
     });
   }
-  private upsert(records: SearchEntity[]) {
+  private upsert(records: SearchEntity[], insertOnly = false) {
     let indexed = 0, suppressed = 0;
     for (const raw of records) {
       const entity = searchEntitySchema.parse(raw);
       if (this.db.prepare("SELECT 1 FROM search_suppressions WHERE id=?").get(entity.id)) { suppressed++; continue; }
-      this.db.prepare("DELETE FROM search_fts WHERE entity_id=?").run(entity.id);
+      if (!insertOnly) this.db.prepare("DELETE FROM search_fts WHERE entity_id=?").run(entity.id);
       const observed = Date.parse(entity.source.observedAt);
       this.db.prepare("INSERT INTO search_entities VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET kind=excluded.kind,name=excluded.name,document=excluded.document,observed=excluded.observed,expires=excluded.expires")
         .run(entity.id, entity.kind, entity.name, JSON.stringify(entity), observed, observed + 30 * 86_400_000);
@@ -75,6 +75,19 @@ export class SearchIndexStore {
     }
     if (indexed) this.bump();
     return { indexed, suppressed };
+  }
+  checkpoint(key: string) {
+    return Number(this.db.prepare("SELECT value FROM search_meta WHERE key=?").get("dump:"+key)?.value ?? 0);
+  }
+  commitDump(key: string, start: number, end: number, records: SearchEntity[]) {
+    return this.transaction(() => {
+      if (this.checkpoint(key) !== start) throw new Error("Concurrent import detected.");
+      const exists = this.db.prepare("SELECT 1 FROM search_entities WHERE id=?");
+      const fresh = [...new Map(records.map(item => [item.id, item])).values()].filter(item => !exists.get(item.id));
+      const counts = this.upsert(fresh, true);
+      this.db.prepare("INSERT OR REPLACE INTO search_meta VALUES(?,?)").run("dump:"+key, String(end));
+      return { ...counts, duplicates: records.length - fresh.length };
+    });
   }
   importRecords(records: SearchEntity[]) { return this.transaction(() => this.upsert(records)); }
   suppress(id: string) {

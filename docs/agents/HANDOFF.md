@@ -1,5 +1,9 @@
 # Coding-agent handoff
 
+Operator-only TrueMemory free search and resumable Wikidata JSONL ingestion added. Native API stays local. Live DuckDuckGo returned 202. SearXNG passed with a fixture only. Synthetic 10k import took 598 ms. Next validate a reviewed real snapshot and live self-hosted search. See [operator instructions](../SEARCH_BACKEND.md).
+
+Changed search CLI, store, Wikidata projection, dump and TrueMemory modules, Python bridge, benchmark, package scripts, environment example and search source tests. Typecheck and lint passed. Full suite 209 passed, two skipped.
+
 ## Current priority: real indexed search backend
 
 The user requested a root-level living document for three independent people/company search proposals, then explicitly said to start the real backend instead of more UI. `document.md` preserves all three supplied briefs as reference material, distinguishes unverified commercial claims from implementation, and records the current bounded backend versus planned advanced search. Read `docs/SEARCH_BACKEND.md` before related changes.

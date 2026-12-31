@@ -24,6 +24,8 @@
     "search:enqueue": "node --env-file-if-exists=.env scripts/search-index.mjs enqueue",
     "search:worker": "node --env-file-if-exists=.env scripts/search-index.mjs worker",
     "search:status": "node --env-file-if-exists=.env scripts/search-index.mjs status",
+    "search:research": "node --env-file-if-exists=.env scripts/search-index.mjs research",
+    "search:import": "node --env-file-if-exists=.env scripts/search-index.mjs import",
     "search:query": "node --env-file-if-exists=.env scripts/search-index.mjs search",
     "search:suppress": "node --env-file-if-exists=.env scripts/search-index.mjs suppress",
     "test:search:live": "node scripts/check-search-backend.mjs --live"

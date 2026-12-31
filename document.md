@@ -1,5 +1,9 @@
 # KnockMail independent search: living project document
 
+Operator-only TrueMemory free search and resumable Wikidata JSONL ingestion added. Native API stays local. Live DuckDuckGo returned 202. SearXNG passed with a fixture only. Synthetic 10k import took 598 ms. Next validate a reviewed real snapshot and live self-hosted search. See [operator instructions](docs/SEARCH_BACKEND.md).
+
+Changed search CLI, store, Wikidata projection, dump and TrueMemory modules, Python bridge, benchmark, package scripts, environment example and search source tests. Typecheck and lint passed. Full suite 209 passed, two skipped.
+
 Status: **first real backend slice implemented and tested locally**. Updated 2026-12-31. See [backend operation and evidence](docs/SEARCH_BACKEND.md). Advanced search and its UI remain planned.
 
 This root-level document is the project-wide record requested by the user. It consolidates three supplied proposals for an independent people and company search engine. Future implementation changes must update its status, decisions, measured checks and next step. Existing product truth remains in [handoff](docs/agents/HANDOFF.md), [architecture](docs/ARCHITECTURE.md) and [requirements](docs/PRD.md).

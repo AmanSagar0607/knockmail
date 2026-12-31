@@ -1,5 +1,9 @@
 # Architecture
 
+Operator-only TrueMemory free search and resumable Wikidata JSONL ingestion added. Native API stays local. Live DuckDuckGo returned 202. SearXNG passed with a fixture only. Synthetic 10k import took 598 ms. Next validate a reviewed real snapshot and live self-hosted search. See [operator instructions](SEARCH_BACKEND.md).
+
+Changed search CLI, store, Wikidata projection, dump and TrueMemory modules, Python bridge, benchmark, package scripts, environment example and search source tests. Typecheck and lint passed. Full suite 209 passed, two skipped.
+
 Phase 00 and the first bounded discovery increment are implemented as a TypeScript modular monolith in the existing Next.js app. src/server/config-schema.ts and config.ts own validated policy. waitlist/schema.ts and store.ts own signup, settings and persistent quotas. http.ts bounds input. Discovery uses discovery/service.ts for release, identity and quota policy, discovery/engine.ts for orchestration, discovery/extract.ts for public evidence and network/public-web.ts for bounded HTTPS. The finder UI and its internal route use these services. REST/MCP adapters remain proposed. See [discovery](DISCOVERY.md).
 
 ```mermaid

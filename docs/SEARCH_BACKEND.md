@@ -127,3 +127,27 @@ Unit tests cover persistence, filters, source identity, strict schemas, cursor b
 5. Add suggestions/facets, a documented filter grammar and optional model interpretation only after baseline quality is measured.
 
 The search UI remains future integration. The user's latest instruction prioritizes backend work; no new people-search UI was added.
+## TrueMemory research and offline Wikidata import
+
+The operator CLI requires the same eligible release and enabled search feature as ingestion. Native API search remains local. These commands do not enable a public API or background web queries.
+
+### Optional web research
+
+Set TRUEMEMORY_ROOT in the ignored environment to a trusted [TrueMemory checkout](https://github.com/amansagarlabs/TrueMemory/tree/9283f32639e9b7481c57fb89d69f13c5ac265dd1). The bridge checks the normalized SHA-256 of backend/services/search_router.py before execution. Use Python 3.11+ with httpx and beautifulsoup4 available under isolated mode.
+
+    npm run search:research -- company Microsoft
+
+This prints local matches first, then sends only the query text via the pinned router to DuckDuckGo HTML. Set TRUEMEMORY_SEARXNG_URL to a trusted local instance such as http://127.0.0.1:8080 to select SearXNG instead. Configure that instance for free providers only. External engines may retain queries. Use only approved public terms. There is one provider call, five hits maximum, a nine-second process deadline and a 128 KiB stdout cap. The upstream Python client buffers responses. Do not expose this operator tool as a public endpoint.
+
+Results are untrusted links and snippets. KnockMail does not follow them, infer employment, save them to the corpus or treat them as email evidence. Indexed suppressions do not filter external links. No Tavily, Brave, model or paid fallback runs. A live Microsoft query found one local record but DuckDuckGo returned HTTP 202. The actual Python router passed a loopback SearXNG fixture check. Live SearXNG remains untested.
+
+### Reviewed local snapshots
+
+    npm run search:import -- ./data/reviewed.jsonl 1000 8388608
+    node scripts/benchmark-search-import.mjs
+
+Supply an immutable, uncompressed, operator-reviewed Wikidata CC0 slice with one complete raw entity per UTF-8 line. Standalone array brackets and trailing commas are accepted. Preserve the real snapshot timestamp as file mtime. The operator must verify provenance and freshness before import. Never pass arbitrary web results or personal CSV files. No download occurs.
+
+Arguments bound rows and input bytes per invocation. Each line must fit 4 MiB. Repeat the command to resume at the last committed byte for that path, size, inode and modification time. Ctrl+C stops the stream. Batches of 50 commit records and offsets together. Counters are per run. Existing IDs are skipped, including older indexed versions. Use a new snapshot for refresh after expiry. Input limits do not cap SQLite disk use. This first pass does not resolve cross-row role or employer labels. Use the online queue for richer records. Compressed dumps, refresh scheduling, storage quotas and broader provider management remain open.
+
+On local Windows Node 26.15.1, isolated fresh SQLite files, single process, synthetic minimal company rows, import only excluding fixture generation and count checks, 1,000 took 88 ms and 10,000 took 598 ms in one run. Both counts matched. Skipping FTS deletion for confirmed inserts reduced the 10,000 run from 10.28 s. Real dump throughput and larger scales remain unmeasured.

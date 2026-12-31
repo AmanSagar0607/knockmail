@@ -6,7 +6,7 @@ import { searchEntitySchema, type SearchEntity, type SearchSourceAdapter } from 
 // nationality, residence, images, identifiers and arbitrary biographical text.
 const organizationTypes = new Set(["Q4830453", "Q783794", "Q6881511", "Q891723", "Q167037", "Q43229", "Q163740", "Q2085381", "Q1058914", "Q507619"]);
 type Claim = { rank?: string; mainsnak?: { datavalue?: { value?: unknown } }; qualifiers?: Record<string, { datavalue?: { value?: unknown } }[]> };
-type Entity = { id?: string; missing?: string; labels?: Record<string, { value?: string }>; modified?: string; claims?: Record<string, Claim[]> };
+export type Entity = { id?: string; missing?: string; labels?: Record<string, { value?: string }>; modified?: string; claims?: Record<string, Claim[]> };
 export class WikidataSourceError extends Error { constructor(public retryAfter = 60, public code = "source_unavailable") { super("Wikidata is unavailable."); } }
 const usable = (entity: Entity, property: string) => (entity.claims?.[property] ?? []).filter(claim => claim.rank !== "deprecated" && claim.mainsnak?.datavalue);
 function itemId(value: unknown) { return value && typeof value === "object" && "id" in value && /^Q[1-9]\d*$/.test(String(value.id)) ? String(value.id) : undefined; }
@@ -62,8 +62,12 @@ export class WikidataAdapter implements SearchSourceAdapter {
       const labels = await this.read(extra, "labels", signal);
       for (const ref of extra) if (labels[ref]?.id === ref) entities[ref] = labels[ref];
     }
+    return projectWikidata(requested, entities, signal, new Date().toISOString());
+  }
+}
+
+export function projectWikidata(requested: string[], entities: Record<string, Entity>, signal: AbortSignal, observedAt: string) {
     const records: SearchEntity[] = [], skipped: { id: string; reason: string }[] = [];
-    const observedAt = new Date().toISOString();
     for (const id of requested) {
       signal.throwIfAborted();
       const entity = entities[id], name = label(entity);
@@ -102,6 +106,5 @@ export class WikidataAdapter implements SearchSourceAdapter {
       if (parsed.success) records.push(parsed.data); else skipped.push({ id, reason: "Source fields failed the canonical schema." });
     }
     return { records, skipped };
-  }
 }
 export async function pacedSourceWait(milliseconds: number, signal: AbortSignal) { if (milliseconds > 0) await delay(milliseconds, undefined, { signal }); }
