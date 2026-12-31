@@ -11,11 +11,18 @@ export class WikidataSourceError extends Error { constructor(public retryAfter =
 const usable = (entity: Entity, property: string) => (entity.claims?.[property] ?? []).filter(claim => claim.rank !== "deprecated" && claim.mainsnak?.datavalue);
 function itemId(value: unknown) { return value && typeof value === "object" && "id" in value && /^Q[1-9]\d*$/.test(String(value.id)) ? String(value.id) : undefined; }
 function ids(entity: Entity, property: string) { return usable(entity, property).flatMap(claim => { const id = itemId(claim.mainsnak?.datavalue?.value); return id ? [id] : []; }); }
+export function professionalReferenceIds(entity: Entity) { return [...new Set([...ids(entity, "P106").slice(0, 10), ...ids(entity, "P108").slice(0, 10)])]; }
 function qualifier(claim: Claim, property: string) {
   const value = claim.qualifiers?.[property]?.[0]?.datavalue?.value;
   return value && typeof value === "object" && "time" in value && typeof value.time === "string" ? value.time.slice(0, 50) : undefined;
 }
 function label(entity?: Entity) { const value = entity?.labels?.en?.value; return typeof value === "string" ? value.trim().slice(0, 250) : undefined; }
+
+// Snapshot rows do not contain labels for referenced items. Do not replace a
+// richer indexed person when any current professional reference is unresolved.
+export function hasUnresolvedProfessionalLabels(entity: Entity, entities: Record<string, Entity> = {}) {
+  return ids(entity, "P31").includes("Q5") && [...ids(entity, "P106").slice(0, 10), ...ids(entity, "P108").slice(0, 10)].some(id => !label(entities[id]));
+}
 
 export class WikidataAdapter implements SearchSourceAdapter {
   readonly id = "wikidata" as const;

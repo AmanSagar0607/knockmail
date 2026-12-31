@@ -1,8 +1,10 @@
 # KnockMail independent search: living project document
 
-Operator-only TrueMemory free search and resumable Wikidata JSONL ingestion added. Native API stays local. Live DuckDuckGo returned 202. SearXNG passed with a fixture only. Synthetic 10k import took 598 ms. Next validate a reviewed real snapshot and live self-hosted search. See [operator instructions](docs/SEARCH_BACKEND.md).
+100k real benchmark: statement reuse added for importer label lookup and per-batch writes. Official 2026-12-29 Wikidata 1.5 GiB compressed prefix, 633,307 reduced real rows. Fresh isolated SQLite imported 62,474 records from first 200,000 rows in 56.51 s including label scan, then 49,147 from the next 200,000 in 19.31 s with labels reused and zero label bytes scanned. Total 111,621 entities, 106,487 people and 5,134 organizations. Resolved roles 11,713, employers 2,161, company domains 3,862. Search timings, limitations and procedure are in docs/SEARCH_BACKEND.md. See [benchmark and operation](docs/SEARCH_BACKEND.md).
 
-Changed search CLI, store, Wikidata projection, dump and TrueMemory modules, Python bridge, benchmark, package scripts, environment example and search source tests. Typecheck and lint passed. Full suite 209 passed, two skipped.
+Label scans now checkpoint into the search database and are reused for the same immutable snapshot. A fresh isolated real Wikidata prefix indexed 17,059 entities from 50,718 rows; the resumed run scanned zero label bytes. Cache entries expire after 30 days. See [search backend](docs/SEARCH_BACKEND.md).
+
+Live SearXNG returned web links through the TrueMemory CLI in a temporary local Docker test. The test container was removed.
 
 Status: **first real backend slice implemented and tested locally**. Updated 2026-12-31. See [backend operation and evidence](docs/SEARCH_BACKEND.md). Advanced search and its UI remain planned.
 

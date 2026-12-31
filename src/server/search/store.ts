@@ -1,4 +1,4 @@
-import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { DatabaseSync, type SQLInputValue, type StatementSync } from "node:sqlite";
 import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -11,6 +11,8 @@ export class IndexRateLimitError extends Error { constructor(public retryAfter: 
 
 export class SearchIndexStore {
   private db: DatabaseSync;
+  private labelLookup: StatementSync;
+  private entityLookup: StatementSync;
   constructor(path: string, private now: () => number = Date.now) {
     if (path !== ":memory:") mkdirSync(dirname(resolve(path)), { recursive: true, mode: 0o700 });
     this.db = new DatabaseSync(path, { timeout: 2000 });
@@ -27,8 +29,12 @@ export class SearchIndexStore {
       CREATE INDEX IF NOT EXISTS search_job_queue ON search_jobs(state,available,lease);
       CREATE TABLE IF NOT EXISTS search_rate(key TEXT PRIMARY KEY,count INTEGER NOT NULL,expires INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS search_source_pacing(source TEXT PRIMARY KEY,next_at INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS search_dump_label_progress(snapshot TEXT PRIMARY KEY, offset INTEGER NOT NULL, complete INTEGER NOT NULL, expires INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS search_dump_labels(snapshot TEXT NOT NULL, id TEXT NOT NULL, label TEXT NOT NULL, PRIMARY KEY(snapshot,id));
     `);
     this.db.prepare("INSERT OR IGNORE INTO search_meta VALUES('salt',?)").run(randomBytes(32).toString("hex"));
+    this.labelLookup = this.db.prepare("SELECT label FROM search_dump_labels WHERE snapshot=? AND id=?");
+    this.entityLookup = this.db.prepare("SELECT 1 FROM search_entities WHERE id=?");
     this.sweep();
   }
   private sweep() {
@@ -38,6 +44,8 @@ export class SearchIndexStore {
       if (Number(this.db.prepare("DELETE FROM search_entities WHERE expires<=?").run(now).changes)) this.bump();
       this.db.prepare("DELETE FROM search_jobs WHERE state IN ('complete','failed','canceled') AND updated<?").run(now - 7 * 86_400_000);
       this.db.prepare("DELETE FROM search_rate WHERE expires<=?").run(now);
+      this.db.prepare("DELETE FROM search_dump_labels WHERE snapshot IN (SELECT snapshot FROM search_dump_label_progress WHERE expires<=?)").run(now);
+      this.db.prepare("DELETE FROM search_dump_label_progress WHERE expires<=?").run(now);
     });
   }
   close() { this.db.close(); }
@@ -62,14 +70,18 @@ export class SearchIndexStore {
   }
   private upsert(records: SearchEntity[], insertOnly = false) {
     let indexed = 0, suppressed = 0;
+    const suppressedLookup = this.db.prepare("SELECT 1 FROM search_suppressions WHERE id=?");
+    const deleteFts = insertOnly ? undefined : this.db.prepare("DELETE FROM search_fts WHERE entity_id=?");
+    const saveEntity = this.db.prepare("INSERT INTO search_entities VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET kind=excluded.kind,name=excluded.name,document=excluded.document,observed=excluded.observed,expires=excluded.expires");
+    const saveFts = this.db.prepare("INSERT INTO search_fts(entity_id,name,headline,roles,companies,domains) VALUES(?,?,?,?,?,?)");
     for (const raw of records) {
       const entity = searchEntitySchema.parse(raw);
-      if (this.db.prepare("SELECT 1 FROM search_suppressions WHERE id=?").get(entity.id)) { suppressed++; continue; }
-      if (!insertOnly) this.db.prepare("DELETE FROM search_fts WHERE entity_id=?").run(entity.id);
+      if (suppressedLookup.get(entity.id)) { suppressed++; continue; }
+      deleteFts?.run(entity.id);
       const observed = Date.parse(entity.source.observedAt);
-      this.db.prepare("INSERT INTO search_entities VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET kind=excluded.kind,name=excluded.name,document=excluded.document,observed=excluded.observed,expires=excluded.expires")
+      saveEntity
         .run(entity.id, entity.kind, entity.name, JSON.stringify(entity), observed, observed + 30 * 86_400_000);
-      this.db.prepare("INSERT INTO search_fts(entity_id,name,headline,roles,companies,domains) VALUES(?,?,?,?,?,?)")
+      saveFts
         .run(entity.id, entity.name, entity.headline, entity.roles.join(" "), entity.employments.filter(item => !item.end).map(item => item.companyName).join(" "), entity.domains.join(" "));
       indexed++;
     }
@@ -79,14 +91,39 @@ export class SearchIndexStore {
   checkpoint(key: string) {
     return Number(this.db.prepare("SELECT value FROM search_meta WHERE key=?").get("dump:"+key)?.value ?? 0);
   }
+  hasEntity(id: string) { return !!this.entityLookup.get(id); }
+  labelProgress(snapshot: string) {
+    const row = this.db.prepare("SELECT offset, complete FROM search_dump_label_progress WHERE snapshot=?").get(snapshot);
+    return { offset: Number(row?.offset ?? 0), complete: Number(row?.complete ?? 0) === 1 };
+  }
+  label(snapshot: string, id: string) {
+    const row = this.labelLookup.get(snapshot, id);
+    return typeof row?.label === "string" ? row.label : undefined;
+  }
+  commitLabels(snapshot: string, start: number, end: number, complete: boolean, labels: [string, string][], expires: number) {
+    return this.transaction(() => {
+      const progress = this.labelProgress(snapshot);
+      if (progress.offset !== start || progress.complete) throw new Error("Concurrent label indexing detected.");
+      const insert = this.db.prepare("INSERT OR REPLACE INTO search_dump_labels SELECT ?,?,? WHERE NOT EXISTS (SELECT 1 FROM search_suppressions WHERE id=?)");
+      for (const [id, label] of labels) insert.run(snapshot, id, label, `wikidata:${id}`);
+      this.db.prepare("INSERT INTO search_dump_label_progress VALUES(?,?,?,?) ON CONFLICT(snapshot) DO UPDATE SET offset=excluded.offset, complete=excluded.complete, expires=excluded.expires").run(snapshot, end, Number(complete), expires);
+    });
+  }
   commitDump(key: string, start: number, end: number, records: SearchEntity[]) {
     return this.transaction(() => {
       if (this.checkpoint(key) !== start) throw new Error("Concurrent import detected.");
-      const exists = this.db.prepare("SELECT 1 FROM search_entities WHERE id=?");
-      const fresh = [...new Map(records.map(item => [item.id, item])).values()].filter(item => !exists.get(item.id));
-      const counts = this.upsert(fresh, true);
+      const exists = this.db.prepare("SELECT observed FROM search_entities WHERE id=?");
+      const unique = [...new Map(records.map(item => [item.id, item])).values()];
+      const fresh: SearchEntity[] = [], updates: SearchEntity[] = [];
+      for (const item of unique) {
+        const previous = exists.get(item.id);
+        if (!previous) fresh.push(item);
+        else if (Date.parse(item.source.observedAt) > Number(previous.observed)) updates.push(item);
+      }
+      const inserted = this.upsert(fresh, true), updated = this.upsert(updates);
       this.db.prepare("INSERT OR REPLACE INTO search_meta VALUES(?,?)").run("dump:"+key, String(end));
-      return { ...counts, duplicates: records.length - fresh.length };
+      return { indexed: inserted.indexed + updated.indexed, suppressed: inserted.suppressed + updated.suppressed,
+        duplicates: records.length - fresh.length - updates.length };
     });
   }
   importRecords(records: SearchEntity[]) { return this.transaction(() => this.upsert(records)); }
@@ -94,6 +131,7 @@ export class SearchIndexStore {
     entityId.parse(id);
     return this.transaction(() => {
       this.db.prepare("INSERT OR IGNORE INTO search_suppressions VALUES(?,?)").run(id, this.now());
+      this.db.prepare("DELETE FROM search_dump_labels WHERE id=?").run(id.slice("wikidata:".length));
       this.db.prepare("DELETE FROM search_fts WHERE entity_id=?").run(id);
       const removed = Number(this.db.prepare("DELETE FROM search_entities WHERE id=?").run(id).changes);
       this.bump(); return { removed, suppressed: true };

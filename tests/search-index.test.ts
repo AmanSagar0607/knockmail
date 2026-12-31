@@ -18,6 +18,39 @@ function person(id = "Q900001", name = "Fixture Morgan"): SearchEntity {
 }
 function company(): SearchEntity { return { ...person("Q900011", "Fixture Company"), kind: "company", headline: "", roles: [], domains: ["fixture.example"], employments: [] }; }
 const query = (q: string, extra = {}) => searchInputSchema.parse({ q, ...extra });
+
+it("expires persisted snapshot labels with their source snapshot", () => {
+  const path = database();
+  let store = new SearchIndexStore(path, () => now);
+  store.commitLabels("snapshot", 0, 1, true, [["Q80", "Fixture label"], ["Q81", "Another label"]], now + 1000);
+  expect(store.label("snapshot", "Q80")).toBe("Fixture label");
+  store.suppress("wikidata:Q80");
+  expect(store.label("snapshot", "Q80")).toBeUndefined();
+  store.commitLabels("another", 0, 1, true, [["Q80", "Fixture label"]], now + 1000);
+  expect(store.label("another", "Q80")).toBeUndefined();
+  store.close();
+  store = new SearchIndexStore(path, () => now + 1001);
+  try {
+    expect(store.label("snapshot", "Q81")).toBeUndefined();
+    expect(store.labelProgress("snapshot")).toEqual({ offset: 0, complete: false });
+  } finally { store.close(); }
+});
+
+it("refreshes only newer snapshot records and keeps suppressed entities removed", () => {
+  const store = new SearchIndexStore(":memory:", () => now);
+  try {
+    const old = person();
+    store.commitDump("old", 0, 1, [old]);
+    const newer = { ...old, name: "Updated Fixture", source: { ...old.source, observedAt: new Date(now + 1000).toISOString() } };
+    expect(store.commitDump("new", 0, 1, [newer]).indexed).toBe(1);
+    expect(store.search("person", query("Updated")).total).toBe(1);
+    expect(store.commitDump("stale", 0, 1, [old]).duplicates).toBe(1);
+    expect(store.search("person", query("Updated")).total).toBe(1);
+    store.suppress(old.id);
+    expect(store.commitDump("suppressed", 0, 1, [newer]).suppressed).toBe(1);
+    expect(store.search("person", query("Updated")).total).toBe(0);
+  } finally { store.close(); }
+});
 const folders: string[] = [];
 function database() { const folder = mkdtempSync(join(tmpdir(), "knockmail-index-")); folders.push(folder); return join(folder, "isolated.sqlite"); }
 afterEach(() => { for (const folder of folders.splice(0)) {

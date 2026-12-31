@@ -1,8 +1,10 @@
 # Architecture
 
-Operator-only TrueMemory free search and resumable Wikidata JSONL ingestion added. Native API stays local. Live DuckDuckGo returned 202. SearXNG passed with a fixture only. Synthetic 10k import took 598 ms. Next validate a reviewed real snapshot and live self-hosted search. See [operator instructions](SEARCH_BACKEND.md).
+100k real benchmark: statement reuse added for importer label lookup and per-batch writes. Official 2026-12-29 Wikidata 1.5 GiB compressed prefix, 633,307 reduced real rows. Fresh isolated SQLite imported 62,474 records from first 200,000 rows in 56.51 s including label scan, then 49,147 from the next 200,000 in 19.31 s with labels reused and zero label bytes scanned. Total 111,621 entities, 106,487 people and 5,134 organizations. Resolved roles 11,713, employers 2,161, company domains 3,862. Search timings, limitations and procedure are in docs/SEARCH_BACKEND.md. See [benchmark and operation](SEARCH_BACKEND.md).
 
-Changed search CLI, store, Wikidata projection, dump and TrueMemory modules, Python bridge, benchmark, package scripts, environment example and search source tests. Typecheck and lint passed. Full suite 209 passed, two skipped.
+Label scans now checkpoint into the search database and are reused for the same immutable snapshot. A fresh isolated real Wikidata prefix indexed 17,059 entities from 50,718 rows; the resumed run scanned zero label bytes. Cache entries expire after 30 days. See [search backend](SEARCH_BACKEND.md).
+
+TrueMemory operator research was verified against a local SearXNG instance. Native indexed search remains independent of external providers. See [operator instructions](SEARCH_BACKEND.md).
 
 Phase 00 and the first bounded discovery increment are implemented as a TypeScript modular monolith in the existing Next.js app. src/server/config-schema.ts and config.ts own validated policy. waitlist/schema.ts and store.ts own signup, settings and persistent quotas. http.ts bounds input. Discovery uses discovery/service.ts for release, identity and quota policy, discovery/engine.ts for orchestration, discovery/extract.ts for public evidence and network/public-web.ts for bounded HTTPS. The finder UI and its internal route use these services. REST/MCP adapters remain proposed. See [discovery](DISCOVERY.md).
 
@@ -32,3 +34,10 @@ Proposed result: email, domain, discoveryMethod, evidence[{url, observedAt}], ch
 ## Initial independent professional-search backend
 
 The bounded [indexed backend](SEARCH_BACKEND.md) is implemented in `src/server/search`: canonical professional records, an allowlisted Wikidata adapter, SQLite FTS5 storage, a durable leased worker and persistent suppression. It uses a separate database by default and explicit `FEATURE_PEOPLE_SEARCH` release gating. `/api/search/people` and `/api/search/companies` require existing sessions and same-origin requests; operator ingestion/stats/removal use the existing admin bearer policy. Keyword retrieval is local; searches do not call providers or LLMs. No contact details are projected into this index. This is a small real-data slice of [the living search plan](../document.md), not a completed semantic/natural-language or large-scale engine.
+# Search refresh increment
+
+A persistent SQLite label cache supports cross-row resolution and batch checkpoint recovery across the supplied snapshot.
+
+Snapshot rows with unresolved professional references do not replace existing people. Their existing evidence and timestamp remain intact until label resolution is available.
+
+Snapshot import updates existing entities when the snapshot observation time is newer, with checkpoint and index changes committed together. Suppression still applies. Source revision comparisons and cross-record label resolution remain future work. See [search backend](SEARCH_BACKEND.md).

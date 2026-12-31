@@ -1,5 +1,23 @@
 # Coding-agent handoff
 
+100k real benchmark: full suite 216 passed and 2 skipped, lint, typecheck and docs checks passed. Statement reuse added for importer label lookup and per-batch writes. Official 2026-12-29 Wikidata 1.5 GiB compressed prefix, 633,307 reduced real rows. Fresh isolated SQLite imported 62,474 records from first 200,000 rows in 56.51 s including label scan, then 49,147 from the next 200,000 in 19.31 s with labels reused and zero label bytes scanned. Total 111,621 entities, 106,487 people and 5,134 organizations. Resolved roles 11,713, employers 2,161, company domains 3,862. Search timings, limitations and procedure are in docs/SEARCH_BACKEND.md. See [benchmark and operation](../SEARCH_BACKEND.md).
+
+Label scans now checkpoint into the search database and are reused for the same immutable snapshot. A fresh isolated real Wikidata prefix indexed 17,059 entities from 50,718 rows; the resumed run scanned zero label bytes. Cache entries expire after 30 days. See [search backend](../SEARCH_BACKEND.md).
+
+## Historical checkpoints
+
+The following entries describe earlier states and are retained for context. The current status is recorded above.
+
+Disk-backed snapshot label resolution now handles references across the full supplied file. Final regression passed 213 tests with two skipped, plus lint and typecheck. An isolated official Wikidata prefix test indexed 2,603 eligible entities from 9,128 real rows. The label pass rescans the whole file on every invocation and needs temporary disk space. See [search backend](../SEARCH_BACKEND.md).
+
+Live SearXNG verification succeeded through TrueMemory using a temporary loopback Docker container and a Microsoft query. Returned external links and native Microsoft result. Container removed after test. Docker Desktop was started. The 49-row real dataset test remains much smaller than the 1,000-entity target.
+
+Follow-up: slices up to 16 MiB resolve English labels across rows before import. Existing people remain untouched when a referenced label is missing. 25 targeted tests and typecheck passed. An isolated real Wikidata dump prefix contained 49 complete entities, six eligible indexed people; George Washington was searchable, index time 1.74 ms. Larger datasets and disk-backed label resolution remain outstanding.
+
+Follow-up: snapshot imports skip existing person records when professional references cannot be resolved, preserving their labels and original observation time. New records may still have unresolved labels. Regression tests cover preservation, stale observations and suppression. 24 targeted tests and typecheck passed. A bounded request for 20 real Wikidata entities returned maxlag and no entities, so no larger dataset was imported. Docker Linux engine remains unavailable, preventing local SearXNG verification. No protections were bypassed. Cross-row label resolution and real dataset/live SearXNG tests remain open.
+
+Latest increment: snapshot imports update existing IDs only for newer observation timestamps, atomically with checkpoints. Suppression and stale snapshots are covered by a regression test. Targeted search tests passed 23 cases and typecheck passed. Docker Desktop's Linux engine was unavailable, so live SearXNG remains unverified. No new real dataset was imported. Snapshot refresh can lose resolved labels because dump projection does not resolve cross-row references. Next address that limitation and verify an approved real snapshot and a running SearXNG instance before broader rollout.
+
 Operator-only TrueMemory free search and resumable Wikidata JSONL ingestion added. Native API stays local. Live DuckDuckGo returned 202. SearXNG passed with a fixture only. Synthetic 10k import took 598 ms. Next validate a reviewed real snapshot and live self-hosted search. See [operator instructions](../SEARCH_BACKEND.md).
 
 Changed search CLI, store, Wikidata projection, dump and TrueMemory modules, Python bridge, benchmark, package scripts, environment example and search source tests. Typecheck and lint passed. Full suite 209 passed, two skipped.
