@@ -22,7 +22,7 @@ export type DiscoveryResponse = {
   tinyFish?: { checked: number; matched: number; requests?: number; issue?: string };
   hasData?: { checked: number; matched: number; issue?: string };
   profiles?: { provider: string; checked: number; matched: number; skipped?: Record<string, number>; issue?: string; status: string }[];
-  coverage?: { skippedPages?: Record<string, number>; checkedPages: number; attemptedPages: number; pageLimit: number; incomplete: boolean };
+  coverage?: { stoppedAfterMatch?: boolean; skippedPages?: Record<string, number>; checkedPages: number; attemptedPages: number; pageLimit: number; incomplete: boolean };
   sourcesChecked: { url: string; observedAt: string }[];
   checkedAt: string;
   limitations: string[];

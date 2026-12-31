@@ -69,3 +69,7 @@ Unit/API tests cover consent, owner isolation, deduplication, TTL/cascades, eras
 The optional Python Crawl4AI runtime still needs separate provisioning in a Node-only deployment. Keep authentication secrets, backend keys, retained databases, backups and benchmark artifacts out of Git. No deployment, new account integration or automatic outreach is part of this architecture implementation.
 
 Additional source evaluation and exact Bluesky limits are documented in [free public sources](research/FREE_PUBLIC_SOURCES.md).
+
+## Optional early completion
+
+`fast:true` cancels only the company-crawl child signal after a qualifying candidate appears. Caller cancellation still cancels the complete operation. Optional provider signals remain parent-scoped and finish normally. Full search quotas/suppression/MX checks still apply. Fast-mode and thorough jobs use distinct fingerprints;older jobs remain thorough. The UI defaults fast mode on,discloses reduced coverage and can opt out. Results use `coverage.stoppedAfterMatch` plus a partial-search limitation;raw page bodies are not cached. No-match crawls keep normal limits.

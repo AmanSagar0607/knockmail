@@ -6,7 +6,7 @@ import { normalizeDomain } from "./schema";
 const payload = z.object({ actors: z.array(z.unknown()), cursor: z.string().optional() });
 const actor = z.object({
   handle: z.string().max(253), displayName: z.string().max(640),
-  description: z.string().max(2560).optional(), labels: z.array(z.unknown()).optional(),
+  description: z.string().max(2560).nullish(), labels: z.array(z.unknown()).optional(),
 });
 
 // One public AppView read. No credentials, posts, account sessions, or user-supplied hosts.
@@ -20,7 +20,7 @@ export async function searchBluesky(name: string, domain: string, parent: AbortS
     const fullName = canonical(name);
     if (!fullName.includes(" ")) throw new Error("Full name required");
     const url = new URL("https://public.api.bsky.app/xrpc/app.bsky.actor.searchActors");
-    url.searchParams.set("q", fullName); url.searchParams.set("limit", "10");
+    url.searchParams.set("q", '"' + fullName + '"'); url.searchParams.set("limit", "10");
     const response = await request(url, { signal, redirect: "error", cache: "no-store", credentials: "omit",
       headers: { Accept: "application/json", "User-Agent": "KnockMail" } });
     if (!response.ok || !response.body) {

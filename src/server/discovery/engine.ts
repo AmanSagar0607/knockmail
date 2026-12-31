@@ -41,6 +41,13 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
     return response;
   }
   const domain = input.domain;
+  const siteController = new AbortController();
+  const siteSignal = AbortSignal.any([signal, siteController.signal]);
+  let publishedCandidate = false;
+  const foundCandidate = () => {
+    publishedCandidate = true;
+    if (input.fast) siteController.abort();
+  };
   const runner = new ProviderRunner(signal, dependencies?.onProgress, dependencies?.providerConcurrency);
   const providers = [
     { enabled: input.hasData, run: dependencies?.snippets, label: "HasData", field: "hasData", provider: "hasdata" },
@@ -48,6 +55,7 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
   ] as const;
   const snippets = providers.filter(source => source.enabled && source.run).map(source => ({
     ...source, pending: runner.run(source.provider, () => source.run!(input.fullName, domain)).then(report => {
+      if (report.matches.length) foundCandidate();
       dependencies?.onPartial?.(report.matches.map(match => ({ email: match.email, evidence: [{ url: match.url, excerpt: match.excerpt, observedAt: now().toISOString(), snippet: true, provider: source.provider, ...(match.thirdParty ? { thirdParty: true } : {}) }] })));
       return report;
     }).catch(() => ({ checked: 0, matches: [], issue: source.label + " is unavailable." })),
@@ -58,9 +66,13 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
       runner.run(provider === "GitHub" ? "github" : "gitlab", () => searchProfiles(provider, input.fullName, domain, signal, dependencies?.profileFetch))) : []),
     ...(input.bluesky ? [runner.run("bluesky", () => searchBluesky(input.fullName, domain, signal, dependencies?.profileFetch))] : []),
   ];
-  const profiles = profileTasks.length ? Promise.all(profileTasks) : undefined;
+  const profiles = profileTasks.length ? Promise.all(profileTasks.map(pending => pending.then(report => {
+    if (report.matches.length) foundCandidate();
+    return report;
+  }))) : undefined;
   dependencies?.onProgress?.({ provider: "website", state: "running" });
-  const report = await crawlPublicSite(domain, signal, {
+  const report = await crawlPublicSite(domain, siteSignal, {
+    stopWhen: input.fast ? () => publishedCandidate : undefined,
     profileName: input.fullName, crawl4ai: dependencies?.crawl4ai,
     fallbackOnFailure: true, allowEmptyReport: !!profiles || snippets.length > 0, pageLimit: 5, depthLimit: 2, transport: dependencies?.transport, now,
     visit: page => {
@@ -71,7 +83,10 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
         if (!result.evidence.some(item => item.url === page.url)) result.evidence.push({ url: page.url, observedAt: page.observedAt, excerpt, ...(sourceEngine ? { engine: sourceEngine } : {}) });
         results.set(email, result);
       }
-      if (extracted.contacts.length) dependencies?.onPartial?.([...results.values()].slice(0, 5));
+      if (extracted.contacts.length) {
+        publishedCandidate = true;
+        dependencies?.onPartial?.([...results.values()].slice(0, 5));
+      }
       return { links: extracted.links, preferred: extracted.preferred };
     },
   });
@@ -116,6 +131,7 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
   }
   response.sourcesChecked = report.sourcesChecked;
   response.coverage = {
+    stoppedAfterMatch: report.stoppedAfterMatch,
     checkedPages: report.sourcesChecked.length, attemptedPages: report.attemptedPages,
     skippedPages: report.skippedPages, pageLimit: report.pageLimit, incomplete: report.incomplete || !!response.hasData?.issue || !!response.tinyFish?.issue || !!response.profiles?.some(source => source.status !== "checked"),
   };

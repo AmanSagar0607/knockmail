@@ -17,6 +17,7 @@ export function normalizeDomain(value: string): string | null {
 export const discoverySchema = z.object({
   remember: z.boolean().optional(),
   retentionHours: z.number().int().min(1).max(168).optional(),
+  fast: z.boolean().optional(),
   bluesky: z.boolean().optional(),
   publicProfiles: z.boolean().optional(),
   hasData: z.boolean().optional(),

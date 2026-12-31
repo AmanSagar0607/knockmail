@@ -15,6 +15,7 @@ it("reads only the public fixed endpoint with no credentials and preserves bio p
   const [url, settings] = request.mock.calls[0];
   expect(new URL(String(url)).origin).toBe("https://public.api.bsky.app");
   expect(new URL(String(url)).searchParams.get("limit")).toBe("10");
+  expect(new URL(String(url)).searchParams.get("q")).toBe('"alex morgan"');
   expect(settings).toMatchObject({ credentials: "omit", redirect: "error", cache: "no-store" });
   expect(settings?.headers).not.toHaveProperty("Authorization");
   expect(request).toHaveBeenCalledTimes(1);
@@ -68,4 +69,10 @@ it("reviews complete bounded biographies without widening HasData snippet limits
   const result = await searchBluesky(person.fullName, person.domain, signal(), async () => Response.json({ actors: [{ ...profile, description }] }));
   expect(result.matches).toHaveLength(1);
   expect(snippetCandidate({ link: "https://example.org/alex", snippet: "Alex Morgan " + description }, "alex morgan", person.domain)).toBeUndefined();
+});
+
+
+it("reports an explicitly null public bio as absent rather than a malformed profile", async () => {
+  const result = await searchBluesky(person.fullName, person.domain, signal(), async () => Response.json({ actors: [{ ...profile, description: null }] }));
+  expect(result).toMatchObject({ matches: [], skipped: { "No public biography": 1 } });
 });

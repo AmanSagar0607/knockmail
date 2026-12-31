@@ -197,7 +197,7 @@ test("Google snippets require selection and show separate evidence", async ({ pa
   await page.getByRole("button", { name: "Find email", exact: true }).click();
   await expect(page.getByText("Search snippet only")).toBeVisible();
   await expect(page.getByText("Mailbox not checked", { exact: true })).toBeVisible();
-  expect(bodies).toEqual([{ fullName: "Alex Morgan", domain: "example.org", hasData: true }]);
+  expect(bodies).toEqual([{ fullName: "Alex Morgan", domain: "example.org", hasData: true, fast: true }]);
   expect(await page.content()).not.toContain("e2e-placeholder");
 });
 
@@ -282,4 +282,23 @@ test("keeps Bluesky separately opt-in and labels public bio evidence", async ({ 
   await page.getByRole("button", { name: "Find email", exact: true }).click();
   await expect(page.getByText("Bluesky public profile biography", { exact: true })).toBeVisible();
   expect(selected).toBe(true);
+});
+
+
+test("fast completion is visible by default and can be disabled for additional evidence", async ({ page }) => {
+  const choices: boolean[] = [];
+  await page.route("**/api/email-finder", route => {
+    choices.push(route.request().postDataJSON().fast);
+    return route.fulfill({ json: found });
+  });
+  await page.goto("/email-finder");
+  const option = page.getByLabel("Stop after the first published candidate");
+  await expect(option).toBeChecked();
+  await fillSearch(page);
+  await page.getByRole("button", { name: "Find email", exact: true }).click();
+  await expect(page.locator(".finder-query")).toBeVisible();
+  await option.uncheck();
+  await page.getByRole("button", { name: "Find email", exact: true }).click();
+  await expect.poll(() => choices.length).toBe(2);
+  expect(choices).toEqual([true, false]);
 });

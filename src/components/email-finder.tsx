@@ -18,6 +18,7 @@ export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, r
   const [partial, setPartial] = useState<PartialDiscoveryContact[]>([]);
   const jobRef = useRef<string | null>(null);
   const [fullName, setFullName] = useState("");
+  const [fast, setFast] = useState(true);
   const [bluesky, setBluesky] = useState(false);
   const [publicProfiles, setPublicProfiles] = useState(false);
   const [hasData, setHasData] = useState(false);
@@ -76,7 +77,7 @@ export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, r
         setVerifying("");
         setResult(undefined); setProgress([]); setPartial([]); jobRef.current = null;
         try {
-          const input = { fullName, ...(remember && persistenceEnabled ? { remember: true, retentionHours } : {}), ...(tinyFish && domain ? { tinyFish: true } : {}), ...(hasData && domain ? { hasData: true } : {}), ...(publicProfiles ? { publicProfiles } : {}), ...(bluesky ? { bluesky: true } : {}), ...(mode === "company" ? { companyName, ...(domain ? { domain } : {}) } : { domain }) };
+          const input = { fullName, fast, ...(remember && persistenceEnabled ? { remember: true, retentionHours } : {}), ...(tinyFish && domain ? { tinyFish: true } : {}), ...(hasData && domain ? { hasData: true } : {}), ...(publicProfiles ? { publicProfiles } : {}), ...(bluesky ? { bluesky: true } : {}), ...(mode === "company" ? { companyName, ...(domain ? { domain } : {}) } : { domain }) };
           const useBackground = background && jobsEnabled && !!domain;
           const response = await fetch(useBackground ? "/api/discovery-jobs" : "/api/email-finder", {
             method: "POST", headers: { "Content-Type": "application/json" },
@@ -122,6 +123,8 @@ export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, r
             <Input ref={domainRef} id="finder-domain" name="domain" value={domain} onChange={event => setDomain(event.target.value)} required maxLength={300} autoCapitalize="none" spellCheck={false} autoComplete="off" placeholder="company.com" aria-invalid={error?.field === "domain"} aria-describedby={error?.field === "domain" ? "finder-error" : "finder-domain-help"} />
             <p id="finder-domain-help" className="finder-help">Use the company’s own website. We check public HTTPS pages on this domain.</p>
           </div>}
+          <label className="finder-help"><input type="checkbox" checked={fast} onChange={event => setFast(event.target.checked)} /> Stop after the first published candidate</label>
+          <p className="finder-help">Faster results with less coverage. Stops the remaining company crawl after a match; uncheck to keep checking for more evidence.</p>
           <label className="finder-help"><input type="checkbox" checked={bluesky} onChange={event => setBluesky(event.target.checked)} /> Include Bluesky public profiles</label>
           <p className="finder-help">Sends the name to Bluesky public search. Only exact-name profiles with an explicit matching company email in their bio qualify. No API key needed.</p>
           <label className="finder-help"><input type="checkbox" checked={publicProfiles} onChange={event => setPublicProfiles(event.target.checked)} /> Include public developer profiles</label>
@@ -172,7 +175,7 @@ export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, r
       </div> : <>
         <p className="finder-query">Results for <strong>{result.query.fullName}</strong> at <strong>{result.query.domain}</strong></p>
         {result.coverage && <p className="finder-help">{result.coverage.incomplete && <strong>Partial search. </strong>}
-          {result.coverage.attemptedPages ? `Checked ${result.coverage.checkedPages} of ${result.coverage.attemptedPages} attempted pages.` : "Company website unavailable."}
+          {result.coverage.attemptedPages ? `Checked ${result.coverage.checkedPages} of ${result.coverage.attemptedPages} attempted pages.` : result.coverage.stoppedAfterMatch ? "Company crawl stopped after a candidate was found." : "Company website unavailable."}
         </p>}
         {Object.entries(result.coverage?.skippedPages ?? {}).map(([reason, count]) =>
           <p key={reason} className="finder-help">{reason} ({count})</p>)}

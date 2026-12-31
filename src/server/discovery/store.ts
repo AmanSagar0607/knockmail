@@ -166,9 +166,9 @@ export class DiscoveryStore {
   }
   enqueue(owner: string, input: unknown, hours: number) {
     this.sweep();
-    const value = input as { fullName?: string; domain?: string; tinyFish?: boolean; hasData?: boolean; publicProfiles?: boolean; bluesky?: boolean };
+    const value = input as { fullName?: string; domain?: string; tinyFish?: boolean; hasData?: boolean; publicProfiles?: boolean; bluesky?: boolean; fast?: boolean };
     const serialized = JSON.stringify(input), fingerprint = this.hash("job:" + owner, JSON.stringify([
-      canonical(value.fullName ?? ""), value.domain?.toLowerCase(), !!value.tinyFish, !!value.hasData, !!value.publicProfiles, !!value.bluesky,
+      canonical(value.fullName ?? ""), value.domain?.toLowerCase(), !!value.tinyFish, !!value.hasData, !!value.publicProfiles, !!value.bluesky, !!value.fast,
     ])), now = this.now();
     return this.transaction(() => {
       const existing = this.db.prepare("SELECT id FROM discovery_jobs WHERE owner=? AND fingerprint=? AND state IN ('queued','running') AND expires>?").get(owner, fingerprint, now) as { id: string } | undefined;

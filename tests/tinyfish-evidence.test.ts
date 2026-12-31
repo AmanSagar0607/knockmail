@@ -118,3 +118,29 @@ it("stops on budget denial and never tries more than two successful empty querie
     .toMatchObject({ requests: 2, checked: 0, matches: [] });
   expect(request).toHaveBeenCalledTimes(2);
 });
+
+
+it("retains author context across truncated LinkedIn posts only with an explicit named contact reference", () => {
+  const row = { link: "https://www.linkedin.com/posts/alexmorgan1_hiring-activity-123", snippet: "Alex Morgan's Post. View profile for Alex Morgan. Alex ... Contact Alex (amorgan@example.org) to join the team." };
+  const options = { publicSites: true, title: "#hiring | Alex Morgan" } as const;
+  expect(snippetCandidate(row, name, domain, options)).toMatchObject({ email: "amorgan@example.org" });
+  expect(snippetCandidate(row, name, domain, options)?.excerpt).toContain(row.snippet);
+  for (const changed of [
+    { ...row, link: "https://www.linkedin.com/posts/samjones_hiring-activity-123" },
+    { ...row, link: "https://directory.org/posts/alexmorgan1_hiring-activity-123" },
+    { ...row, snippet: row.snippet.replace("Contact Alex", "Contact Sam") },
+    { ...row, snippet: "Contact Alex (amorgan@example.org)" },
+    { ...row, snippet: row.snippet.replace("amorgan@example.org", "sjones@example.org") },
+    { ...row, snippet: row.snippet + " Sam Jones sam@example.org" },
+  ]) expect(snippetCandidate(changed, name, domain, options)).toBeUndefined();
+  expect(snippetCandidate(row, name, domain, { ...options, title: "Sam Jones posted this" })).toBeUndefined();
+  expect(snippetCandidate({ ...row, link: "https://example.org/post" }, name, domain)).toBeUndefined();
+});
+
+it("accepts a published truncated surname only with direct adjacent full-name association", () => {
+  const row = { link: "https://www.linkedin.com/posts/sam_hiring", snippet: "... contact our recruiter, Alex Morgansen at amorgan@example.org. Apply today." };
+  expect(snippetCandidate(row, "alex morgansen", domain, publicSites)).toMatchObject({ email: "amorgan@example.org" });
+  for (const text of ["Alex Morgansen is recruiting. Sam Jones at amorgan@example.org", "Alex Morgansen ... at amorgan@example.org", "Alex Morgansen at am@example.org", "Alex Morgansen at amorgax@example.org", "Sam Jones at amorgan@example.org"])
+    expect(snippetCandidate({ ...row, snippet: text }, "alex morgansen", domain, publicSites)).toBeUndefined();
+  expect(snippetCandidate({ ...row, link: "https://example.org/post" }, "alex morgansen", domain)).toBeUndefined();
+});

@@ -8,7 +8,7 @@ import { assertPublicUrl, CRAWLER_AGENT, createPublicTransport, PublicWebError, 
 
 export type SitePage = { url: string; body: string; observedAt: string; blocks?: MarkdownBlock[]; engine?: "crawl4ai" };
 export async function crawlPublicSite(domain: string, signal: AbortSignal, options: {
-  pageLimit: number; depthLimit: number;
+  pageLimit: number; depthLimit: number; stopWhen?: () => boolean;
   crawl4ai?: boolean; profileName?: string;
   visit: (page: SitePage) => { links: string[]; preferred?: string };
   transport?: PublicTransport; now?: () => Date; fallbackOnFailure?: boolean; allowEmptyReport?: boolean;
@@ -89,6 +89,7 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
   const skippedPages: Record<string, number> = {};
   const skipPage = (reason: string) => { skippedPages[reason] = (skippedPages[reason] ?? 0) + 1; };
   while (queue.length && attemptedPages < pageLimit && !signal.aborted) {
+    if (options.stopWhen?.()) break;
     // Leave time for the local worker after useful pages have been fetched.
     if (pending.length && performance.now() - started >= 18000) {
       extractionTimeReserved = true;
@@ -117,6 +118,7 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
           }
           const blocks: MarkdownBlock[] | undefined = options.crawl4ai ? [] : undefined;
           const extracted = options.visit({ url: page.url, body: page.body, observedAt, blocks });
+          if (options.stopWhen?.()) break;
           if (options.crawl4ai && pending.filter(item => item.block.fullPage).length < 5 && Buffer.byteLength(page.body) <= 1048576) {
             pending.push({ block: { html: page.body, visible: "", fullPage: true }, url: page.url, observedAt });
           }
@@ -180,9 +182,9 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
       }
     } catch (error) {
       if (error instanceof PublicWebError && error.reason === "non_public_dns") nonPublicDns = true;
-      if (!successful) skipPage(error instanceof PublicWebError && error.code === "blocked" ? "Access restricted"
+      if (!successful) skipPage(options.stopWhen?.() ? "Stopped after match" : error instanceof PublicWebError && error.code === "blocked" ? "Access restricted"
         : signal.aborted ? "Search stopped" : "Request failed");
-      failed = true;
+      if (!options.stopWhen?.()) failed = true;
       if (error instanceof PublicWebError && error.code === "blocked") limitations.add("Some pages could not be accessed under public-network or robots.txt restrictions.");
       if (error instanceof PublicWebError && error.code === "budget") networkBudgetReached = true;
     }
@@ -192,11 +194,11 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
     }
     if (networkBudgetReached) break;
   }
-  if (signal.aborted && !sourcesChecked.length) throw new HttpError(408, "The search timed out. Try again later.");
-  if (!options.allowEmptyReport && !sourcesChecked.length && failed) throw new HttpError(503, nonPublicDns
+  if (signal.aborted && !sourcesChecked.length && !options.stopWhen?.()) throw new HttpError(408, "The search timed out. Try again later.");
+  if (!options.allowEmptyReport && !sourcesChecked.length && failed && !options.stopWhen?.()) throw new HttpError(503, nonPublicDns
     ? "The company domain resolved to a non-public network address. Public discovery is unavailable."
     : "Public company pages could not be checked. Check the official domain or try again later.");
-  if (pending.length && !signal.aborted) {
+  if (pending.length && !signal.aborted && !options.stopWhen?.()) {
     try {
       const lines = await renderBlocks(pending.map(item => item.block), signal);
       for (const [index, line] of lines.entries()) {
@@ -214,14 +216,18 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
       }
       limitations.add("Crawl4AI processed eligible page content. Evidence identifies any additional matches.");
     } catch {
-      failed = true;
-      limitations.add("Local Markdown extraction was unavailable. Standard page results are included.");
+      if (!options.stopWhen?.()) {
+        failed = true;
+        limitations.add("Local Markdown extraction was unavailable. Standard page results are included.");
+      }
     }
   }
+  const stoppedAfterMatch = !!options.stopWhen?.();
+  if (stoppedAfterMatch) limitations.add("Fast search stopped the company crawl after a published candidate was found. Other pages and additional evidence were not checked.");
   const pageLimitReached = attemptedPages >= pageLimit && queue.length > 0;
   if (extractionTimeReserved) limitations.add("Crawling stopped early to leave time for local extraction. Additional pages may contain contacts.");
-  if (failed || signal.aborted) limitations.add("Some pages were unavailable or could not be checked within the search limits.");
+  if (failed || signal.aborted && !stoppedAfterMatch) limitations.add("Some pages were unavailable or could not be checked within the search limits.");
   if (pageLimitReached) limitations.add(`The ${pageLimit === 5 ? "five" : pageLimit === 8 ? "eight" : pageLimit}-page search limit was reached. Other public pages may contain additional information.`);
   if (networkBudgetReached) limitations.add("The total network-request budget was reached.");
-  return { skippedPages, sourcesChecked, attemptedPages, pageLimit, limitations: [...limitations], incomplete: failed || signal.aborted || pageLimitReached || networkBudgetReached || extractionTimeReserved };
+  return { stoppedAfterMatch, skippedPages, sourcesChecked, attemptedPages, pageLimit, limitations: [...limitations], incomplete: stoppedAfterMatch || failed || signal.aborted || pageLimitReached || networkBudgetReached || extractionTimeReserved };
 }
