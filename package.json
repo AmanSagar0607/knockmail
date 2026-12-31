@@ -20,7 +20,13 @@
     "test:auth:local": "node scripts/check-local-auth.mjs",
     "setup:local": "node scripts/setup-local.mjs",
     "test:account:local": "node scripts/check-local-account.mjs",
-    "test:home:local": "node scripts/check-local-home.mjs"
+    "test:home:local": "node scripts/check-local-home.mjs",
+    "search:enqueue": "node --env-file-if-exists=.env scripts/search-index.mjs enqueue",
+    "search:worker": "node --env-file-if-exists=.env scripts/search-index.mjs worker",
+    "search:status": "node --env-file-if-exists=.env scripts/search-index.mjs status",
+    "search:query": "node --env-file-if-exists=.env scripts/search-index.mjs search",
+    "search:suppress": "node --env-file-if-exists=.env scripts/search-index.mjs suppress",
+    "test:search:live": "node scripts/check-search-backend.mjs --live"
   },
   "engines": {
     "node": ">=24.4.0"

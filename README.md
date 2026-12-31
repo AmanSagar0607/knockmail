@@ -48,3 +48,11 @@ No email is sent automatically. Signup confirmation promises future launch updat
 For coding agents: read [AGENTS.md](AGENTS.md), [handoff](docs/agents/HANDOFF.md), then [context manifest](docs/agents/context.json). [AI/MCP design](docs/AI_MCP.md) distinguishes repository context sharing from future product tools. There is no live MCP connection.
 
 Passing application checks does not complete hosting, privacy review, backup/restore, retention or public-launch duties. See operations before public deployment.
+
+## Project-wide design and search plans
+
+- [Independent people/company search living document](document.md): supplied proposals, future architecture, delivery gates and implementation status; the first bounded keyword backend is implemented; advanced search remains planned.
+- [Design audit and unified UI](DESIGN.md): current layout, token and component decisions.
+- [Brand assets and guidance](docs/design/BRAND.md): original identity, character family and delivery scope.
+
+The [indexed search backend](docs/SEARCH_BACKEND.md) now provides authenticated people/company keyword APIs, a real Wikidata ingestion worker and a separate persistent SQLite FTS5 index. Enable `FEATURE_PEOPLE_SEARCH` to use it; `.env.example` keeps the new source collection opt-in. No new people-search UI is included.

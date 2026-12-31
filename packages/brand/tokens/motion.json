@@ -1,0 +1,6 @@
+{
+  "quickMs": 150,
+  "standardMs": 220,
+  "blinkSeconds": 8,
+  "reducedMotion": "Disable nonessential animation"
+}

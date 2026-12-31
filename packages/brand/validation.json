@@ -1,0 +1,81 @@
+{
+  "svgFilesChecked": 310,
+  "characters": 6,
+  "statesPerCharacter": 17,
+  "contrast": [
+    {
+      "pair": "light text",
+      "ratio": 14.43,
+      "minimum": 4.5
+    },
+    {
+      "pair": "light muted",
+      "ratio": 6.32,
+      "minimum": 4.5
+    },
+    {
+      "pair": "light action",
+      "ratio": 6.1,
+      "minimum": 4.5
+    },
+    {
+      "pair": "light input on canvas",
+      "ratio": 3.29,
+      "minimum": 3
+    },
+    {
+      "pair": "light input on card",
+      "ratio": 3.56,
+      "minimum": 3
+    },
+    {
+      "pair": "light focus on canvas",
+      "ratio": 5.6,
+      "minimum": 3
+    },
+    {
+      "pair": "light focus on card",
+      "ratio": 6.05,
+      "minimum": 3
+    },
+    {
+      "pair": "dark text",
+      "ratio": 15.38,
+      "minimum": 4.5
+    },
+    {
+      "pair": "dark muted",
+      "ratio": 8.18,
+      "minimum": 4.5
+    },
+    {
+      "pair": "dark action",
+      "ratio": 8.4,
+      "minimum": 4.5
+    },
+    {
+      "pair": "dark input on canvas",
+      "ratio": 4.42,
+      "minimum": 3
+    },
+    {
+      "pair": "dark input on card",
+      "ratio": 3.99,
+      "minimum": 3
+    },
+    {
+      "pair": "dark focus on canvas",
+      "ratio": 8.4,
+      "minimum": 3
+    },
+    {
+      "pair": "dark focus on card",
+      "ratio": 7.57,
+      "minimum": 3
+    }
+  ],
+  "limitations": [
+    "Physical devices,formal screen-reader audit andhuman final art approval pending",
+    "Pose sheets are draft vector silhouette studies,not plush manufacturing turnarounds"
+  ]
+}

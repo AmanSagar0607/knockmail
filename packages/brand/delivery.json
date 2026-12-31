@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "source": "docs/design/BRAND.md",
+  "characters": 6,
+  "expressionsPerCharacter": 17,
+  "iconCount": 30,
+  "poseStatus": "draft vector silhouette studies",
+  "nativeRaster": "Direct SVG rasterization at declared output size",
+  "humanApproval": "pending",
+  "sound": "not applicable; intentionally silent",
+  "review": "review.html",
+  "marketing": [
+    {
+      "name": "open-graph",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "name": "linkedin-banner",
+      "width": 1584,
+      "height": 396
+    },
+    {
+      "name": "x-banner",
+      "width": 1500,
+      "height": 500
+    },
+    {
+      "name": "social-square",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "name": "launch-card",
+      "width": 1270,
+      "height": 760
+    }
+  ]
+}

@@ -21,3 +21,7 @@ Acceptance must cover wrong-person matches, ambiguous companies, missing MX, tem
 Agents must receive the same evidence and uncertainty as humans, with server-side permissions, quotas and feature gates. Technical context sharing and contact discovery must have separate scopes. See [AI/MCP](AI_MCP.md).
 
 Feedback should start as an optional category and message, avoiding contact-search contents. Metrics should count genuine events while minimizing retained personal information.
+
+## Initial professional-search backend increment
+
+A backend-only operator-ingested people/company keyword index is now implemented behind `FEATURE_PEOPLE_SEARCH`. Its source is a bounded Wikidata professional-data projection; it has separate persistence, provenance, expiry and suppression. Internal endpoints require a valid session; the public API/MCP remain unavailable. The [backend specification](SEARCH_BACKEND.md) records tested behavior and the [living plan](../document.md) records future work. No new search UI or broad profile-coverage claim is part of this increment.

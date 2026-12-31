@@ -1,0 +1,129 @@
+# Indexed professional search backend — first working slice
+
+Status: implemented and tested locally, backend only. This is a small real-data vertical slice of [the independent-search plan](../document.md), not the complete proposed platform.
+
+## What runs today
+
+- Persistent SQLite FTS5 index for people and company/organization records, separate from auth/contact data.
+- English Wikidata names, explicit occupations, reported employer statements and company website domains. Personal contact details, birth dates, gender, nationality, residence and images are excluded.
+- Source item URLs, property provenance, CC0 licence, collection time, available source modification time and explicit uncertainty.
+- Plain keyword AND search with BM25 relevance, deterministic tie-breaking, exact role/company/domain filters and keyset cursors. Cursor use is rejected after an index-generation change or for a different query/filter set.
+- Operator ingestion queue with active-job deduplication, atomic batch commits, cross-process leases, bounded retry, source pacing, cancellation and suppression.
+- Session-authenticated HTTP search endpoints and token-protected administrative controls. The public API/MCP flag remains unimplemented; these are internal application endpoints.
+
+There is no natural-language interpretation, Boolean language, typo tolerance, semantic retrieval, broad web crawling, similar-profile search, facets or automatic people discovery yet. Existing email-finder providers are unchanged. Queries search only the explicitly ingested corpus.
+
+## Why SQLite first
+
+The repository already uses Node SQLite, and the installed build exposes FTS5. It provides a real inverted index without a new service or dependency installation. The store is isolated behind `SearchIndexStore`; the source contract is `SearchSourceAdapter`. The queue/worker and HTTP boundary are separate modules.
+
+This selects a practical first local backend, not a large-scale engine winner. PostgreSQL/pg_trgm/pgvector, Typesense, Meilisearch, OpenSearch/Lucene, Tantivy and Quickwit remain future comparative evaluation candidates in `document.md`. No distributed-scale claim is made. The existing TypeScript compiler runs standalone worker source through a repository-scoped loader; it is a development dependency that must be present in the full worker checkout. The Next server uses its compiled application code.
+
+## Source policy
+
+The first enabled adapter is Wikidata structured item data, whose structured-data licence is [CC0](https://www.wikidata.org/wiki/Wikidata:Licensing). The adapter uses the [Wikibase Action API](https://www.mediawiki.org/wiki/Wikibase/API), with a descriptive project User-Agent, `maxlag=5`, serial bounded batches and shared pacing. See [MediaWiki API etiquette](https://www.mediawiki.org/wiki/API:Etiquette).
+
+| Property | Initial adapter behavior |
+| --- | --- |
+| Input | One to twenty explicit Q IDs, supplied by the operator |
+| Selection | Direct human type plus occupation/employer, or supported organization/company types |
+| Requests | Initial entities plus at most one referenced-label batch, up to fifty labels |
+| Bounds | Twelve seconds per request; thirty seconds per job; four MB per response; redirects disabled |
+| Pacing | Database-coordinated minimum 1.1 seconds between reserved source request slots; shared source cooldown blocks other jobs without consuming attempts |
+| Errors | No partial batch commit; at most two attempts, delayed at least sixty seconds; source Retry-After honored; excessive delay ends automatic retry |
+| Use | Public professional-data projection only; no contact enrichment or mailbox check |
+| Freshness | Thirty days since collection; expired records excluded and purged on next store access |
+| Removal | Persistent entity-ID suppression, immediate record/full-text deletion, reindex prevention |
+| Jobs | Terminal metadata expires after seven days on access; active queue capped at fifty |
+
+A reported employer without an end date is not proof of current employment. Fields can be missing, inaccurate or outdated. Collection time is not verification time. Direct type checks intentionally miss unsupported subclasses rather than infer entities. Referenced-label resolution is bounded; unresolved fields are omitted. No free-text biography is indexed for people.
+
+The public-source policy and privacy statement are separate from optional saved email-finder results. Global index records persist by design; search queries are not retained. The [privacy notice](../src/app/privacy/page.tsx) describes retention and correction/removal via the operator. An operator must review expansion to other sources before enabling new collection.
+
+## Local operation
+
+Use the existing full checkout and installed dependencies, Node matching the project's engine, and an eligible public/public_beta release. Production retains the existing HTTPS/privacy-contact requirements. Set these server-side values:
+
+```dotenv
+FEATURE_PEOPLE_SEARCH=true
+# Optional. Default is WAITLIST_DB_PATH followed by .search.sqlite
+SEARCH_INDEX_DB_PATH=./data/people-search.sqlite
+```
+
+The local `.env` flag was enabled during implementation; it is ignored by Git. `.env.example` leaves the new feature off until an operator opts in. Auth, contact records and secrets are not copied into the index.
+
+```powershell
+npm run search:enqueue -- Q80 Q34253 Q2283 Q312
+npm run search:worker -- --once
+npm run search:status
+npm run search:query -- person "Tim Berners-Lee"
+npm run search:query -- company Microsoft
+# Continuous worker: run as a separate supervised process
+npm run search:worker
+# Operator removal, persistent across refresh
+npm run search:suppress -- wikidata:Q312
+```
+
+`--once` reports whether a ready job was attempted. Inspect job status for completion/retry. Long-running workers must restart after environment changes; persisted maintenance controls are checked during jobs. Keep a persistent writable volume for the SQLite database and its WAL files. Multiple local processes coordinate through that database; this is not a multi-host distributed storage design. Do not commit the database.
+
+## HTTP contracts
+
+| Endpoint | Contract |
+| --- | --- |
+| `POST /api/search/people` | Existing signed-in session plus matching Origin; keyword person search |
+| `POST /api/search/companies` | Same policy; company/organization search |
+| `GET /api/admin/search-index` | Existing `ADMIN_EXPORT_TOKEN` bearer; counts/job state/source metadata |
+| `GET /api/admin/search-index?job=<uuid>` | Operator-only ingestion status |
+| `POST /api/admin/search-index` | Operator bearer; body `{ "ids": ["Q80"] }`; queues work, returns 202 |
+| `DELETE /api/admin/search-index` | Operator bearer; `{ "action": "suppress", "id": "wikidata:Q80" }` or cancel a job UUID |
+
+Search input:
+
+```json
+{ "q": "computer scientist", "role": "computer scientist", "limit": 10 }
+```
+
+Optional filters are `role`, `company`, `domain`; optional `cursor` must be returned from the same query/filter/limit combination. Filters are exact, normalized matches, not semantic or fuzzy interpretation. Company-employment filtering excludes statements with an end date, while still labelling remaining statements unverified. No SQL or raw FTS operator input is accepted. Limits are one to twenty-five results, two hundred query characters and twelve tokens. Unknown fields are rejected. Responses contain real `total`, `nextCursor`, `generation`, source-bearing records, coverage limits and timing.
+
+Search requires the new flag, eligible release mode, a valid existing session and same-origin request. Limits are sixty requests per user per minute and six hundred per index per minute. Rate keys are HMAC identifiers; raw query terms are not stored in quota rows. Administrative writes additionally reject a conflicting Origin. Maintenance disables searches and ingestion; authorized removal remains possible. All API responses use no-store semantics.
+
+`timing.indexServiceMs` covers index-store initialization, quota and search; `timing.serverMs` additionally covers handler configuration, authentication and body parsing. Neither is a browser rendering metric. The live check separately measures HTTP wall time. HTTP transport/serialization overhead is not attributed to individual network components.
+
+## Verification and measured limits
+
+A real fresh-database run ingested and returned:
+
+| Record | Kind | Source |
+| --- | --- | --- |
+| Tim Berners-Lee | person | [Q80](https://www.wikidata.org/wiki/Q80) |
+| Linus Torvalds | person | [Q34253](https://www.wikidata.org/wiki/Q34253) |
+| Microsoft | company | [Q2283](https://www.wikidata.org/wiki/Q2283) |
+| Apple Inc. | company | [Q312](https://www.wikidata.org/wiki/Q312) |
+
+The first compiled local check ingested four records in 2937ms. Twenty sequential warm person queries measured HTTP p50/p95/p99 9.05/10.72/11.31ms; handler 5.95/7.00/7.07ms; index service 2.84/3.64/3.71ms. Windows, Node26.15.1, Next16.5.3, local HTTP development policy; hardware unspecified. This four-record test is not evidence of performance at ten thousand or a billion records, concurrency, cold startup or production TLS.
+
+That first live check also passed missing-session/admin-token rejection, origin rejection, input/operator validation, maintenance denial, suppression and quota enforcement. It removed the test account and stopped the test server. Its database/report remain ignored under `data/`. Two people and two companies were separately ingested into the local working index after the isolated check; no paid source or LLM was used.
+
+Reproduce after building the isolated compiled target:
+
+```powershell
+$env:KNOCKMAIL_AUTH_E2E='true'
+npm run build
+npm run test:search:live
+```
+
+The check chooses a free local port, creates fresh databases and uses the real free Wikidata API. It never opens the UI, submits email-finder queries, logs in to third-party sites or calls HasData/TinyFish. It intentionally suppresses one entity in its isolated index to verify removal. Do not use this small corpus to advertise broad search coverage.
+
+A later fresh live-check ingestion encountered Wikidata `maxlag`. Its normal delayed retry also received `source_maxlag`, so the job ended after two attempts with no records committed. No limit was bypassed and no paid fallback was called. This later run did not reach its HTTP benchmark stage. The local working four-record index remained available; the running local endpoint returned401 to an anonymous request, as intended. Source failures now carry safe diagnostic codes and a shared cooldown prevents other queued jobs from immediately retrying an overloaded source. Live checks can fail when the upstream source is unavailable; inspect operator job status/failure.json and respect the source delay.
+
+Unit tests cover persistence, filters, source identity, strict schemas, cursor behavior, atomic rollback, expired records, suppression/reindex prevention, quotas, queue deduplication, leases, cancellation, paused jobs, retry bounds and source-field minimization.
+
+## Next backend increments
+
+1. Expand a reviewed real corpus and measure retrieval quality, cold/warm and concurrent latency at declared sizes.
+2. Strengthen multilingual normalization and entity resolution across independently licensed sources; retain ambiguous identities separately.
+3. Add approved deterministic adapters with field-level storage/retention policies, refresh scheduling and source health.
+4. Benchmark alternative engines before selecting a separate service or adding semantic retrieval.
+5. Add suggestions/facets, a documented filter grammar and optional model interpretation only after baseline quality is measured.
+
+The search UI remains future integration. The user's latest instruction prioritizes backend work; no new people-search UI was added.

@@ -128,11 +128,11 @@ test("verifies a selected address without changing published evidence or putting
   expect(page.url()).not.toContain("support");
 });
 
-test("envelope navigation supports pointer and reduced-motion keyboard activation", async ({ page }) => {
+test("tool navigation supports pointer and reduced-motion keyboard activation", async ({ page }) => {
   await page.goto("/domain-search");
   const nav = page.getByRole("navigation", { name: "Email tools" });
   const finder = nav.getByRole("link", { name: "Email finder" });
-  await expect(finder.locator("canvas[data-ready]")).toHaveCount(1);
+  await expect(finder.locator("svg")).toHaveCount(1);
   await finder.hover();
   await finder.click();
   await expect(page).toHaveURL(/\/email-finder$/);

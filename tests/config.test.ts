@@ -22,7 +22,7 @@ describe("release configuration", () => {
     const config = parseConfig({});
     expect(config.mode).toBe("waitlist");
     expect(featureAvailable(config, "WAITLIST")).toBe(true);
-    for (const name of featureNames.filter(name => name !== "WAITLIST" && name !== "EMAIL_FINDER" && name !== "EMAIL_VERIFIER" && name !== "DOMAIN_SEARCH")) {
+    for (const name of featureNames.filter(name => name !== "WAITLIST" && name !== "EMAIL_FINDER" && name !== "EMAIL_VERIFIER" && name !== "DOMAIN_SEARCH" && name !== "PEOPLE_SEARCH")) {
       expect(featureAvailable(parseConfig({ APP_RELEASE_MODE: "public", [`FEATURE_${name}`]: "true", FEATURE_AUTH: "true" }), name)).toBe(false);
     }
   });

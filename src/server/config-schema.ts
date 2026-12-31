@@ -5,7 +5,7 @@ import { normalizeDomain } from "./discovery/schema";
 import { inspectSyntax, publicMailHostname } from "./verification/schema";
 
 export const featureNames = [
-  "WAITLIST", "EMAIL_FINDER", "EMAIL_VERIFIER", "DOMAIN_SEARCH", "COMPANY_SEARCH",
+  "WAITLIST", "EMAIL_FINDER", "EMAIL_VERIFIER", "DOMAIN_SEARCH", "COMPANY_SEARCH", "PEOPLE_SEARCH",
   "BULK_TOOLS", "PUBLIC_API", "AUTH", "WORKSPACE", "OUTREACH", "FEEDBACK", "MCP", "AGENT_CONTEXT",
 ] as const;
 export type Feature = typeof featureNames[number];
@@ -69,9 +69,9 @@ export type AppConfig = ReturnType<typeof parseConfig>;
 export function featureAvailable(config: AppConfig, feature: Feature): boolean {
   if (config.mode === "maintenance" || !config.flags[feature]) return false;
   if (feature === "COMPANY_SEARCH") return featureAvailable(config, "EMAIL_FINDER");
-  if (feature !== "WAITLIST" && feature !== "EMAIL_FINDER" && feature !== "EMAIL_VERIFIER" && feature !== "DOMAIN_SEARCH") return false;
+  if (feature !== "WAITLIST" && feature !== "EMAIL_FINDER" && feature !== "EMAIL_VERIFIER" && feature !== "DOMAIN_SEARCH" && feature !== "PEOPLE_SEARCH") return false;
   if (config.production && (!config.privacyContact || !config.origin.startsWith("https://"))) return false;
-  if (feature === "EMAIL_FINDER" || feature === "EMAIL_VERIFIER" || feature === "DOMAIN_SEARCH") return config.mode === "public" || config.mode === "public_beta";
+  if (feature === "EMAIL_FINDER" || feature === "EMAIL_VERIFIER" || feature === "DOMAIN_SEARCH" || feature === "PEOPLE_SEARCH") return config.mode === "public" || config.mode === "public_beta";
   // No beta identity/admission provider exists yet. Fail closed.
   return config.mode === "waitlist";
 }

@@ -1,0 +1,12 @@
+{
+  "family": "Geist",
+  "display": {
+    "weight": 550,
+    "tracking": "-.055em"
+  },
+  "body": {
+    "size": 16,
+    "lineHeight": 1.65
+  },
+  "wordmark": "Original outlined geometric paths"
+}

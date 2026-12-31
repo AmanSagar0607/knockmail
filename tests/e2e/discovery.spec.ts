@@ -238,11 +238,15 @@ test("preserves inputs on failure and handles empty results without claiming ver
   await page.getByLabel("Include public developer profiles").check();
   await page.route("**/api/email-finder", route => route.fulfill({ json: { ...found,
     profiles: route.request().postDataJSON().publicProfiles ? [{ provider: "GitLab", status: "unavailable", checked: 0, matched: 0 }] : [],
-    status: "not_found", results: [], coverage: { checkedPages: 1, attemptedPages: 4, incomplete: true, pageLimit: 5 } } }));
+    status: "not_found", results: [], coverage: { checkedPages: 1, attemptedPages: 4, incomplete: true, timeBudgetReached: true, pageLimit: 5 } } }));
   await page.getByRole("button", { name: "Find email", exact: true }).click();
   await expect(page.getByRole("heading", { name: "No match in the pages checked." })).toBeVisible();
   await expect(page.locator("li").filter({ hasText: /GitLab.*unavailable/ })).toBeVisible();
   await expect(page.getByText(/Partial search.*Checked 1 of 4 attempted pages/)).toBeVisible();
+  await expect(page.getByText("The fast search reached its time limit.")).toBeVisible();
+  await page.locator(".finder-coverage summary").press("Enter");
+  await expect(page.locator(".finder-coverage a").first()).toBeVisible();
+  await expect(page.locator(".finder-coverage a").first()).toHaveAttribute("href", found.sourcesChecked[0].url);
   await expect(page.getByText("Publicly found", { exact: true })).toHaveCount(0);
 });
 

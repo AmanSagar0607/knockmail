@@ -1,6 +1,8 @@
 # KnockMail design system
 
-Status: guidance applied to Phase 00 over the existing Base UI/Nova foundation. The latest user-approved composition uses a compact shared grid, short two-line hero, lime accent, inline desktop form, intentional Fuzzy illustration and quiet footer. A formal accessibility compliance audit has not been performed.
+Current implementation authority: [design audit and unified system](../../DESIGN.md), [brand specification](BRAND.md) and [component/state guidance](PEOPLE_SEARCH_UI.md). Runtime values live in `src/app/brand.css`; portable values live in `packages/brand/tokens/interface.json`.
+
+The latest user direction consolidates warm neutral surfaces, ink typography, a blue action colour, one twelve-column grid and purposeful original characters. Earlier lime/yellow paper and pink/mint floating-navigation compositions are superseded. Base UI/Nova, Geist and service/privacy contracts remain unchanged. Validation is recorded in [BRAND_VALIDATION.md](BRAND_VALIDATION.md); no formal accessibility-conformance claim is made.
 
 KnockMail must have an original, minimal, search-focused identity with explicit evidence and understandable uncertainty. Preserve existing primitives; do not clone Hunter branding or duplicate shadcn components. Keep the current Geist foundation initially; the pasted Inter extraction is not evidence for changing it.
 

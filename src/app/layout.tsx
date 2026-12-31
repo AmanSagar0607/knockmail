@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./brand.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { CrewMotionProvider } from "@/components/crew-motion";
 
@@ -15,8 +16,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "KnockMail — Professional email discovery, coming soon",
-  description: "A free, open-source professional email finder in development. Join the KnockMail waitlist for availability updates.",
+  metadataBase: new URL(process.env.APP_ORIGIN || "http://localhost:3000"),
+  openGraph: { images: [{ url: "/brand/open-graph.png", width: 1200, height: 630, alt: "KnockMail — A little research. A better hello." }] },
+  title: "KnockMail — A little research. A better hello.",
+  description: "Find published professional emails, review public sources and make a thoughtful introduction.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

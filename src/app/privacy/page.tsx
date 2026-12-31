@@ -14,6 +14,11 @@ export const metadata = {
 
 const sections = [
   {
+    id: "indexed-professional-search",
+    title: "Optional indexed people and company search",
+    text: "When the operator enables indexed search, authenticated searches run against a separate local professional-data index. Search terms are not sent to Wikidata or saved as search history. The operator can ingest selected Wikidata items: public names, occupations, reported employers and company website domains, with source URLs, collection times and field provenance. This shared index does not extract personal email addresses, telephone numbers, birth dates or residence. Employer statements do not establish current employment. Records expire from search after 30 days without refresh and are removed on the next index-store access. Terminal ingestion-job metadata is removed after seven days on access. Suppression identifiers remain to prevent removed entities from being reindexed. Operator backups may retain older copies until expiry. Contact the operator with the source item URL for correction or removal; the operator can immediately suppress the indexed entity. This backend has limited operator-ingested coverage and is distinct from optional saved email-finder results.",
+  },
+  {
     id: "saved-discovery",
     title: "Optional saved results and background searches",
     text: "Saving is disabled by default and requires both operator enablement and your explicit choice. If you choose to keep results, the application stores the returned contacts, source URLs, excerpts and observation times under your account. If you choose a background search, its name, company domain, provider choices, progress and results are retained until expiry. The default retention is 24 hours; the operator may configure 1 to 168 hours, shown before you choose. You can review or delete your saved data at /discovery-history, including when new discovery is paused. Expiry is enforced on access and records are removed by subsequent requests or the active worker. Data in operator backups may remain until those backups expire. No search history or contact-result cache is created for ordinary unsaved requests. Cached robots policies and public navigation URLs are separate and short lived.",

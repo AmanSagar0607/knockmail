@@ -1,4 +1,4 @@
-import { HomeHero } from "./home-hero";
+import { HomeHero } from "./brand-home";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { getRuntimeConfig } from "@/server/runtime-config";
@@ -6,7 +6,7 @@ import { featureAvailable } from "@/server/config-schema";
 import { WaitlistForm } from "./waitlist-form";
 import { SiteHeader } from "./site-header";
 import { SiteFooter } from "./site-footer";
-import { HeroMailScene } from "./hero-mail-scene";
+import { BrandCharacter } from "./brand-character";
 
 export async function Landing({ page = "home" }: { page?: "home" | "waitlisted" }) {
   await connection();
@@ -26,7 +26,7 @@ export async function Landing({ page = "home" }: { page?: "home" | "waitlisted" 
       <div className="waitlist-composition">
         <section aria-labelledby="hero-heading" className="waitlist-hero">
           <p className="waitlist-eyebrow">{maintenance ? "Temporarily unavailable" : privateBeta ? "Private beta" : preview ? "Public product preview · Discovery in development" : "Currently building · Early access"}</p>
-          <div className={maintenance ? undefined : "hero-title-scene"}><h1 id="hero-heading" className="waitlist-headline">{maintenance ? "A short pause. Back soon." : <><span>Find emails.</span>{" "}<span className="waitlist-highlight">Open doors.</span></>}</h1>{!maintenance && <HeroMailScene />}</div>
+          <div className={maintenance ? undefined : "hero-title-scene"}><h1 id="hero-heading" className="waitlist-headline">{maintenance ? "A short pause. Back soon." : <><span>Find emails.</span>{" "}<span className="waitlist-highlight">Open doors.</span></>}</h1>{!maintenance && <BrandCharacter character="guide" size={112} />}</div>
           <p className="waitlist-description">{maintenance ? "KnockMail is undergoing maintenance. Signups and other operations are paused. Please try again later." : "A free, open-source email finder for your next opportunity."}</p>
         </section>
         <section aria-label="Join the waitlist" className="waitlist-signup">

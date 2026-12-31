@@ -18,7 +18,7 @@ async function walk(folder) {
 const context = JSON.parse(await readFile("docs/agents/context.json", "utf8"));
 if (context.schemaVersion !== 1) failures.push("Unsupported context schemaVersion");
 for (const target of Object.values(context.entrypoints)) await exists(path.resolve(root, target), "context.json");
-const files = ["README.md", "AGENTS.md", "THIRD_PARTY_NOTICES.md", ...await walk("docs"), ...await walk(".agents/skills/knockmail-design-system")].filter(file => file.endsWith(".md"));
+const files = ["README.md", "AGENTS.md", "DESIGN.md", "document.md", "CLAUDE.md", "THIRD_PARTY_NOTICES.md", ...await walk("docs"), ...await walk(".agents/skills/knockmail-design-system")].filter(file => file.endsWith(".md"));
 for (const file of files) {
   const contents = await readFile(file, "utf8");
   for (const match of contents.matchAll(/\]\(([^)]+)\)/g)) {

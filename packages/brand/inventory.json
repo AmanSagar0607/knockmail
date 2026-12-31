@@ -1,0 +1,2122 @@
+[
+  {
+    "path": "packages/brand/animations/characters.css",
+    "bytes": 411,
+    "sha256": "14e6081ad5dd6481a184f5a1b15e9dc76a4ce54e3e128b43bde01b2e9e43a161"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/analyzing.svg",
+    "bytes": 2057,
+    "sha256": "324b3a30239a350f79cfe04f6da037f28a5ea81d384294ff24e463d2313ebc1b"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/celebrating.svg",
+    "bytes": 2229,
+    "sha256": "116478ace4e9c84d1378d3c96cac1051c6abb641993bf0cadb6238e516b30918"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/confused.svg",
+    "bytes": 2047,
+    "sha256": "dc977509068f2edb05316eea31285bd7240963b16fe96706255598a38fcd850b"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/error.svg",
+    "bytes": 2165,
+    "sha256": "1ae507a38912cd130ea3d29982b3acf420e477b7a9d86d86ef031574fb2edceb"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/happy.svg",
+    "bytes": 2049,
+    "sha256": "fd4e805076eaab202e9bc04c68c3ea49d91b08dd0a8985296ef6fe988be090e9"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/idle.svg",
+    "bytes": 2307,
+    "sha256": "def5f61df4803f068e4ebd2a71ac091bd99a1f24107c172cfc8b9aedbf29c0ef"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/loading.svg",
+    "bytes": 2053,
+    "sha256": "67185188becaa67870a60660907d1e403cb195024b76625bac6ce9513704e10e"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/processing.svg",
+    "bytes": 2059,
+    "sha256": "1cbb656a3d106249c5064244303cacec42b489a7c18a0bc5d210548f9425806d"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/rendering.svg",
+    "bytes": 2045,
+    "sha256": "3904baee0538d453b70c867bb6399493efb8be01138e4b5f7b50caa677f65669"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/searching.svg",
+    "bytes": 2057,
+    "sha256": "1c41281a789215ffc661ec293773e874401af40af037e528270d333704b8533a"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/sleeping.svg",
+    "bytes": 1777,
+    "sha256": "29241b09605e20afe32e95d879cf60ada1a05f4e6aeeaf272010798d5ab073c8"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/success.svg",
+    "bytes": 2053,
+    "sha256": "e4421231ecd2f32ea5f112ae411a575f91e54c901edf4c18e0ce9fb0f7a86782"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/surprised.svg",
+    "bytes": 2074,
+    "sha256": "c13b1df079c36a5910aad50072f58ac753376472986f7f0bbbfaff1891b7d96b"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/thinking.svg",
+    "bytes": 2056,
+    "sha256": "e778d25aae15cd45a76a1326ac0e30b827a2e59aba1ad18a7a5efa219e73e032"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/waiting.svg",
+    "bytes": 2054,
+    "sha256": "ca2b5ebea33fe2ec4d569ac0784cb2553e73f0684fe60f68337f3afd1e5b23a4"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/warning.svg",
+    "bytes": 2053,
+    "sha256": "21a801bef63ea196a9e29a9c528e0eeb5fda74ccf91931882a9a58320df8671a"
+  },
+  {
+    "path": "packages/brand/characters/check/masters/working.svg",
+    "bytes": 2053,
+    "sha256": "dcb014b0c3ce9c950dfa83f389817ff067a575ad0623e65ee019fc85053272d4"
+  },
+  {
+    "path": "packages/brand/characters/check/poses/front.svg",
+    "bytes": 2307,
+    "sha256": "def5f61df4803f068e4ebd2a71ac091bd99a1f24107c172cfc8b9aedbf29c0ef"
+  },
+  {
+    "path": "packages/brand/characters/check/poses/rear.svg",
+    "bytes": 513,
+    "sha256": "449443c984353acad78c98915d408d960651b8dbd7595c39f82790f9f6fbfe37"
+  },
+  {
+    "path": "packages/brand/characters/check/poses/side.svg",
+    "bytes": 712,
+    "sha256": "d026386e87f47af7269e70aaad0e1afeb8ad7aebd36118a664c4063749240cec"
+  },
+  {
+    "path": "packages/brand/characters/check/poses/three-quarter.svg",
+    "bytes": 2563,
+    "sha256": "fbb85ca6339bbbcc625e75a8313d340b0a20f8acb6b4b9bb6a8c51d0836ae7a8"
+  },
+  {
+    "path": "packages/brand/characters/check/raster/idle-1024.png",
+    "bytes": 44657,
+    "sha256": "7a3ba9d009ff70fabc0962c6968fae70b03637d7e59acb358a3181facd5ed023"
+  },
+  {
+    "path": "packages/brand/characters/check/raster/idle-128.png",
+    "bytes": 4159,
+    "sha256": "fe8aea643e04ece2ff44542ad479590e30bbf77296c4f45e5a930e682cd10b23"
+  },
+  {
+    "path": "packages/brand/characters/check/raster/idle-16.png",
+    "bytes": 573,
+    "sha256": "b03fbc3f879496ad043ad650673e568c10e10601fc0bb3f8c82ace50b9f389dd"
+  },
+  {
+    "path": "packages/brand/characters/check/raster/idle-2048.webp",
+    "bytes": 97594,
+    "sha256": "c9139b50c521a5e2a874beb30437c3138b7f7f8ece17b9aef1590795571f29e7"
+  },
+  {
+    "path": "packages/brand/characters/check/raster/idle-256.png",
+    "bytes": 8937,
+    "sha256": "e29af6cd0162bd83fafdc53a6cd5e88bc7a0d626291f20b4a740d9e84fdbe569"
+  },
+  {
+    "path": "packages/brand/characters/check/raster/idle-32.png",
+    "bytes": 1300,
+    "sha256": "831898a8242119397078ab904df4022161e74b9cc5857c762fc967d21d78d80c"
+  },
+  {
+    "path": "packages/brand/characters/check/raster/idle-4096.png",
+    "bytes": 231782,
+    "sha256": "86817dc7b5e8c9a1365e94e36b0c7ff55385275ee70744b1912c735939f2d6b1"
+  },
+  {
+    "path": "packages/brand/characters/check/raster/idle-512.png",
+    "bytes": 19774,
+    "sha256": "8e67882a6ac77a5b17a22a40975d53b20e3b48741a1589a9d9cc36fe0e2870ff"
+  },
+  {
+    "path": "packages/brand/characters/check/raster/idle-64.png",
+    "bytes": 2203,
+    "sha256": "4ffcce956a50e96a9e89aaa123cb52614ae0bb7f00947b377ef01d179b1eadfb"
+  },
+  {
+    "path": "packages/brand/characters/check/reference-sheet.png",
+    "bytes": 129563,
+    "sha256": "e41be87f3c9d16f5bcfed4070bc25b5ce10485f63c3413952dddbdf1402e3b33"
+  },
+  {
+    "path": "packages/brand/characters/check/reference-sheet.svg",
+    "bytes": 7934,
+    "sha256": "518ef4780998ff2036dd853b37533c2e422bc153fb7a23f60d35bb9cce529580"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/analyzing.svg",
+    "bytes": 2057,
+    "sha256": "324b3a30239a350f79cfe04f6da037f28a5ea81d384294ff24e463d2313ebc1b"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/celebrating.svg",
+    "bytes": 2229,
+    "sha256": "116478ace4e9c84d1378d3c96cac1051c6abb641993bf0cadb6238e516b30918"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/confused.svg",
+    "bytes": 2047,
+    "sha256": "dc977509068f2edb05316eea31285bd7240963b16fe96706255598a38fcd850b"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/error.svg",
+    "bytes": 2165,
+    "sha256": "1ae507a38912cd130ea3d29982b3acf420e477b7a9d86d86ef031574fb2edceb"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/happy.svg",
+    "bytes": 2049,
+    "sha256": "fd4e805076eaab202e9bc04c68c3ea49d91b08dd0a8985296ef6fe988be090e9"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/idle-dark.svg",
+    "bytes": 2307,
+    "sha256": "def5f61df4803f068e4ebd2a71ac091bd99a1f24107c172cfc8b9aedbf29c0ef"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/idle-mono.svg",
+    "bytes": 2307,
+    "sha256": "c9f76499ce0b48aaf15ed980fed30be05abd359c14807c5f8ea79d4b43edd8d9"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/idle.svg",
+    "bytes": 2307,
+    "sha256": "def5f61df4803f068e4ebd2a71ac091bd99a1f24107c172cfc8b9aedbf29c0ef"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/loading.svg",
+    "bytes": 2053,
+    "sha256": "67185188becaa67870a60660907d1e403cb195024b76625bac6ce9513704e10e"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/processing.svg",
+    "bytes": 2059,
+    "sha256": "1cbb656a3d106249c5064244303cacec42b489a7c18a0bc5d210548f9425806d"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/rendering.svg",
+    "bytes": 2045,
+    "sha256": "3904baee0538d453b70c867bb6399493efb8be01138e4b5f7b50caa677f65669"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/searching.svg",
+    "bytes": 2057,
+    "sha256": "1c41281a789215ffc661ec293773e874401af40af037e528270d333704b8533a"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/sleeping.svg",
+    "bytes": 1777,
+    "sha256": "29241b09605e20afe32e95d879cf60ada1a05f4e6aeeaf272010798d5ab073c8"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/success.svg",
+    "bytes": 2053,
+    "sha256": "e4421231ecd2f32ea5f112ae411a575f91e54c901edf4c18e0ce9fb0f7a86782"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/surprised.svg",
+    "bytes": 2074,
+    "sha256": "c13b1df079c36a5910aad50072f58ac753376472986f7f0bbbfaff1891b7d96b"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/thinking.svg",
+    "bytes": 2056,
+    "sha256": "e778d25aae15cd45a76a1326ac0e30b827a2e59aba1ad18a7a5efa219e73e032"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/waiting.svg",
+    "bytes": 2054,
+    "sha256": "ca2b5ebea33fe2ec4d569ac0784cb2553e73f0684fe60f68337f3afd1e5b23a4"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/warning.svg",
+    "bytes": 2053,
+    "sha256": "21a801bef63ea196a9e29a9c528e0eeb5fda74ccf91931882a9a58320df8671a"
+  },
+  {
+    "path": "packages/brand/characters/check/svg/working.svg",
+    "bytes": 2053,
+    "sha256": "dcb014b0c3ce9c950dfa83f389817ff067a575ad0623e65ee019fc85053272d4"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/analyzing.svg",
+    "bytes": 1969,
+    "sha256": "fc89bcfe5b6cdef671e6bddfd757c0cfeebcd8571108568aa25fc3ca90910b0f"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/celebrating.svg",
+    "bytes": 2141,
+    "sha256": "725e1c54ea9c823b3c5be86fdc29785973f7dcc9bbdf7140570eb5e1a0a17349"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/confused.svg",
+    "bytes": 1959,
+    "sha256": "4f5887a8eaddd49b51f7555431af9cf955187b1840da617f61630e442034d7f6"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/error.svg",
+    "bytes": 2077,
+    "sha256": "d555c827b57798b5341bc8634d50f976ce8d1283989b17126a65361dc7047c3a"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/happy.svg",
+    "bytes": 1961,
+    "sha256": "06c72812aafecd3cecb12364138ca747e7957173d7b90cace54a6ff0c0b0bbe8"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/idle.svg",
+    "bytes": 2219,
+    "sha256": "ff34cb6fa0289ffc60eef41a72006f4ea464b8d437e718d96d48e9f8f8c25ae7"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/loading.svg",
+    "bytes": 1965,
+    "sha256": "934acc6529d67ff289d6b8a0371755260bd066a484e1cdab451c1c00f8dbdc71"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/processing.svg",
+    "bytes": 1971,
+    "sha256": "c8ca8e0650d60b46f2116c8f95aa44fe57dc403f815c06e64bb1a31607fc4c4b"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/rendering.svg",
+    "bytes": 1957,
+    "sha256": "5ef662ce036f65cbb8a47f642e5881c92fc88a5b95490636cb0d1162dd17ab11"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/searching.svg",
+    "bytes": 1969,
+    "sha256": "d83a717c7e39fd5e0d1b7461c5e78cdc012caa84907fa2445f58a2813b24536d"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/sleeping.svg",
+    "bytes": 1689,
+    "sha256": "7bcc412babeb63be5bae943de80692fb0782f8da345cf434f53d3855eb5e7e58"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/success.svg",
+    "bytes": 1965,
+    "sha256": "48104f405c5fd47295fb97b895b81c19edc088d94b72abc4f03d5be13286b42e"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/surprised.svg",
+    "bytes": 1986,
+    "sha256": "d5309019aef3a4ce981f6de4cbd1a3a4a908de3bbcae2f26a5724b4dece185f0"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/thinking.svg",
+    "bytes": 1968,
+    "sha256": "5172c3335455894722e3af32cade97a3072095485b3dae837918807cbd27f0d8"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/waiting.svg",
+    "bytes": 1966,
+    "sha256": "b86700005e9a7066b55ec32eb97299278a5d003bd584ea2212d752de19740501"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/warning.svg",
+    "bytes": 1965,
+    "sha256": "35f66ed9e1e9e40bb2f7a23241b9b6780d6ea5b95e8c990699e9655e6cdf0cfb"
+  },
+  {
+    "path": "packages/brand/characters/find/masters/working.svg",
+    "bytes": 1965,
+    "sha256": "5d22d3ae1d3f249a288a30a6c79556e7dd20ea04d138a1c5a0bb2dc90737c97c"
+  },
+  {
+    "path": "packages/brand/characters/find/poses/front.svg",
+    "bytes": 2219,
+    "sha256": "ff34cb6fa0289ffc60eef41a72006f4ea464b8d437e718d96d48e9f8f8c25ae7"
+  },
+  {
+    "path": "packages/brand/characters/find/poses/rear.svg",
+    "bytes": 517,
+    "sha256": "d57b3cc0c1759f29b2a2579dfa6072276505613eee871eba41754c32693ba21f"
+  },
+  {
+    "path": "packages/brand/characters/find/poses/side.svg",
+    "bytes": 716,
+    "sha256": "6e34bb3d75b8075266e82acf8cb99fa61fcb6b6b18d7129a433342461d774ea1"
+  },
+  {
+    "path": "packages/brand/characters/find/poses/three-quarter.svg",
+    "bytes": 2448,
+    "sha256": "1311a9cd0173dc2427e5e5698ad1085397f5dcde93711392bd385643966a7fd9"
+  },
+  {
+    "path": "packages/brand/characters/find/raster/idle-1024.png",
+    "bytes": 30036,
+    "sha256": "48a626798cadefe86a0e168cfd5627672632ce0fc8af004605425f2b4aff3e12"
+  },
+  {
+    "path": "packages/brand/characters/find/raster/idle-128.png",
+    "bytes": 3237,
+    "sha256": "653a6b417429180c88df8abbef0324685d4c03c3bcf91571499f4fa4d0d748f3"
+  },
+  {
+    "path": "packages/brand/characters/find/raster/idle-16.png",
+    "bytes": 475,
+    "sha256": "8fc9b9d00a6a653ff42cf66a93ff960139b6d9bdfe5c2f6d56dfab8077df06f3"
+  },
+  {
+    "path": "packages/brand/characters/find/raster/idle-2048.webp",
+    "bytes": 102058,
+    "sha256": "6f3ffcc7598b02d431b334936daa09194aca1a4526c2af5a671be2c3d5019249"
+  },
+  {
+    "path": "packages/brand/characters/find/raster/idle-256.png",
+    "bytes": 6046,
+    "sha256": "a0a78cfa22cc2b55d68769c6ac90e15adf7846fcb8d44f04948686f3af149394"
+  },
+  {
+    "path": "packages/brand/characters/find/raster/idle-32.png",
+    "bytes": 873,
+    "sha256": "e5b3131194113d815846bec16966cdd1ee1e9854be953aa69840af9e14077ed4"
+  },
+  {
+    "path": "packages/brand/characters/find/raster/idle-4096.png",
+    "bytes": 157565,
+    "sha256": "af367e295bf5810406490396d09cf9a200522e2f4f4fe5871b972865397b0d8d"
+  },
+  {
+    "path": "packages/brand/characters/find/raster/idle-512.png",
+    "bytes": 13083,
+    "sha256": "48b8c5172f6fc873905ddcacb808c5ad8ce815f6495a77ee756fe354703e3423"
+  },
+  {
+    "path": "packages/brand/characters/find/raster/idle-64.png",
+    "bytes": 1897,
+    "sha256": "b12c82877f53a9962a9bbe2a50d158acecbb987c9c8106eebe64b200364b8a1e"
+  },
+  {
+    "path": "packages/brand/characters/find/reference-sheet.png",
+    "bytes": 117529,
+    "sha256": "e0ff3ca0f549f7a34e63890cc4dfc319abdebac4ad6b0d6c8191fd4dbac1b9e4"
+  },
+  {
+    "path": "packages/brand/characters/find/reference-sheet.svg",
+    "bytes": 7685,
+    "sha256": "bce58b3f84128823175f0d35a873379894e637de0d2d1b97cfc87696e46aae11"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/analyzing.svg",
+    "bytes": 1969,
+    "sha256": "fc89bcfe5b6cdef671e6bddfd757c0cfeebcd8571108568aa25fc3ca90910b0f"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/celebrating.svg",
+    "bytes": 2141,
+    "sha256": "725e1c54ea9c823b3c5be86fdc29785973f7dcc9bbdf7140570eb5e1a0a17349"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/confused.svg",
+    "bytes": 1959,
+    "sha256": "4f5887a8eaddd49b51f7555431af9cf955187b1840da617f61630e442034d7f6"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/error.svg",
+    "bytes": 2077,
+    "sha256": "d555c827b57798b5341bc8634d50f976ce8d1283989b17126a65361dc7047c3a"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/happy.svg",
+    "bytes": 1961,
+    "sha256": "06c72812aafecd3cecb12364138ca747e7957173d7b90cace54a6ff0c0b0bbe8"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/idle-dark.svg",
+    "bytes": 2219,
+    "sha256": "ff34cb6fa0289ffc60eef41a72006f4ea464b8d437e718d96d48e9f8f8c25ae7"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/idle-mono.svg",
+    "bytes": 2219,
+    "sha256": "27a36be8fb79d5e7bfe7db9da363e3af62048789a010265fbb57690625f9b59b"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/idle.svg",
+    "bytes": 2219,
+    "sha256": "ff34cb6fa0289ffc60eef41a72006f4ea464b8d437e718d96d48e9f8f8c25ae7"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/loading.svg",
+    "bytes": 1965,
+    "sha256": "934acc6529d67ff289d6b8a0371755260bd066a484e1cdab451c1c00f8dbdc71"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/processing.svg",
+    "bytes": 1971,
+    "sha256": "c8ca8e0650d60b46f2116c8f95aa44fe57dc403f815c06e64bb1a31607fc4c4b"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/rendering.svg",
+    "bytes": 1957,
+    "sha256": "5ef662ce036f65cbb8a47f642e5881c92fc88a5b95490636cb0d1162dd17ab11"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/searching.svg",
+    "bytes": 1969,
+    "sha256": "d83a717c7e39fd5e0d1b7461c5e78cdc012caa84907fa2445f58a2813b24536d"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/sleeping.svg",
+    "bytes": 1689,
+    "sha256": "7bcc412babeb63be5bae943de80692fb0782f8da345cf434f53d3855eb5e7e58"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/success.svg",
+    "bytes": 1965,
+    "sha256": "48104f405c5fd47295fb97b895b81c19edc088d94b72abc4f03d5be13286b42e"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/surprised.svg",
+    "bytes": 1986,
+    "sha256": "d5309019aef3a4ce981f6de4cbd1a3a4a908de3bbcae2f26a5724b4dece185f0"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/thinking.svg",
+    "bytes": 1968,
+    "sha256": "5172c3335455894722e3af32cade97a3072095485b3dae837918807cbd27f0d8"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/waiting.svg",
+    "bytes": 1966,
+    "sha256": "b86700005e9a7066b55ec32eb97299278a5d003bd584ea2212d752de19740501"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/warning.svg",
+    "bytes": 1965,
+    "sha256": "35f66ed9e1e9e40bb2f7a23241b9b6780d6ea5b95e8c990699e9655e6cdf0cfb"
+  },
+  {
+    "path": "packages/brand/characters/find/svg/working.svg",
+    "bytes": 1965,
+    "sha256": "5d22d3ae1d3f249a288a30a6c79556e7dd20ea04d138a1c5a0bb2dc90737c97c"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/analyzing.svg",
+    "bytes": 2066,
+    "sha256": "74c2ad0f0e6538db981d80faf847cd84369a720830082f806e35d0a2f77e68fb"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/celebrating.svg",
+    "bytes": 2238,
+    "sha256": "fa08f16714972ef60ab5e500ea4a87abdaf2ff172e76a972160a19b1d86a7cee"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/confused.svg",
+    "bytes": 2056,
+    "sha256": "f23cca6375d211fd069a5b29108ba3b7518b79c008bdc02a9e63cc7aadde972f"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/error.svg",
+    "bytes": 2174,
+    "sha256": "0a5c46417570db403b1797c5121bd36bf2661b6942f4a23f7d84028f531179fa"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/happy.svg",
+    "bytes": 2058,
+    "sha256": "a60cd56b5f9781051f424c188a8c8fd64ddcfded4b9580a803aca64680c7898a"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/idle.svg",
+    "bytes": 2316,
+    "sha256": "a2c1e405a023b8f2686c59bec6f0bd29c9fb3880bf79617a53a58a72e172f232"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/loading.svg",
+    "bytes": 2062,
+    "sha256": "dac6d925d11b048375be812c538dbfa97433a8b7bf2cbd0600f7a72c7d009e17"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/processing.svg",
+    "bytes": 2068,
+    "sha256": "ae9e131cb6c990eea274fe5da226a2a03d074bd34851066ce8c86eef1fa0b10b"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/rendering.svg",
+    "bytes": 2054,
+    "sha256": "33a3edd95deb56f42bdb2a4fbadfa4d90941d2bac16837e0060f4b3a13cf9cd5"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/searching.svg",
+    "bytes": 2066,
+    "sha256": "25c80e6ee0fe62be1eaa3313110910218f4c2bc58b31269338e74ca05b710602"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/sleeping.svg",
+    "bytes": 1786,
+    "sha256": "e7df2a1d5185170dc9e07b3823970151a95ed7910cd8191ce2ef315491a21e85"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/success.svg",
+    "bytes": 2062,
+    "sha256": "5c8ab6c0f7e1a0d4d24439ca301e950a658763c8750486b5cfb37d64a7f65e23"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/surprised.svg",
+    "bytes": 2083,
+    "sha256": "2daeb2d3299aa8a01c8224e20fc60baa33243f3858a794f94f8a157d41033382"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/thinking.svg",
+    "bytes": 2065,
+    "sha256": "df8045f58ca3907bad1c8f2afed2d37cd76d7695754e0fad306e6f09808f1ca8"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/waiting.svg",
+    "bytes": 2063,
+    "sha256": "47c6f8c73deedfb2fbdf175f202dd33ee934cfad83794070ccf77bf2284bede4"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/warning.svg",
+    "bytes": 2062,
+    "sha256": "1a25dfa55406c4e9015dfd7cec6efe486d906a2fe22868d45ce727cac30c4abe"
+  },
+  {
+    "path": "packages/brand/characters/guide/masters/working.svg",
+    "bytes": 2062,
+    "sha256": "e609238ef1e1401464d4b5b97b2195b9c0fe8748af4a60039f51084d4b128c54"
+  },
+  {
+    "path": "packages/brand/characters/guide/poses/front.svg",
+    "bytes": 2316,
+    "sha256": "a2c1e405a023b8f2686c59bec6f0bd29c9fb3880bf79617a53a58a72e172f232"
+  },
+  {
+    "path": "packages/brand/characters/guide/poses/rear.svg",
+    "bytes": 513,
+    "sha256": "baf02ff3c79ef9829c179a324c0648c30d35ceedf79fbed15eab0af63533c007"
+  },
+  {
+    "path": "packages/brand/characters/guide/poses/side.svg",
+    "bytes": 712,
+    "sha256": "086757be238bb2cc515d899b019f81204486546de7e942f2a6629154e27347ff"
+  },
+  {
+    "path": "packages/brand/characters/guide/poses/three-quarter.svg",
+    "bytes": 2572,
+    "sha256": "89e83316b7f579c08075ac44f3556fbdb8da3c85c0b85ab4b4b984cfc12c79aa"
+  },
+  {
+    "path": "packages/brand/characters/guide/raster/idle-1024.png",
+    "bytes": 30026,
+    "sha256": "62a920c406f156b25f87dbbd21a858a0c5db14165c6d2f959c9650f25aa80a09"
+  },
+  {
+    "path": "packages/brand/characters/guide/raster/idle-128.png",
+    "bytes": 3117,
+    "sha256": "9b5b4f6fb9690afa9552cf8b8152fe2aa30231d7a63909d56f6bab122b6c2b49"
+  },
+  {
+    "path": "packages/brand/characters/guide/raster/idle-16.png",
+    "bytes": 469,
+    "sha256": "41f9531d9d6f22aa91bcf793395e012a00192054116f608ed73f8635bbbfe89d"
+  },
+  {
+    "path": "packages/brand/characters/guide/raster/idle-2048.webp",
+    "bytes": 54216,
+    "sha256": "d2839d376c4eb620b1ec3393b003b31751e07e61e0e49da4c2910fb611b5f9b0"
+  },
+  {
+    "path": "packages/brand/characters/guide/raster/idle-256.png",
+    "bytes": 5753,
+    "sha256": "00f4906837902dd5b88a97566f333f895c5b29922bc9d26c178d208f4287c06d"
+  },
+  {
+    "path": "packages/brand/characters/guide/raster/idle-32.png",
+    "bytes": 890,
+    "sha256": "bb73a3d34583f504d0350d740d7dd8f2214543e88a4e5643888d8d8243d77074"
+  },
+  {
+    "path": "packages/brand/characters/guide/raster/idle-4096.png",
+    "bytes": 157146,
+    "sha256": "f8f8e1fbca5b889eff6e2b705485893febf7b63bfc36a587bccec1ba932ff49f"
+  },
+  {
+    "path": "packages/brand/characters/guide/raster/idle-512.png",
+    "bytes": 12661,
+    "sha256": "057f5314d1cb84c81ec10ff2453b31d0b48aac1f512d9d13d4024362c021e0c7"
+  },
+  {
+    "path": "packages/brand/characters/guide/raster/idle-64.png",
+    "bytes": 1887,
+    "sha256": "6dd9053d7f4097fffb999111469048b3a6de2f305b76e93d69c1464db9e80c20"
+  },
+  {
+    "path": "packages/brand/characters/guide/reference-sheet.png",
+    "bytes": 113251,
+    "sha256": "f93af6568bb951c04d9709b81c152edbfd840c4749452098fc09e1a8c505cf73"
+  },
+  {
+    "path": "packages/brand/characters/guide/reference-sheet.svg",
+    "bytes": 7959,
+    "sha256": "e6cacfa33c7fe04ce9270ecceb49431896a1ff15b2309559859ad1d0025764c4"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/analyzing.svg",
+    "bytes": 2066,
+    "sha256": "74c2ad0f0e6538db981d80faf847cd84369a720830082f806e35d0a2f77e68fb"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/celebrating.svg",
+    "bytes": 2238,
+    "sha256": "fa08f16714972ef60ab5e500ea4a87abdaf2ff172e76a972160a19b1d86a7cee"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/confused.svg",
+    "bytes": 2056,
+    "sha256": "f23cca6375d211fd069a5b29108ba3b7518b79c008bdc02a9e63cc7aadde972f"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/error.svg",
+    "bytes": 2174,
+    "sha256": "0a5c46417570db403b1797c5121bd36bf2661b6942f4a23f7d84028f531179fa"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/happy.svg",
+    "bytes": 2058,
+    "sha256": "a60cd56b5f9781051f424c188a8c8fd64ddcfded4b9580a803aca64680c7898a"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/idle-dark.svg",
+    "bytes": 2316,
+    "sha256": "a2c1e405a023b8f2686c59bec6f0bd29c9fb3880bf79617a53a58a72e172f232"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/idle-mono.svg",
+    "bytes": 2316,
+    "sha256": "3f57b5046f394538540721a7a5107ea54f0cbc75b8ab322287736acac657afb6"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/idle.svg",
+    "bytes": 2316,
+    "sha256": "a2c1e405a023b8f2686c59bec6f0bd29c9fb3880bf79617a53a58a72e172f232"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/loading.svg",
+    "bytes": 2062,
+    "sha256": "dac6d925d11b048375be812c538dbfa97433a8b7bf2cbd0600f7a72c7d009e17"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/processing.svg",
+    "bytes": 2068,
+    "sha256": "ae9e131cb6c990eea274fe5da226a2a03d074bd34851066ce8c86eef1fa0b10b"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/rendering.svg",
+    "bytes": 2054,
+    "sha256": "33a3edd95deb56f42bdb2a4fbadfa4d90941d2bac16837e0060f4b3a13cf9cd5"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/searching.svg",
+    "bytes": 2066,
+    "sha256": "25c80e6ee0fe62be1eaa3313110910218f4c2bc58b31269338e74ca05b710602"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/sleeping.svg",
+    "bytes": 1786,
+    "sha256": "e7df2a1d5185170dc9e07b3823970151a95ed7910cd8191ce2ef315491a21e85"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/success.svg",
+    "bytes": 2062,
+    "sha256": "5c8ab6c0f7e1a0d4d24439ca301e950a658763c8750486b5cfb37d64a7f65e23"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/surprised.svg",
+    "bytes": 2083,
+    "sha256": "2daeb2d3299aa8a01c8224e20fc60baa33243f3858a794f94f8a157d41033382"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/thinking.svg",
+    "bytes": 2065,
+    "sha256": "df8045f58ca3907bad1c8f2afed2d37cd76d7695754e0fad306e6f09808f1ca8"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/waiting.svg",
+    "bytes": 2063,
+    "sha256": "47c6f8c73deedfb2fbdf175f202dd33ee934cfad83794070ccf77bf2284bede4"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/warning.svg",
+    "bytes": 2062,
+    "sha256": "1a25dfa55406c4e9015dfd7cec6efe486d906a2fe22868d45ce727cac30c4abe"
+  },
+  {
+    "path": "packages/brand/characters/guide/svg/working.svg",
+    "bytes": 2062,
+    "sha256": "e609238ef1e1401464d4b5b97b2195b9c0fe8748af4a60039f51084d4b128c54"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/analyzing.svg",
+    "bytes": 2158,
+    "sha256": "5ef3eb130fb06aa948440e9d58460df529283868c1fccbc3d343c398b5448562"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/celebrating.svg",
+    "bytes": 2330,
+    "sha256": "24470ca7f25c26abd5d7356786e79cc23504e816248cb9c1e444ba5186f0ce76"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/confused.svg",
+    "bytes": 2148,
+    "sha256": "ddb36025431982dd35761bcca798d22d897bc3d85740fb319540337936d03208"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/error.svg",
+    "bytes": 2266,
+    "sha256": "71ac25c64938204eea90d1cfb1cbc0f00ed7789e804004d27b49ee0c919a70ff"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/happy.svg",
+    "bytes": 2150,
+    "sha256": "effddb36575490304766a712148e2e643da85b298b8a47d74003cd3973d47eb2"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/idle.svg",
+    "bytes": 2408,
+    "sha256": "46a412bc920218fc6cabcd92d9e7b70fc5f173e85b4d260fb5b694ca8d40c7dd"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/loading.svg",
+    "bytes": 2154,
+    "sha256": "8dae28610867d44a4bb14396938a085fda17db4b46fe12c0516e76712857f990"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/processing.svg",
+    "bytes": 2160,
+    "sha256": "1be86246342546a69bb1600d16a0389c4055e24e188139860ef01bda01be8027"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/rendering.svg",
+    "bytes": 2146,
+    "sha256": "272b49248edd2add00e51aa87af46b7e8b1458e2bfeb0dc94e913a7c9008f4ec"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/searching.svg",
+    "bytes": 2158,
+    "sha256": "465a9a6f0047a1a8a20b738297b46aa51ea21ec7e4452739144e7617c583e337"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/sleeping.svg",
+    "bytes": 1878,
+    "sha256": "c4d4b3a4d0f028d349681388c4fb7d080beb12d78809a35e551e04eb873700fd"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/success.svg",
+    "bytes": 2154,
+    "sha256": "c1d6c33fe8fe5ffb2dba0777f98dcc5fb3dcb93825dad05d937420677b334eaf"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/surprised.svg",
+    "bytes": 2175,
+    "sha256": "dfa214a00d89f0d5c24fce70c9c7d190d80a2f7bb276069410256db14b13c56c"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/thinking.svg",
+    "bytes": 2157,
+    "sha256": "52cc7246607106891261124ebd257d4bc3eca79876ea6f140e1d0267d7e0f4d3"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/waiting.svg",
+    "bytes": 2155,
+    "sha256": "2d97f4098156a99ad5428a5860be2840db59ad7e817c494e41c0fdfdf08a9f64"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/warning.svg",
+    "bytes": 2154,
+    "sha256": "5a914422bccfd34ea4027ba9d187a23a0996626508b4d45f016cf3e19d736b4f"
+  },
+  {
+    "path": "packages/brand/characters/queue/masters/working.svg",
+    "bytes": 2154,
+    "sha256": "a45fcc4b8bb70b4d5515f8ae59fcee9cd20a075f311f8ae0c63dc2da04c472df"
+  },
+  {
+    "path": "packages/brand/characters/queue/poses/front.svg",
+    "bytes": 2408,
+    "sha256": "46a412bc920218fc6cabcd92d9e7b70fc5f173e85b4d260fb5b694ca8d40c7dd"
+  },
+  {
+    "path": "packages/brand/characters/queue/poses/rear.svg",
+    "bytes": 513,
+    "sha256": "b8b4b0b826ee953effbfd34ef46f0f933b4e6503a63c9c411c898eb0b577220c"
+  },
+  {
+    "path": "packages/brand/characters/queue/poses/side.svg",
+    "bytes": 712,
+    "sha256": "0b4c467c40c209b6d0cc661a667584f379955e5d4f0b03d8fb292939c627e2ff"
+  },
+  {
+    "path": "packages/brand/characters/queue/poses/three-quarter.svg",
+    "bytes": 2664,
+    "sha256": "3a0a40a564e81b2a5e0ed33df95c8516c09223c6c6453afd8fa64d070a76906e"
+  },
+  {
+    "path": "packages/brand/characters/queue/raster/idle-1024.png",
+    "bytes": 27436,
+    "sha256": "b02c0635104b357c1a902f33ad34420ff8cc5638ea117bfc31a748b745c324dc"
+  },
+  {
+    "path": "packages/brand/characters/queue/raster/idle-128.png",
+    "bytes": 3207,
+    "sha256": "4e6b6ac4b9f91a01bcad73548ad1985c4fa054e16a7b17bcf8b4f45319bcda26"
+  },
+  {
+    "path": "packages/brand/characters/queue/raster/idle-16.png",
+    "bytes": 515,
+    "sha256": "b8ac5182c2d6ee12e01a4fe7f65458fbe5290b835a9a4e0b756b872f16541188"
+  },
+  {
+    "path": "packages/brand/characters/queue/raster/idle-2048.webp",
+    "bytes": 87820,
+    "sha256": "b4e5477a4f230d35037600a773f683b685340f521b13f23839e939a8fc31a2d5"
+  },
+  {
+    "path": "packages/brand/characters/queue/raster/idle-256.png",
+    "bytes": 5337,
+    "sha256": "55fb71032f6d18bb68298a55ad4e861560dcdcba6d8b46551488354e4251f725"
+  },
+  {
+    "path": "packages/brand/characters/queue/raster/idle-32.png",
+    "bytes": 973,
+    "sha256": "f6bfb871af3b995474541cf9fde82bcd4164356d7907573f73ae81b83edcc9d2"
+  },
+  {
+    "path": "packages/brand/characters/queue/raster/idle-4096.png",
+    "bytes": 141658,
+    "sha256": "2b10c05016912f22dd4b89f074a219d2441daabf3d8b7fb49331412cf2b8af40"
+  },
+  {
+    "path": "packages/brand/characters/queue/raster/idle-512.png",
+    "bytes": 11512,
+    "sha256": "3c1d1b3e5e538d4c0520d95385a3e5b4881a01b7515e689d3fb93f732b45e435"
+  },
+  {
+    "path": "packages/brand/characters/queue/raster/idle-64.png",
+    "bytes": 1912,
+    "sha256": "28e663eb34487f86fede7496dd3f926a0a6e83e4f9a26fd20c57823dfdc008f9"
+  },
+  {
+    "path": "packages/brand/characters/queue/reference-sheet.png",
+    "bytes": 119397,
+    "sha256": "885c2c21c368c03ea129d10730e4d08254a6a19807f60834692a5a2ac08a79b0"
+  },
+  {
+    "path": "packages/brand/characters/queue/reference-sheet.svg",
+    "bytes": 8138,
+    "sha256": "db5b3c382968a264e6e61f4c6fd8feac595557f04674847579e854358dc01426"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/analyzing.svg",
+    "bytes": 2158,
+    "sha256": "5ef3eb130fb06aa948440e9d58460df529283868c1fccbc3d343c398b5448562"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/celebrating.svg",
+    "bytes": 2330,
+    "sha256": "24470ca7f25c26abd5d7356786e79cc23504e816248cb9c1e444ba5186f0ce76"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/confused.svg",
+    "bytes": 2148,
+    "sha256": "ddb36025431982dd35761bcca798d22d897bc3d85740fb319540337936d03208"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/error.svg",
+    "bytes": 2266,
+    "sha256": "71ac25c64938204eea90d1cfb1cbc0f00ed7789e804004d27b49ee0c919a70ff"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/happy.svg",
+    "bytes": 2150,
+    "sha256": "effddb36575490304766a712148e2e643da85b298b8a47d74003cd3973d47eb2"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/idle-dark.svg",
+    "bytes": 2408,
+    "sha256": "46a412bc920218fc6cabcd92d9e7b70fc5f173e85b4d260fb5b694ca8d40c7dd"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/idle-mono.svg",
+    "bytes": 2408,
+    "sha256": "77365bafe3492e89295c1dea50e8f91521b203cc0399cd02e3de580c8aa42945"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/idle.svg",
+    "bytes": 2408,
+    "sha256": "46a412bc920218fc6cabcd92d9e7b70fc5f173e85b4d260fb5b694ca8d40c7dd"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/loading.svg",
+    "bytes": 2154,
+    "sha256": "8dae28610867d44a4bb14396938a085fda17db4b46fe12c0516e76712857f990"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/processing.svg",
+    "bytes": 2160,
+    "sha256": "1be86246342546a69bb1600d16a0389c4055e24e188139860ef01bda01be8027"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/rendering.svg",
+    "bytes": 2146,
+    "sha256": "272b49248edd2add00e51aa87af46b7e8b1458e2bfeb0dc94e913a7c9008f4ec"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/searching.svg",
+    "bytes": 2158,
+    "sha256": "465a9a6f0047a1a8a20b738297b46aa51ea21ec7e4452739144e7617c583e337"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/sleeping.svg",
+    "bytes": 1878,
+    "sha256": "c4d4b3a4d0f028d349681388c4fb7d080beb12d78809a35e551e04eb873700fd"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/success.svg",
+    "bytes": 2154,
+    "sha256": "c1d6c33fe8fe5ffb2dba0777f98dcc5fb3dcb93825dad05d937420677b334eaf"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/surprised.svg",
+    "bytes": 2175,
+    "sha256": "dfa214a00d89f0d5c24fce70c9c7d190d80a2f7bb276069410256db14b13c56c"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/thinking.svg",
+    "bytes": 2157,
+    "sha256": "52cc7246607106891261124ebd257d4bc3eca79876ea6f140e1d0267d7e0f4d3"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/waiting.svg",
+    "bytes": 2155,
+    "sha256": "2d97f4098156a99ad5428a5860be2840db59ad7e817c494e41c0fdfdf08a9f64"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/warning.svg",
+    "bytes": 2154,
+    "sha256": "5a914422bccfd34ea4027ba9d187a23a0996626508b4d45f016cf3e19d736b4f"
+  },
+  {
+    "path": "packages/brand/characters/queue/svg/working.svg",
+    "bytes": 2154,
+    "sha256": "a45fcc4b8bb70b4d5515f8ae59fcee9cd20a075f311f8ae0c63dc2da04c472df"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/analyzing.svg",
+    "bytes": 2152,
+    "sha256": "10dfe365de7c41f9c6a931b5c5ba83031b2ee8e24c89fafc7bd6c68092f9aaf9"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/celebrating.svg",
+    "bytes": 2324,
+    "sha256": "2e1d7572d5636dccffdddeb6ea5cc3eaaf646e350c6d1a5071885e3bf6504ccb"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/confused.svg",
+    "bytes": 2142,
+    "sha256": "af9872ca2716264c13618948ba93bb295adc518999bd201716cf0e5ee9a0b59a"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/error.svg",
+    "bytes": 2260,
+    "sha256": "9209e83ad41f32741c2383ac211539972449d805024e2d6f4292e9709f688b62"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/happy.svg",
+    "bytes": 2144,
+    "sha256": "939341454f8125254a0a18deb9b31c8c59c21e0d23dc5bc90f0e8a817ffeaac0"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/idle.svg",
+    "bytes": 2402,
+    "sha256": "a583331f18bfd3f73f704a77ee0ac81487add3a1fc8f87a6daf8cf9ce0570839"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/loading.svg",
+    "bytes": 2148,
+    "sha256": "37982951fe581ea5d3a03346b42a2b2aeb24d8d2ed68b1f99d823956a96ff05b"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/processing.svg",
+    "bytes": 2154,
+    "sha256": "37ce00e71fb31929e67e17b1a927406ed73b815691fd58880a79333523c3e779"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/rendering.svg",
+    "bytes": 2140,
+    "sha256": "6894347f9b268dac8a10beff5c2ac865d74f8ddf9b83879a11f84714f2b3990c"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/searching.svg",
+    "bytes": 2152,
+    "sha256": "2d26945bdea2532be3eea37a9b06825dab48ab9be79a3053ddeed3fe035f65c3"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/sleeping.svg",
+    "bytes": 1872,
+    "sha256": "d0498f39eeb7c364d5443551bbaf8cbed8ef19ec055ec3a77c76146702fc61a9"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/success.svg",
+    "bytes": 2148,
+    "sha256": "b1e0fc8dee5059f0ffbe9833e7fb93d319dc778dee12e2d24db72125d6926b0f"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/surprised.svg",
+    "bytes": 2169,
+    "sha256": "47c4c276129cc64e1db3377e2e804ca60455dc12f32368d2d0da7e1201d66f15"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/thinking.svg",
+    "bytes": 2151,
+    "sha256": "ddb8bd1bb517803bce2ca9eac7773ab98673d3e522becc857976b8a0d646604d"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/waiting.svg",
+    "bytes": 2149,
+    "sha256": "b88f0aa35c87d3771f8c9cce71c16d19bab14984139e700976d38102cb789bfb"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/warning.svg",
+    "bytes": 2148,
+    "sha256": "b3b656154f1ba6e39724da567a5ed235ec0c8cd06b44822b3ae64814ecdb801b"
+  },
+  {
+    "path": "packages/brand/characters/scout/masters/working.svg",
+    "bytes": 2148,
+    "sha256": "db053bfa4e389fda8e2a6236ee776ac6a7213e28e3cfe1aa2d68ed8ce440a959"
+  },
+  {
+    "path": "packages/brand/characters/scout/poses/front.svg",
+    "bytes": 2402,
+    "sha256": "a583331f18bfd3f73f704a77ee0ac81487add3a1fc8f87a6daf8cf9ce0570839"
+  },
+  {
+    "path": "packages/brand/characters/scout/poses/rear.svg",
+    "bytes": 541,
+    "sha256": "8c9e0dc2c257536f77436fede6f041f0089caea0ec7f75d3f8480133f52f16db"
+  },
+  {
+    "path": "packages/brand/characters/scout/poses/side.svg",
+    "bytes": 740,
+    "sha256": "9e4c68ad74b76419c0ee2f010aefb6be827cd7e4f2dda1ffa3853c72eba12c0e"
+  },
+  {
+    "path": "packages/brand/characters/scout/poses/three-quarter.svg",
+    "bytes": 2658,
+    "sha256": "c42af9714be0e96596afcbb1ed1eb5e74205fb3b24b3253bcbc87b5c01bb4500"
+  },
+  {
+    "path": "packages/brand/characters/scout/raster/idle-1024.png",
+    "bytes": 37230,
+    "sha256": "4536dcc9b256ca9c88a024ba549055304b963caff0b5333b5e9bd0d6819c44b4"
+  },
+  {
+    "path": "packages/brand/characters/scout/raster/idle-128.png",
+    "bytes": 3840,
+    "sha256": "5b74b828d31bb995c93bec8ac5623a57f72d318d36cd794c03ff8cc36e2975fe"
+  },
+  {
+    "path": "packages/brand/characters/scout/raster/idle-16.png",
+    "bytes": 532,
+    "sha256": "7ec341d8c16affb83a29c89d6b6684d0ef688590acc4b9061d65087127d7b11c"
+  },
+  {
+    "path": "packages/brand/characters/scout/raster/idle-2048.webp",
+    "bytes": 116082,
+    "sha256": "7a562c92323468f452309b2bb2ff5868eea67fd023d066a10429605f11c9c094"
+  },
+  {
+    "path": "packages/brand/characters/scout/raster/idle-256.png",
+    "bytes": 7603,
+    "sha256": "6c6bc467e75bb4fb2033a946631034390fc3aede32688a260bad3a5c7c7fa5d6"
+  },
+  {
+    "path": "packages/brand/characters/scout/raster/idle-32.png",
+    "bytes": 1204,
+    "sha256": "9d32a5467c3a36ce7cc0196c6110a794187f228d9a616917a034c7a009839d8c"
+  },
+  {
+    "path": "packages/brand/characters/scout/raster/idle-4096.png",
+    "bytes": 204681,
+    "sha256": "51c88480b74b601af8139b8987a716b87a4b72186419772d46b79d5145667e2f"
+  },
+  {
+    "path": "packages/brand/characters/scout/raster/idle-512.png",
+    "bytes": 16069,
+    "sha256": "141202d9ad308e1b9a5799d3dbd6b39a60dc922c4c563f8f4f5cb123d346e47c"
+  },
+  {
+    "path": "packages/brand/characters/scout/raster/idle-64.png",
+    "bytes": 2138,
+    "sha256": "41826cd1ef3468f8ea8fc6cdb1aba2701cc0b9aabf2fed1235da4a5cb19a290a"
+  },
+  {
+    "path": "packages/brand/characters/scout/reference-sheet.png",
+    "bytes": 125220,
+    "sha256": "9239dbfc14dce865f62ef8cf3704c95951c4cec37c3973901598a8d038575f35"
+  },
+  {
+    "path": "packages/brand/characters/scout/reference-sheet.svg",
+    "bytes": 8178,
+    "sha256": "8a1e14c04b06a6b8e3f820eb0a339953ab45fbe932635f3dcc91b1166f3782bc"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/analyzing.svg",
+    "bytes": 2152,
+    "sha256": "10dfe365de7c41f9c6a931b5c5ba83031b2ee8e24c89fafc7bd6c68092f9aaf9"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/celebrating.svg",
+    "bytes": 2324,
+    "sha256": "2e1d7572d5636dccffdddeb6ea5cc3eaaf646e350c6d1a5071885e3bf6504ccb"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/confused.svg",
+    "bytes": 2142,
+    "sha256": "af9872ca2716264c13618948ba93bb295adc518999bd201716cf0e5ee9a0b59a"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/error.svg",
+    "bytes": 2260,
+    "sha256": "9209e83ad41f32741c2383ac211539972449d805024e2d6f4292e9709f688b62"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/happy.svg",
+    "bytes": 2144,
+    "sha256": "939341454f8125254a0a18deb9b31c8c59c21e0d23dc5bc90f0e8a817ffeaac0"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/idle-dark.svg",
+    "bytes": 2402,
+    "sha256": "a583331f18bfd3f73f704a77ee0ac81487add3a1fc8f87a6daf8cf9ce0570839"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/idle-mono.svg",
+    "bytes": 2402,
+    "sha256": "c9aff941014cf65a1b9cb4b63a9d4cd25da5efb8605695e67bab5f105ff8d103"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/idle.svg",
+    "bytes": 2402,
+    "sha256": "a583331f18bfd3f73f704a77ee0ac81487add3a1fc8f87a6daf8cf9ce0570839"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/loading.svg",
+    "bytes": 2148,
+    "sha256": "37982951fe581ea5d3a03346b42a2b2aeb24d8d2ed68b1f99d823956a96ff05b"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/processing.svg",
+    "bytes": 2154,
+    "sha256": "37ce00e71fb31929e67e17b1a927406ed73b815691fd58880a79333523c3e779"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/rendering.svg",
+    "bytes": 2140,
+    "sha256": "6894347f9b268dac8a10beff5c2ac865d74f8ddf9b83879a11f84714f2b3990c"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/searching.svg",
+    "bytes": 2152,
+    "sha256": "2d26945bdea2532be3eea37a9b06825dab48ab9be79a3053ddeed3fe035f65c3"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/sleeping.svg",
+    "bytes": 1872,
+    "sha256": "d0498f39eeb7c364d5443551bbaf8cbed8ef19ec055ec3a77c76146702fc61a9"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/success.svg",
+    "bytes": 2148,
+    "sha256": "b1e0fc8dee5059f0ffbe9833e7fb93d319dc778dee12e2d24db72125d6926b0f"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/surprised.svg",
+    "bytes": 2169,
+    "sha256": "47c4c276129cc64e1db3377e2e804ca60455dc12f32368d2d0da7e1201d66f15"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/thinking.svg",
+    "bytes": 2151,
+    "sha256": "ddb8bd1bb517803bce2ca9eac7773ab98673d3e522becc857976b8a0d646604d"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/waiting.svg",
+    "bytes": 2149,
+    "sha256": "b88f0aa35c87d3771f8c9cce71c16d19bab14984139e700976d38102cb789bfb"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/warning.svg",
+    "bytes": 2148,
+    "sha256": "b3b656154f1ba6e39724da567a5ed235ec0c8cd06b44822b3ae64814ecdb801b"
+  },
+  {
+    "path": "packages/brand/characters/scout/svg/working.svg",
+    "bytes": 2148,
+    "sha256": "db053bfa4e389fda8e2a6236ee776ac6a7213e28e3cfe1aa2d68ed8ce440a959"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/analyzing.svg",
+    "bytes": 2037,
+    "sha256": "c2cf066bf1a394993be0ffbde214b9e289837daeac56482c0076abb18b24d08c"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/celebrating.svg",
+    "bytes": 2209,
+    "sha256": "3f971f01980e16caaf730163c8fb425e48bfbb7cf6ac1077d314ab767a2d66e1"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/confused.svg",
+    "bytes": 2027,
+    "sha256": "7a0cce86cf5f0fe00de71b37f24a1b65d5bd343afb6b9b13406e0ef17ce10a16"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/error.svg",
+    "bytes": 2145,
+    "sha256": "7be839abc554c115f4470ad07293774e24a1d6427dc88ce98c103f0b39dd0b0b"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/happy.svg",
+    "bytes": 2029,
+    "sha256": "1f88adf609ff17d32e8a29d74a15ea026e32509900f3b4b06ae44a2d1fee45c3"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/idle.svg",
+    "bytes": 2287,
+    "sha256": "135b5193b90802b0c382b2daf0108aa619496b7cd28de3a9fc039edfde55948d"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/loading.svg",
+    "bytes": 2033,
+    "sha256": "397cab780312ac707bcad6cdb8a4bb08b3e24cf1409e3f3894675a1075e3c23c"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/processing.svg",
+    "bytes": 2039,
+    "sha256": "fbcba14181f7aa4ccd54fd28287f4f2080426ac1baea98a1f363cf0b1916b0a9"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/rendering.svg",
+    "bytes": 2025,
+    "sha256": "89d53716864ce12c69f1a5cd0c2d835f3142a3612e78059e83f5ccd487e7dd01"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/searching.svg",
+    "bytes": 2037,
+    "sha256": "90668ccb717838d92a230a42f2ec3837915ecc915a673f194b1bd4c810f9a99a"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/sleeping.svg",
+    "bytes": 1757,
+    "sha256": "d30b7e19ccd9e4aca817f9d5c0f7936ba834e56f065e9b4b11f52c83f7ac4fcd"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/success.svg",
+    "bytes": 2033,
+    "sha256": "3f806af9ca2811beab90e09dbb3ebc3fa221f2bf503df5efbfbd7b0ba7391389"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/surprised.svg",
+    "bytes": 2054,
+    "sha256": "3f1ea2fcd4248c471f612334182a0023409ba79d23f27697936b93421ead0514"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/thinking.svg",
+    "bytes": 2036,
+    "sha256": "8dc7244957fd7aea2228c751c6ed97ad9343f57cee45184243d88e882d5fccd9"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/waiting.svg",
+    "bytes": 2034,
+    "sha256": "c70dd50c0644571831302d2fe533971d34b7f72aedd0c95a5e0c1863922c1062"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/warning.svg",
+    "bytes": 2033,
+    "sha256": "fff0123c7cead53ad9a74c9f64b91dffa1142fb85a57acf0aa476de08b08251c"
+  },
+  {
+    "path": "packages/brand/characters/trace/masters/working.svg",
+    "bytes": 2033,
+    "sha256": "f122efc350b00737cc5ac4cf8e3738639f1b88f8c1453b22bc8921c9147ad5f6"
+  },
+  {
+    "path": "packages/brand/characters/trace/poses/front.svg",
+    "bytes": 2287,
+    "sha256": "135b5193b90802b0c382b2daf0108aa619496b7cd28de3a9fc039edfde55948d"
+  },
+  {
+    "path": "packages/brand/characters/trace/poses/rear.svg",
+    "bytes": 553,
+    "sha256": "0f91a2da0c800c0eefd1afc5f08ff71281456660d52096bd58262d479c7de488"
+  },
+  {
+    "path": "packages/brand/characters/trace/poses/side.svg",
+    "bytes": 752,
+    "sha256": "1202dbce6183cf144d05203bff14b8d48f248abddfec318b1f39693f2ab9c0d5"
+  },
+  {
+    "path": "packages/brand/characters/trace/poses/three-quarter.svg",
+    "bytes": 2529,
+    "sha256": "84dd955d97232daed8176c40794d98f14d8eb40eb6345444d3071516a7d18ebe"
+  },
+  {
+    "path": "packages/brand/characters/trace/raster/idle-1024.png",
+    "bytes": 26996,
+    "sha256": "f14715ff1848c06e1b7e58b264b26260c95a593892f75f77e1653dc8aee3cb7e"
+  },
+  {
+    "path": "packages/brand/characters/trace/raster/idle-128.png",
+    "bytes": 2862,
+    "sha256": "4bc1d83d98bfb2eb61167842db4e71df2a35bff1861ce3959a9bcfce94798163"
+  },
+  {
+    "path": "packages/brand/characters/trace/raster/idle-16.png",
+    "bytes": 470,
+    "sha256": "e52336c787c58a24196a48791efe492b56c654e1646d7e43b30465d97f475df6"
+  },
+  {
+    "path": "packages/brand/characters/trace/raster/idle-2048.webp",
+    "bytes": 94520,
+    "sha256": "e58e8bf7923810c5ad0b80c615f766eb3c180ce51cdf434973d76b544753588b"
+  },
+  {
+    "path": "packages/brand/characters/trace/raster/idle-256.png",
+    "bytes": 5057,
+    "sha256": "2896ff61388f9461dd502a321832bff0d39c92ad3acb3bf0447d25efa7d8f48e"
+  },
+  {
+    "path": "packages/brand/characters/trace/raster/idle-32.png",
+    "bytes": 843,
+    "sha256": "71e5376703a34087173b7daf547697e80443dece2dd3c335ebdceb549201c8c8"
+  },
+  {
+    "path": "packages/brand/characters/trace/raster/idle-4096.png",
+    "bytes": 141220,
+    "sha256": "9602e2700265f8f0606806f1eb124025234b21c874c2057ed5145aa7b6f826f3"
+  },
+  {
+    "path": "packages/brand/characters/trace/raster/idle-512.png",
+    "bytes": 11177,
+    "sha256": "358afbc39f69c741255bbdc9c8a6939a522346946b21ef3ac759014733c9fdad"
+  },
+  {
+    "path": "packages/brand/characters/trace/raster/idle-64.png",
+    "bytes": 1786,
+    "sha256": "67545bca0e6e689c5a575a0ea1b64f1a9d0dd9572209b9f5c4c43917b5bfdb81"
+  },
+  {
+    "path": "packages/brand/characters/trace/reference-sheet.png",
+    "bytes": 121192,
+    "sha256": "7f7398f5a953e7e6ef66bafab2f226ba01fbf3b7b2bb41419867a0f0eb787adf"
+  },
+  {
+    "path": "packages/brand/characters/trace/reference-sheet.svg",
+    "bytes": 7931,
+    "sha256": "2bbae3bd2196b022459c354b172bbea6599951f04acc2b8a9e887c33aeb438e4"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/analyzing.svg",
+    "bytes": 2037,
+    "sha256": "c2cf066bf1a394993be0ffbde214b9e289837daeac56482c0076abb18b24d08c"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/celebrating.svg",
+    "bytes": 2209,
+    "sha256": "3f971f01980e16caaf730163c8fb425e48bfbb7cf6ac1077d314ab767a2d66e1"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/confused.svg",
+    "bytes": 2027,
+    "sha256": "7a0cce86cf5f0fe00de71b37f24a1b65d5bd343afb6b9b13406e0ef17ce10a16"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/error.svg",
+    "bytes": 2145,
+    "sha256": "7be839abc554c115f4470ad07293774e24a1d6427dc88ce98c103f0b39dd0b0b"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/happy.svg",
+    "bytes": 2029,
+    "sha256": "1f88adf609ff17d32e8a29d74a15ea026e32509900f3b4b06ae44a2d1fee45c3"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/idle-dark.svg",
+    "bytes": 2287,
+    "sha256": "135b5193b90802b0c382b2daf0108aa619496b7cd28de3a9fc039edfde55948d"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/idle-mono.svg",
+    "bytes": 2287,
+    "sha256": "e0755116ebb697d3e9a1d6cc8e1161a2f215bdc441f9a6b39d52af884cc2a4bc"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/idle.svg",
+    "bytes": 2287,
+    "sha256": "135b5193b90802b0c382b2daf0108aa619496b7cd28de3a9fc039edfde55948d"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/loading.svg",
+    "bytes": 2033,
+    "sha256": "397cab780312ac707bcad6cdb8a4bb08b3e24cf1409e3f3894675a1075e3c23c"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/processing.svg",
+    "bytes": 2039,
+    "sha256": "fbcba14181f7aa4ccd54fd28287f4f2080426ac1baea98a1f363cf0b1916b0a9"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/rendering.svg",
+    "bytes": 2025,
+    "sha256": "89d53716864ce12c69f1a5cd0c2d835f3142a3612e78059e83f5ccd487e7dd01"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/searching.svg",
+    "bytes": 2037,
+    "sha256": "90668ccb717838d92a230a42f2ec3837915ecc915a673f194b1bd4c810f9a99a"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/sleeping.svg",
+    "bytes": 1757,
+    "sha256": "d30b7e19ccd9e4aca817f9d5c0f7936ba834e56f065e9b4b11f52c83f7ac4fcd"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/success.svg",
+    "bytes": 2033,
+    "sha256": "3f806af9ca2811beab90e09dbb3ebc3fa221f2bf503df5efbfbd7b0ba7391389"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/surprised.svg",
+    "bytes": 2054,
+    "sha256": "3f1ea2fcd4248c471f612334182a0023409ba79d23f27697936b93421ead0514"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/thinking.svg",
+    "bytes": 2036,
+    "sha256": "8dc7244957fd7aea2228c751c6ed97ad9343f57cee45184243d88e882d5fccd9"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/waiting.svg",
+    "bytes": 2034,
+    "sha256": "c70dd50c0644571831302d2fe533971d34b7f72aedd0c95a5e0c1863922c1062"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/warning.svg",
+    "bytes": 2033,
+    "sha256": "fff0123c7cead53ad9a74c9f64b91dffa1142fb85a57acf0aa476de08b08251c"
+  },
+  {
+    "path": "packages/brand/characters/trace/svg/working.svg",
+    "bytes": 2033,
+    "sha256": "f122efc350b00737cc5ac4cf8e3738639f1b88f8c1453b22bc8921c9147ad5f6"
+  },
+  {
+    "path": "packages/brand/delivery.json",
+    "bytes": 799,
+    "sha256": "615ffbf4bc819d5981f6926323f0f8e54df770e9b9994dae2c3b61a9dd63131b"
+  },
+  {
+    "path": "packages/brand/icons/application/icon-1024.png",
+    "bytes": 47037,
+    "sha256": "649fc0bf4d10bb05f2673c35cfee34c43c2ab9a529e73e26be5f00b5babeb691"
+  },
+  {
+    "path": "packages/brand/icons/application/icon-128.png",
+    "bytes": 2648,
+    "sha256": "e012fdabcf0c4cd83401a5ba92eebf866c7f69a8875203c40e297162c2464dd8"
+  },
+  {
+    "path": "packages/brand/icons/application/icon-16.png",
+    "bytes": 444,
+    "sha256": "791f6fed8df027c9e04433235dcaf0602c683232bf1acc1dc2e315e476a03a19"
+  },
+  {
+    "path": "packages/brand/icons/application/icon-256.png",
+    "bytes": 5862,
+    "sha256": "041ff1f5cdb858cdfaadaef098855ab4ddcc0a8ef0b1ebdcf9c6c8795b0b1f7f"
+  },
+  {
+    "path": "packages/brand/icons/application/icon-32.png",
+    "bytes": 716,
+    "sha256": "5fe62bedaad73d3f4b5a166fc751e03be41a6f0caeb61a8b70b35296a491bc49"
+  },
+  {
+    "path": "packages/brand/icons/application/icon-4096.png",
+    "bytes": 426698,
+    "sha256": "4ff04c9bc2efc43d2645be14b79ff1ed33b1b571d6bd856a1c6d7f1f382e3f24"
+  },
+  {
+    "path": "packages/brand/icons/application/icon-512.png",
+    "bytes": 16904,
+    "sha256": "4e545d78dab384c7938ebd4e4e4f837a8bafb46db1c7461893abd11ded8330d2"
+  },
+  {
+    "path": "packages/brand/icons/application/icon-64.png",
+    "bytes": 1341,
+    "sha256": "58e33ad9376ff421d02d662e6d42c7af1022d3cb6b5f213f41c4623f63e68614"
+  },
+  {
+    "path": "packages/brand/icons/application/icon.icns",
+    "bytes": 75016,
+    "sha256": "42be13c637659ad8ce3b899b9f1e5b9b68e4cb50f7c3dc8abba585279fb4a2f6"
+  },
+  {
+    "path": "packages/brand/icons/application/icon.ico",
+    "bytes": 11097,
+    "sha256": "65325abf7bf8c41de0b0118cd82014d48d571598c759429a3382b5948bdbf96f"
+  },
+  {
+    "path": "packages/brand/logos/construction.svg",
+    "bytes": 2659,
+    "sha256": "ae3628b1ffd5a62637892d84bde1fe8e49a60bfe64d43f026c87d03d4c88a967"
+  },
+  {
+    "path": "packages/brand/logos/incorrect-usage.svg",
+    "bytes": 4144,
+    "sha256": "0b42f64c07d6d719b29b743e1c9caea74cb268fa4a5269120d70a09caaf34842"
+  },
+  {
+    "path": "packages/brand/logos/masters/horizontal-embroidered.svg",
+    "bytes": 1224,
+    "sha256": "7677b1f3e835d9b87fe90daa9ec938cdc9253ff792d89a8d44973751b17782e1"
+  },
+  {
+    "path": "packages/brand/logos/masters/horizontal-inverted.svg",
+    "bytes": 1114,
+    "sha256": "87202b8ad564a0c8a5edb8763d31ce31d3fdb1329b83d86e93a6ef2a1cb2e3c3"
+  },
+  {
+    "path": "packages/brand/logos/masters/horizontal-mono.svg",
+    "bytes": 1114,
+    "sha256": "5f599041faf29414431b12012604e8dcf2c6e902ac4f91f9e38429b629072ecd"
+  },
+  {
+    "path": "packages/brand/logos/masters/horizontal-primary.svg",
+    "bytes": 1114,
+    "sha256": "cb2ce56884fc4af9a114cb0716fc226df494ad566963b9b7a1b989f1c51df913"
+  },
+  {
+    "path": "packages/brand/logos/masters/stacked-embroidered.svg",
+    "bytes": 1152,
+    "sha256": "cd5aabb7197b7e0b445a032f004cc695bca75bc37d3a97f58786f1b1752914e2"
+  },
+  {
+    "path": "packages/brand/logos/masters/stacked-inverted.svg",
+    "bytes": 1152,
+    "sha256": "dfca5cb8d64a2f15c38959c61ca2b90f389f25434362383f88321dd5b4aaccb2"
+  },
+  {
+    "path": "packages/brand/logos/masters/stacked-mono.svg",
+    "bytes": 1152,
+    "sha256": "8d5b9264143ae8c323e8d6a61074f4e13d53486d801dcf8e32b97d9dbf2ca4f1"
+  },
+  {
+    "path": "packages/brand/logos/masters/stacked-primary.svg",
+    "bytes": 1152,
+    "sha256": "cd5aabb7197b7e0b445a032f004cc695bca75bc37d3a97f58786f1b1752914e2"
+  },
+  {
+    "path": "packages/brand/logos/masters/symbol-embroidered.svg",
+    "bytes": 357,
+    "sha256": "25c06c6dae3fd3b51a722797cf345baaf1b431ee568e396b64e2ea2b9359958c"
+  },
+  {
+    "path": "packages/brand/logos/masters/symbol-inverted.svg",
+    "bytes": 247,
+    "sha256": "c33bcfd92d1ab15f04426746cde347d8e8f7aefb13a8ecc8321bd73c18a8cf47"
+  },
+  {
+    "path": "packages/brand/logos/masters/symbol-mono.svg",
+    "bytes": 247,
+    "sha256": "bd97dac34ddf6a4a666d142f14d667d4ccf41ca2913ba0322cf704cd23f64167"
+  },
+  {
+    "path": "packages/brand/logos/masters/symbol-primary.svg",
+    "bytes": 247,
+    "sha256": "e62a2b5b1ce82a8f724ef731766cf9b67e02211e64befcfc13840d6173b25384"
+  },
+  {
+    "path": "packages/brand/logos/raster/horizontal-embroidered-2048.webp",
+    "bytes": 29754,
+    "sha256": "e0d3611fcc0b261d8564f0bd45f71053d353d04965ff626574490b202cdcdcf7"
+  },
+  {
+    "path": "packages/brand/logos/raster/horizontal-embroidered-4096.png",
+    "bytes": 54390,
+    "sha256": "321d89e59b6c3f1de600e8986e2ba22ff5cac4880ab5f5d5f8957ba2693ac6e4"
+  },
+  {
+    "path": "packages/brand/logos/raster/horizontal-inverted-2048.webp",
+    "bytes": 27650,
+    "sha256": "babc7dee90ff85066ce52e8283817a02e947adb75d8c384238df7a714e777a74"
+  },
+  {
+    "path": "packages/brand/logos/raster/horizontal-inverted-4096.png",
+    "bytes": 57321,
+    "sha256": "46b6fe28b8a8edea342aa81e6195794df8c6fb4c4826f0d12d25fb3b9a455c9a"
+  },
+  {
+    "path": "packages/brand/logos/raster/horizontal-mono-2048.webp",
+    "bytes": 22742,
+    "sha256": "8b7fad2349ef6af36209c8e6d761c5a0bb625d068d7f754082308580c995ec37"
+  },
+  {
+    "path": "packages/brand/logos/raster/horizontal-mono-4096.png",
+    "bytes": 57323,
+    "sha256": "8a88f551c7a9aa0cb9ae438b534d44f1bd743f1dd2edaabbe2f051e1515a6e89"
+  },
+  {
+    "path": "packages/brand/logos/raster/horizontal-primary-2048.webp",
+    "bytes": 28094,
+    "sha256": "cf70a3fe7f4e5d46aba660010943fe827c8a9b6933c064982492435d48f20b91"
+  },
+  {
+    "path": "packages/brand/logos/raster/horizontal-primary-4096.png",
+    "bytes": 57319,
+    "sha256": "ece5a00ab60c4b8f36610632319e97b136eaedb69fe4b9246d6e009bfff5931a"
+  },
+  {
+    "path": "packages/brand/logos/raster/stacked-embroidered-2048.webp",
+    "bytes": 34710,
+    "sha256": "6ddbf2203149da2c81c185dd0e42795c1ff6d4fa48a31b9782968716c0e1a2a8"
+  },
+  {
+    "path": "packages/brand/logos/raster/stacked-embroidered-4096.png",
+    "bytes": 74962,
+    "sha256": "2cfeeb92746d5ddfbc423c820c992e594b9810339e3e05edfbcec6efeda9c121"
+  },
+  {
+    "path": "packages/brand/logos/raster/stacked-inverted-2048.webp",
+    "bytes": 33858,
+    "sha256": "8f1a430d3d4c6c560dc8ba2ee45aebe598618ec725d9c3dd5f58dc35014c0b7c"
+  },
+  {
+    "path": "packages/brand/logos/raster/stacked-inverted-4096.png",
+    "bytes": 74966,
+    "sha256": "6a34409f296c69b5b6fb40041182165b36a2329ff4d0b7b2eb5596c1173cb941"
+  },
+  {
+    "path": "packages/brand/logos/raster/stacked-mono-2048.webp",
+    "bytes": 27300,
+    "sha256": "0a4684c90f7ebefe8654d113a5ee54620183310940940e56d1d3162ee6f3a986"
+  },
+  {
+    "path": "packages/brand/logos/raster/stacked-mono-4096.png",
+    "bytes": 74962,
+    "sha256": "7e86cf79de430b1a651ce2ff3f6165609f095a88ce27550544b45e1ff95d1319"
+  },
+  {
+    "path": "packages/brand/logos/raster/stacked-primary-2048.webp",
+    "bytes": 34710,
+    "sha256": "6ddbf2203149da2c81c185dd0e42795c1ff6d4fa48a31b9782968716c0e1a2a8"
+  },
+  {
+    "path": "packages/brand/logos/raster/stacked-primary-4096.png",
+    "bytes": 74962,
+    "sha256": "2cfeeb92746d5ddfbc423c820c992e594b9810339e3e05edfbcec6efeda9c121"
+  },
+  {
+    "path": "packages/brand/logos/raster/symbol-embroidered-2048.webp",
+    "bytes": 28526,
+    "sha256": "a348463e27f8dee03b8df82c0097be0ca6f305a82791bc3932b115fcaf189a2a"
+  },
+  {
+    "path": "packages/brand/logos/raster/symbol-embroidered-4096.png",
+    "bytes": 72743,
+    "sha256": "01c42a8c22956d2d16a9400eef508e5b00c34cf0a904b3223261d85308842796"
+  },
+  {
+    "path": "packages/brand/logos/raster/symbol-inverted-2048.webp",
+    "bytes": 21960,
+    "sha256": "84218996f06842b5d61c04953e8b4438d8a5fd8db1ff36a7f569d1c2e6e75457"
+  },
+  {
+    "path": "packages/brand/logos/raster/symbol-inverted-4096.png",
+    "bytes": 58515,
+    "sha256": "1b0eb6992a789ff18d8b9326d9006267bde13d2d3c4d24dc455576d0a42edb66"
+  },
+  {
+    "path": "packages/brand/logos/raster/symbol-mono-2048.webp",
+    "bytes": 17298,
+    "sha256": "80e9785f5bfa6d816901ef8d57ec1ae49465aae016000962d960efda90a25fb4"
+  },
+  {
+    "path": "packages/brand/logos/raster/symbol-mono-4096.png",
+    "bytes": 58536,
+    "sha256": "131dd1063cbb4fb5e387cf755ea1e70b254d4911ef36bf71b6f3dec091d2ea13"
+  },
+  {
+    "path": "packages/brand/logos/raster/symbol-primary-2048.webp",
+    "bytes": 21664,
+    "sha256": "9ca097c3bf116e70175185af326bc934bc618c32b1f4efe63cbc49b7ebc39f1c"
+  },
+  {
+    "path": "packages/brand/logos/raster/symbol-primary-4096.png",
+    "bytes": 58533,
+    "sha256": "7a635b529d9625ce3f8c79f60a65354c8fa894d87d5b3d5dc6a487e3355bfd68"
+  },
+  {
+    "path": "packages/brand/logos/svg/horizontal-embroidered.svg",
+    "bytes": 1224,
+    "sha256": "7677b1f3e835d9b87fe90daa9ec938cdc9253ff792d89a8d44973751b17782e1"
+  },
+  {
+    "path": "packages/brand/logos/svg/horizontal-inverted.svg",
+    "bytes": 1114,
+    "sha256": "87202b8ad564a0c8a5edb8763d31ce31d3fdb1329b83d86e93a6ef2a1cb2e3c3"
+  },
+  {
+    "path": "packages/brand/logos/svg/horizontal-mono.svg",
+    "bytes": 1114,
+    "sha256": "5f599041faf29414431b12012604e8dcf2c6e902ac4f91f9e38429b629072ecd"
+  },
+  {
+    "path": "packages/brand/logos/svg/horizontal-primary.svg",
+    "bytes": 1114,
+    "sha256": "cb2ce56884fc4af9a114cb0716fc226df494ad566963b9b7a1b989f1c51df913"
+  },
+  {
+    "path": "packages/brand/logos/svg/stacked-embroidered.svg",
+    "bytes": 1152,
+    "sha256": "cd5aabb7197b7e0b445a032f004cc695bca75bc37d3a97f58786f1b1752914e2"
+  },
+  {
+    "path": "packages/brand/logos/svg/stacked-inverted.svg",
+    "bytes": 1152,
+    "sha256": "dfca5cb8d64a2f15c38959c61ca2b90f389f25434362383f88321dd5b4aaccb2"
+  },
+  {
+    "path": "packages/brand/logos/svg/stacked-mono.svg",
+    "bytes": 1152,
+    "sha256": "8d5b9264143ae8c323e8d6a61074f4e13d53486d801dcf8e32b97d9dbf2ca4f1"
+  },
+  {
+    "path": "packages/brand/logos/svg/stacked-primary.svg",
+    "bytes": 1152,
+    "sha256": "cd5aabb7197b7e0b445a032f004cc695bca75bc37d3a97f58786f1b1752914e2"
+  },
+  {
+    "path": "packages/brand/logos/svg/symbol-embroidered.svg",
+    "bytes": 357,
+    "sha256": "25c06c6dae3fd3b51a722797cf345baaf1b431ee568e396b64e2ea2b9359958c"
+  },
+  {
+    "path": "packages/brand/logos/svg/symbol-inverted.svg",
+    "bytes": 247,
+    "sha256": "c33bcfd92d1ab15f04426746cde347d8e8f7aefb13a8ecc8321bd73c18a8cf47"
+  },
+  {
+    "path": "packages/brand/logos/svg/symbol-mono.svg",
+    "bytes": 247,
+    "sha256": "bd97dac34ddf6a4a666d142f14d667d4ccf41ca2913ba0322cf704cd23f64167"
+  },
+  {
+    "path": "packages/brand/logos/svg/symbol-primary.svg",
+    "bytes": 247,
+    "sha256": "e62a2b5b1ce82a8f724ef731766cf9b67e02211e64befcfc13840d6173b25384"
+  },
+  {
+    "path": "packages/brand/manifest.json",
+    "bytes": 2242,
+    "sha256": "40d966798cc8788167a3da69aaaf8ccdc3bffe330d1ee9b7378cc8fd23ce1971"
+  },
+  {
+    "path": "packages/brand/marketing/brand-board.png",
+    "bytes": 189887,
+    "sha256": "eb5967fc873eb12016ebe11331e17f9f8b8dbef23003ccef2c6bd4a90430ae38"
+  },
+  {
+    "path": "packages/brand/marketing/brand-board.svg",
+    "bytes": 18939,
+    "sha256": "599d392bcd921967f9edab9882b2947dfa893b7e98208ccd582b2efc473fc822"
+  },
+  {
+    "path": "packages/brand/marketing/email-template.html",
+    "bytes": 695,
+    "sha256": "dffeb861e8efae229848adebdaca896745c2ce78b38d44a71b231fe678ba26e7"
+  },
+  {
+    "path": "packages/brand/marketing/launch-card.png",
+    "bytes": 85588,
+    "sha256": "62de43c12552098e79188e9acd8fdff7fa1e8f5408166cca2f0bb8266da2f1a8"
+  },
+  {
+    "path": "packages/brand/marketing/launch-card.svg",
+    "bytes": 4096,
+    "sha256": "af4d78c8345eabe1c051cd9ecd64313673abb067579f84af7301d91caf6351b5"
+  },
+  {
+    "path": "packages/brand/marketing/linkedin-banner.png",
+    "bytes": 62932,
+    "sha256": "3dc1b77241e96a7362ced04491b850bc45ad804571d5a0646807089f424fed61"
+  },
+  {
+    "path": "packages/brand/marketing/linkedin-banner.svg",
+    "bytes": 4222,
+    "sha256": "ac388b9c1b895c4aa4c372f8bd8fae72a46382c77ed7b3c176099f4d0130b281"
+  },
+  {
+    "path": "packages/brand/marketing/open-graph.png",
+    "bytes": 66638,
+    "sha256": "776c59949cac7c8f73b383234aebf2a830696eddfdb94ffd29625ee1abedc269"
+  },
+  {
+    "path": "packages/brand/marketing/open-graph.svg",
+    "bytes": 4053,
+    "sha256": "f6cf85a800210948d1021d8b4d6cec20f97252cc146ddf34d5e6617ac3925057"
+  },
+  {
+    "path": "packages/brand/marketing/social-profile.png",
+    "bytes": 47037,
+    "sha256": "649fc0bf4d10bb05f2673c35cfee34c43c2ab9a529e73e26be5f00b5babeb691"
+  },
+  {
+    "path": "packages/brand/marketing/social-square.png",
+    "bytes": 85105,
+    "sha256": "4af89e60dd55dee7bf0b13b1dd567e707a38edddb8dd3aee432011b74c5620e3"
+  },
+  {
+    "path": "packages/brand/marketing/social-square.svg",
+    "bytes": 4117,
+    "sha256": "93ddd18c1b7aebd7051e5cb7e37ed183008ded2b50a9f975c8b3573b2170c383"
+  },
+  {
+    "path": "packages/brand/marketing/x-banner.png",
+    "bytes": 66198,
+    "sha256": "1ae7f6f518225e8238214df48f3c737f7d86fb4fd8b620d1b3687f5f2d9bd3f1"
+  },
+  {
+    "path": "packages/brand/marketing/x-banner.svg",
+    "bytes": 3999,
+    "sha256": "d5e454a7d49a3dae8cc126dbe03eb97364267aedd7a4eb2de3a27807868d9c23"
+  },
+  {
+    "path": "packages/brand/patterns/stitches.svg",
+    "bytes": 320,
+    "sha256": "4f9e38b5c36b10952d26fa5be92290ca2eb71fc5fd63e9443653f981341d380a"
+  },
+  {
+    "path": "packages/brand/README.md",
+    "bytes": 3523,
+    "sha256": "48f81167acc194282f54a9dd5ae990bfe5cf0ddc111c1e8ab2fe8903bb852d3a"
+  },
+  {
+    "path": "packages/brand/review.html",
+    "bytes": 308364,
+    "sha256": "42d7667a206346c7905f2c61226316db5198d645f2427d07485598fd6db69d5b"
+  },
+  {
+    "path": "packages/brand/tokens/colors.json",
+    "bytes": 208,
+    "sha256": "76dc9db31a2e412862ad86971a22d026cc6b7d5d7eeffd25c201aa6a1a2d2346"
+  },
+  {
+    "path": "packages/brand/tokens/interface.json",
+    "bytes": 1216,
+    "sha256": "01388c1ec4230a30519f3c32144d5eafb619d86fa53caa3165f08cd6f874529b"
+  },
+  {
+    "path": "packages/brand/tokens/motion.json",
+    "bytes": 115,
+    "sha256": "25a63af2462f125ab222e197f0fa7d3d52fc84c2dc912fdd4fed10ac0be8b051"
+  },
+  {
+    "path": "packages/brand/tokens/typography.json",
+    "bytes": 195,
+    "sha256": "c56b5a27395ea41b829f5ea121b6bcfe7c9b0fdb195124f3382caec9cc5a572f"
+  },
+  {
+    "path": "packages/brand/validation.json",
+    "bytes": 1601,
+    "sha256": "c296764f5c0c33cd6c836e0fa4128694932c725717e4ad95c93bc589d5d71e5e"
+  },
+  {
+    "path": "packages/icons/README.md",
+    "bytes": 1046,
+    "sha256": "8689a1e40c087e30fd7064958adc5e786c58703002d7f319aab42f89c50ba5d2"
+  },
+  {
+    "path": "packages/icons/registry.json",
+    "bytes": 1876,
+    "sha256": "279634ec2fc434c971abf15f90c989837af19572f058b486eccd75edfa619dad"
+  },
+  {
+    "path": "packages/icons/sprite.svg",
+    "bytes": 6430,
+    "sha256": "78ef5623146a82fa6e7621b4854e99b3feefdc600da9c5de361f3020927b9519"
+  },
+  {
+    "path": "packages/icons/svg/account.svg",
+    "bytes": 237,
+    "sha256": "11a6a4f2f2ec28f72d818a645397541aeb2a86ca849249ade6153918e0c3e862"
+  },
+  {
+    "path": "packages/icons/svg/arrow-right.svg",
+    "bytes": 199,
+    "sha256": "79b0d645170331aa5b237d81584cd55cbfe54c8502e975729c9c0a13e84c85db"
+  },
+  {
+    "path": "packages/icons/svg/arrow-up-right.svg",
+    "bytes": 198,
+    "sha256": "b8db2c95638a457a90779bc0b7d35e918ac70b43e6b8833cf6b305a5641c7bac"
+  },
+  {
+    "path": "packages/icons/svg/building.svg",
+    "bytes": 244,
+    "sha256": "10526eed5909af8234d657c7bd9335e3a27bb31c0f5defb379341b9ae14efcb2"
+  },
+  {
+    "path": "packages/icons/svg/card.svg",
+    "bytes": 208,
+    "sha256": "34c84a5da2874e8cb1d7ab3dcce5f4f9867e1a95e43f8bab4e85c7715f8831b8"
+  },
+  {
+    "path": "packages/icons/svg/chart.svg",
+    "bytes": 213,
+    "sha256": "350d1687eaec17da30400d5cb5694bdc58c07d2f8f3450670c07bef066b46e91"
+  },
+  {
+    "path": "packages/icons/svg/check-badge.svg",
+    "bytes": 261,
+    "sha256": "82fb1f4cb8c472eb4134d30a447fb98443c47307ae1e6e8b8ac2dc1a1e8c7eeb"
+  },
+  {
+    "path": "packages/icons/svg/check.svg",
+    "bytes": 192,
+    "sha256": "d2e817ba5849e11b5f246f4c2774c5657fff4f855ae9340ac178e12d3fddba99"
+  },
+  {
+    "path": "packages/icons/svg/close.svg",
+    "bytes": 198,
+    "sha256": "4b20cce76d69e97fa249556bcc527f9bae90dadfb022848df24730b75c8c38bb"
+  },
+  {
+    "path": "packages/icons/svg/code.svg",
+    "bytes": 215,
+    "sha256": "47abf676681e44f563f3eb7b054e4af08ddb12daa5fb62ecc74b335ceb2276ee"
+  },
+  {
+    "path": "packages/icons/svg/copy.svg",
+    "bytes": 207,
+    "sha256": "fa6396f0577971a8ee7e96c8e2e0414d7e454a60481a01e996026b42b0ac5837"
+  },
+  {
+    "path": "packages/icons/svg/download.svg",
+    "bytes": 212,
+    "sha256": "2c977dfb77425a68147d3721ae37eab80286ba3ecc1afec1fa55218987459a02"
+  },
+  {
+    "path": "packages/icons/svg/error.svg",
+    "bytes": 233,
+    "sha256": "9d0cfc7c64a6534bfff22146f0d76be0a2f8ca6ba078fec0d5b7f2b131ea8edd"
+  },
+  {
+    "path": "packages/icons/svg/evidence.svg",
+    "bytes": 221,
+    "sha256": "f5e7ebb97bb24bc319ebe516e048da0ea6eecb6f52d523fca6266fa158deb2c0"
+  },
+  {
+    "path": "packages/icons/svg/external-link.svg",
+    "bytes": 214,
+    "sha256": "28819a9b2fe896c2132afba4528160b68a761f24de9bebfadc2efb31f64e20e0"
+  },
+  {
+    "path": "packages/icons/svg/file.svg",
+    "bytes": 205,
+    "sha256": "e29437517277cab4f13310a1cad782c5e8cf538b59d252200e9cd44f7b8c41ab"
+  },
+  {
+    "path": "packages/icons/svg/folder.svg",
+    "bytes": 198,
+    "sha256": "5c8117bd97f48de82a27f3f8d685a275d72cfed94560b1505e4ff0cc3f0d3ac6"
+  },
+  {
+    "path": "packages/icons/svg/info.svg",
+    "bytes": 231,
+    "sha256": "f6ca1f6c2df47629cdf899aaae628431d9e4c171888b39dab711b295e68d772a"
+  },
+  {
+    "path": "packages/icons/svg/integration.svg",
+    "bytes": 235,
+    "sha256": "07630bf181c1e67dfc43e20da9d86c4f14d5463ce5b18aca0c7a08c5b2fa2cb7"
+  },
+  {
+    "path": "packages/icons/svg/loading.svg",
+    "bytes": 211,
+    "sha256": "94fb70f7cb4f27c565c8b87ecaf55fbf9c6699d609d72db4d989ab6659873634"
+  },
+  {
+    "path": "packages/icons/svg/lock.svg",
+    "bytes": 227,
+    "sha256": "a0a18c22e0068c133fc9d14ab2a661e952fde7720dd76f5c8ca9e4c584f754a6"
+  },
+  {
+    "path": "packages/icons/svg/mail.svg",
+    "bytes": 261,
+    "sha256": "75d538be5e4cb47bad2f8ea6946c56aa293585ff074acacc059e40a111c03e29"
+  },
+  {
+    "path": "packages/icons/svg/moon.svg",
+    "bytes": 215,
+    "sha256": "9c678953c966ea76e9ed0d73f38243d71d37a538a18118fb35e3e227e33f206e"
+  },
+  {
+    "path": "packages/icons/svg/plus.svg",
+    "bytes": 194,
+    "sha256": "dd8cb64e646321dfa65ef9fbe4969905ffea2c72c943509b17d513297a957911"
+  },
+  {
+    "path": "packages/icons/svg/privacy.svg",
+    "bytes": 233,
+    "sha256": "88d556151e72e75cbf4f0574e597f99327971dbf6f60fffb3a83b32d9728c34c"
+  },
+  {
+    "path": "packages/icons/svg/queue.svg",
+    "bytes": 216,
+    "sha256": "4b6611744de02bf322ea1494aef40164cbdbf4c5c15e7d4ce676a3ac864ed811"
+  },
+  {
+    "path": "packages/icons/svg/search.svg",
+    "bytes": 235,
+    "sha256": "d6ca4df4d9515c570f49bba5fbcb3e7373efd9039f920b2e047e9e8365754e53"
+  },
+  {
+    "path": "packages/icons/svg/settings.svg",
+    "bytes": 278,
+    "sha256": "3ac59d696ab7ce5e198c40d385a82984d7c11de0e25a57e5fec8d3268baa2803"
+  },
+  {
+    "path": "packages/icons/svg/sun.svg",
+    "bytes": 281,
+    "sha256": "02caadfe13b1942adc37376a981a476385b7159f29c020eddee36bc56028342e"
+  },
+  {
+    "path": "packages/icons/svg/warning.svg",
+    "bytes": 213,
+    "sha256": "bcead95cba6855b6207975f14f82fd01614148958466a6ba3c9863b310a1dce3"
+  }
+]

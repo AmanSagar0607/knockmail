@@ -1,3 +1,5 @@
+> Current UI authority: [People Search UI specification](PEOPLE_SEARCH_UI.md), implemented in `src/app/brand.css`. Earlier visual proposals below are historical where they differ.
+
 # Component behavior
 
 Reuse src/components/ui primitives. Existing styles must be verified rather than assumed to meet this specification.

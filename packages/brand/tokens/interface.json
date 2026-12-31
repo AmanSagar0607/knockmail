@@ -1,0 +1,74 @@
+{
+  "light": {
+    "background": "#F7F5EF",
+    "foreground": "#24231F",
+    "card": "#FFFEFA",
+    "mutedForeground": "#625F56",
+    "primary": "#2455DF",
+    "primaryForeground": "#FFFFFF",
+    "input": "#8B877B",
+    "ring": "#2455DF"
+  },
+  "dark": {
+    "background": "#1C1C19",
+    "foreground": "#F5F3EC",
+    "card": "#252520",
+    "mutedForeground": "#C0BDB2",
+    "primary": "#99B4FF",
+    "primaryForeground": "#1C1C19",
+    "input": "#858273",
+    "ring": "#99B4FF"
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64
+  ],
+  "font": {
+    "family": "Geist",
+    "body": 14.5,
+    "lineHeight": 1.6,
+    "scale": [
+      13,
+      13.5,
+      14,
+      14.5,
+      16,
+      20
+    ],
+    "display": [
+      40,
+      56
+    ],
+    "section": [
+      28,
+      36
+    ],
+    "page": [
+      28,
+      40
+    ]
+  },
+  "radius": {
+    "control": 8,
+    "panel": 12
+  },
+  "motion": {
+    "fast": 150,
+    "normal": 200
+  },
+  "layout": {
+    "contentMax": 1200,
+    "columns": 12,
+    "gap": 24,
+    "desktopGutter": 32,
+    "mobileGutter": 18,
+    "sectionSpace": 64,
+    "mobileSectionSpace": 48
+  }
+}

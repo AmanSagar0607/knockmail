@@ -9,6 +9,7 @@ import { EmailVerifier } from "./email-verifier";
 import { RetentionOption } from "./retention-option";
 import { waitForDiscoveryJob, type JobProgress, type PartialDiscoveryContact } from "@/lib/discovery-jobs";
 import Link from "next/link";
+import { BrandCharacter } from "./brand-character";
 import { CompanySearch } from "./company-search";
 
 export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, retentionHours = 24, reacherEnabled = false, tinyFishEnabled = false, hasDataEnabled = false, companyEnabled = false, verifierEnabled = false, smtpEnabled = false }: { persistenceEnabled?: boolean; jobsEnabled?: boolean; retentionHours?: number; reacherEnabled?: boolean; tinyFishEnabled?: boolean; hasDataEnabled?: boolean; companyEnabled?: boolean; verifierEnabled?: boolean; smtpEnabled?: boolean }) {
@@ -123,6 +124,8 @@ export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, r
             <Input ref={domainRef} id="finder-domain" name="domain" value={domain} onChange={event => setDomain(event.target.value)} required maxLength={300} autoCapitalize="none" spellCheck={false} autoComplete="off" placeholder="company.com" aria-invalid={error?.field === "domain"} aria-describedby={error?.field === "domain" ? "finder-error" : "finder-domain-help"} />
             <p id="finder-domain-help" className="finder-help">Use the company’s own website. We check public HTTPS pages on this domain.</p>
           </div>}
+          <Button type="submit" className="finder-submit">{pending ? <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" /> : <SearchIcon aria-hidden="true" />}{pending ? "Searching public pages…" : mode === "company" && !domain ? "Confirm company" : "Find email"}{!pending && <ArrowRightIcon aria-hidden="true" />}</Button>
+          <div className="brand-source-options" role="group" aria-labelledby="source-options-title"><h3 id="source-options-title">Search preferences</h3>
           <label className="finder-help"><input type="checkbox" checked={fast} onChange={event => setFast(event.target.checked)} /> Stop after the first published candidate</label>
           <p className="finder-help">Checks company pages for up to five seconds and stops earlier after a candidate. Uncheck for more evidence. Selected search services have their own limits.</p>
           <label className="finder-help"><input type="checkbox" checked={bluesky} onChange={event => setBluesky(event.target.checked)} /> Include Bluesky public profiles</label>
@@ -145,9 +148,10 @@ export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, r
             </label>
             <p id="hasdata-help" className="finder-help">Sends the name and domain to HasData for Google search. Uses one of six shared daily lookups.</p>
           </div>}
+          </div>
           <RetentionOption enabled={persistenceEnabled && !background} checked={remember} onChange={setRemember} hours={retentionHours} />
           {jobsEnabled && <div className="grid gap-1"><label className="finder-help flex min-h-11 items-center gap-2"><input type="checkbox" checked={background} onChange={event => setBackground(event.target.checked)} aria-describedby="background-discovery-help" />Run in background and keep this search for {retentionHours} hours</label><p id="background-discovery-help" className="finder-help">Stores the name, domain, selected sources and results in your account until expiry. Confirm a company domain first. You can cancel or delete it from Saved data.</p></div>}
-          <Button type="submit" className="finder-submit">{pending ? <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" /> : <SearchIcon aria-hidden="true" />}{pending ? "Searching public pages…" : mode === "company" && !domain ? "Confirm company" : "Find email"}{!pending && <ArrowRightIcon aria-hidden="true" />}</Button>
+
         </fieldset>
         {pending && <button type="button" className="finder-cancel" onClick={() => {
           controller.current?.abort(); setPartial([]);
@@ -164,16 +168,17 @@ export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, r
       {pending && progress.length > 0 && <p className="finder-help" role="status">{progress.at(-1)!.provider}: {progress.at(-1)!.state}. <Link href="/discovery-history" className="underline">View saved search</Link></p>}
       {pending && partial.length > 0 && <div className="mt-4 grid gap-3" aria-label="Candidates found so far"><h3>Public candidates found so far</h3>{partial.map(contact => <div key={contact.email} className="min-w-0 border-t border-border py-3"><p className="break-all">{contact.email}</p><p className="finder-help">Preliminary evidence. Identity and mailbox not checked.</p>{contact.evidence.slice(0, 2).map(source => <a key={source.url + source.provider} href={source.url} target="_blank" rel="noopener noreferrer" className="block break-all text-sm underline">{source.url}<span className="sr-only"> (opens in a new tab)</span></a>)}</div>)}</div>}
       {pending ? <div className="finder-empty">
-        <span className="finder-state-icon"><LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" /></span>
+        <BrandCharacter state="working" size={150} />
         <h3>Checking public company pages</h3><p>Looking for the person’s name alongside a published address. This can take up to 35 seconds.</p>
       </div> : !result ? <div className="finder-empty">
-        <span className="finder-state-icon"><SearchIcon aria-hidden="true" /></span><h3>A source for every introduction.</h3>
+        <BrandCharacter state={error ? "error" : "idle"} eager size={180} /><h3>A source for every introduction.</h3>
         <p>Find published contact information and review the evidence before you reach out.</p>
         <ol><li><span>1</span>Enter the person’s full name.</li><li><span>2</span>Confirm the company’s official domain.</li><li><span>3</span>Review the source and check limitations.</li></ol>
       </div> : needsDomain ? <div className="finder-empty finder-clarification"><h3>Let’s confirm the right company.</h3>
         <p>Enter the official domain for <strong>{result.query.companyName}</strong> in the form. Companies with similar names can have different websites.</p>
       </div> : <>
         <p className="finder-query">Results for <strong>{result.query.fullName}</strong> at <strong>{result.query.domain}</strong></p>
+        {result.coverage?.timeBudgetReached && <div className="finder-search-notice" role="note"><strong>The fast search reached its time limit.</strong><p>Turn off “Stop after the first published candidate” and run the search again to check more company content. Additional pages may still have no published match.</p></div>}
         {result.coverage && <p className="finder-help">{result.coverage.incomplete && <strong>Partial search. </strong>}
           {result.coverage.attemptedPages ? `Checked ${result.coverage.checkedPages} of ${result.coverage.attemptedPages} attempted pages.` : result.coverage.stoppedAfterMatch ? "Company crawl stopped after a candidate was found." : result.coverage.timeBudgetReached ? "Company-page time limit reached." : "Company website unavailable."}
         </p>}
@@ -187,7 +192,7 @@ export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, r
             {Object.entries(source.skipped ?? {}).map(([reason, count]) => <div key={reason}>{reason} ({count})</div>)}
             {source.issue && <div>{source.issue}</div>}
           </li>)}</ul>}
-        {result.status === "not_found" ? <div className="finder-empty"><SearchIcon aria-hidden="true" /><h3>{emptyTitle}</h3><p>We could not find the name and a published address together. Private directories and hidden email fields are outside this search. An employee directory may require sign-in.</p><p>Check the spelling or try another confirmed company domain.</p></div> :
+        {result.status === "not_found" ? <div className="finder-empty"><SearchIcon aria-hidden="true" /><h3>{emptyTitle}</h3><p>We could not find the name and a published address together. Private directories and hidden email fields are outside this search. An employee directory may require sign-in.</p><p>Check the spelling and confirm the person’s work-email domain. A company’s information website can use a different domain from its email addresses.</p></div> :
           <div className="finder-result-list">{result.results.map(item => <article key={item.email} className="finder-result">
             <div className="finder-result-labels"><span className="finder-public-label">{item.discoveryMethod === "search_snippet" ? "Search snippet only" : "Publicly found"}</span><span>Mailbox not checked</span></div>
             <div className="finder-address-row"><h3>{item.email.split("@")[0]}<wbr />@{item.email.split("@")[1]}</h3><Button type="button" variant="outline" size="sm" aria-label={`Copy ${item.email}`} onClick={async () => {
@@ -201,7 +206,7 @@ export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, r
               {verifying === item.email && <section aria-label="Check discovered address"><EmailVerifier key={item.email} initialEmail={item.email} smtpEnabled={smtpEnabled} reacherEnabled={reacherEnabled} persistenceEnabled={persistenceEnabled} retentionHours={retentionHours} compact /></section>}</div>}
           </article>)}</div>}
         {(copied || copyError) && <p role="status" className="finder-help">{copyError ? "Clipboard access is unavailable. Select the address to copy it." : "Email address copied."}</p>}
-        <details className="finder-coverage"><summary>Pages checked ({result.sourcesChecked.length})</summary><ul>{result.sourcesChecked.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.url}<span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul></details>
+        <details className="finder-coverage"><summary>Pages checked ({result.sourcesChecked.length})</summary><ul>{result.sourcesChecked.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer"><span>{source.url}</span><ExternalLinkIcon aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul></details>
         <div className="finder-limitations"><h3>What this search confirms</h3><ul>{result.limitations.map(limitation => <li key={limitation}>{limitation}</li>)}</ul></div>
       </>}
     </section>

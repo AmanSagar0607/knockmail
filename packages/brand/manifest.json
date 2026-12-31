@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "product": "KnockMail",
+  "symbol": "folded-k",
+  "viewBox": "0 0 256 256",
+  "characters": [
+    {
+      "id": "find",
+      "name": "Pip",
+      "role": "Published contacts",
+      "color": "#D84630",
+      "body": "M64 70H192Q224 70 224 102V174Q224 206 192 206H64Q32 206 32 174V102Q32 70 64 70Z",
+      "detail": "M43 85L128 149L213 85M43 190L91 145M213 190L165 145"
+    },
+    {
+      "id": "scout",
+      "name": "Dot",
+      "role": "Company discovery",
+      "color": "#E8B533",
+      "body": "M110 40Q128 25 146 40L215 103Q234 122 215 142L146 211Q128 229 110 211L41 142Q22 122 41 103Z",
+      "detail": "M73 96L111 69M181 161L146 195"
+    },
+    {
+      "id": "trace",
+      "name": "Loop",
+      "role": "Source evidence",
+      "color": "#2858B8",
+      "body": "M68 37H190Q208 37 208 55V207L186 197L164 211L142 197L120 211L98 197L76 211L54 197V56Q54 37 68 37Z",
+      "detail": "M78 65H182M78 81H151M79 179H180"
+    },
+    {
+      "id": "check",
+      "name": "Rue",
+      "role": "Mail-routing checks",
+      "color": "#286344",
+      "body": "M178 168L221 208Q231 219 220 231Q210 241 199 230L158 186A79 79 0 1 1 178 168Z",
+      "detail": "M79 66Q128 35 171 73"
+    },
+    {
+      "id": "queue",
+      "name": "Flo",
+      "role": "Saved background jobs",
+      "color": "#784497",
+      "body": "M65 69H194Q217 69 217 92V191Q217 214 194 214H65Q42 214 42 191V92Q42 69 65 69Z",
+      "detail": "M78 89H181M78 190H181"
+    },
+    {
+      "id": "guide",
+      "name": "Milo",
+      "role": "A thoughtful introduction",
+      "color": "#E9DFCB",
+      "body": "M59 103Q59 37 125 37H133Q199 37 199 103V200Q199 218 181 218H77Q59 218 59 200Z",
+      "detail": "M89 77H168M89 86H168"
+    }
+  ],
+  "states": [
+    "idle",
+    "thinking",
+    "working",
+    "analyzing",
+    "searching",
+    "loading",
+    "processing",
+    "confused",
+    "happy",
+    "surprised",
+    "rendering",
+    "waiting",
+    "success",
+    "warning",
+    "error",
+    "sleeping",
+    "celebrating"
+  ],
+  "exports": {
+    "svg": "Editable original vector paths; no embedded rasters",
+    "png": 4096,
+    "webp": 2048,
+    "application": [
+      "ico",
+      "icns"
+    ]
+  },
+  "animation": "CSS transforms; reduced-motion required"
+}

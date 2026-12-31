@@ -1,4 +1,4 @@
-import { MailStack } from "./mail-stack";
+import { BrandCharacter } from "./brand-character";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -14,8 +14,8 @@ export async function AuthPage({ mode, searchParams }: { mode: "login" | "signup
   const signup = mode === "signup";
   return <><SiteHeader /><main id="main" className="auth-main page-container">
     <div className="mail-welcome">
-      <p>Find your next <em>introduction.</em></p>
-      <button type="button" className="mail-opener" aria-label="Open envelope" aria-pressed="false"><MailStack number="K" title={signup ? "Hello!" : "For you."} /></button>
+      <p>A little research.<em>A better hello.</em></p>
+      <BrandCharacter size={340} eager />
     </div>
     <section className="auth-panel" aria-labelledby="auth-heading">
       <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">← Back to KnockMail</Link>
