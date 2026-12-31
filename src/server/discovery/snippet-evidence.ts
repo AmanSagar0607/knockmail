@@ -5,13 +5,13 @@ import { assertPublicUrl } from "../network/public-web";
 import { canonical, emailPattern } from "./extract";
 import { normalizeDomain } from "./schema";
 
-const organic = z.object({ link: z.string().max(2048), snippet: z.string().max(2000) });
+const organic = z.object({ link: z.string().max(2048), snippet: z.string().max(4000) });
 type Hit = { email: string; url: string; excerpt: string; thirdParty?: true };
 
 export function snippetCandidate(raw: unknown, name: string, domain: string,
   options?: { publicSites: true; title?: string }): Hit | undefined {
   const row = organic.safeParse(raw);
-  if (!row.success) return;
+  if (!row.success || (!options?.publicSites && row.data.snippet.length > 2000)) return;
   let url: URL;
   try {
     url = new URL(row.data.link);

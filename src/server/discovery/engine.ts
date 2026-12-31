@@ -1,3 +1,4 @@
+import { searchBluesky } from "./bluesky";
 import { HttpError } from "../http";
 import { ProviderRunner } from "./providers";
 import { assessEvidence } from "./evidence";
@@ -52,8 +53,12 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
     }).catch(() => ({ checked: 0, matches: [], issue: source.label + " is unavailable." })),
   }));
   const results = new Map<string, { email: string; evidence: DiscoveryResponse["results"][number]["evidence"] }>();
-  const profiles = input.publicProfiles ? Promise.all((["GitHub", "GitLab"] as const).map(provider =>
-    runner.run(provider === "GitHub" ? "github" : "gitlab", () => searchProfiles(provider, input.fullName, domain, signal, dependencies?.profileFetch)))) : undefined;
+  const profileTasks = [
+    ...(input.publicProfiles ? (["GitHub", "GitLab"] as const).map(provider =>
+      runner.run(provider === "GitHub" ? "github" : "gitlab", () => searchProfiles(provider, input.fullName, domain, signal, dependencies?.profileFetch))) : []),
+    ...(input.bluesky ? [runner.run("bluesky", () => searchBluesky(input.fullName, domain, signal, dependencies?.profileFetch))] : []),
+  ];
+  const profiles = profileTasks.length ? Promise.all(profileTasks) : undefined;
   dependencies?.onProgress?.({ provider: "website", state: "running" });
   const report = await crawlPublicSite(domain, signal, {
     profileName: input.fullName, crawl4ai: dependencies?.crawl4ai,
@@ -81,7 +86,7 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
       response.profiles.push({ provider: source.provider, checked: source.checked, matched: source.matches.length, skipped: source.skipped, issue: source.issue, status: source.status });
       for (const { email, url, excerpt } of source.matches) {
         const item = results.get(email) ?? { email, evidence: [] };
-        item.evidence.push({ url, excerpt, observedAt: now().toISOString(), provider: source.provider === "GitHub" ? "github" : "gitlab" });
+        item.evidence.push({ url, excerpt, observedAt: now().toISOString(), provider: source.provider === "GitHub" ? "github" : source.provider === "Bluesky" ? "bluesky" : "gitlab", thirdParty: true });
         results.set(email, item);
       }
     }

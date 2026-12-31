@@ -18,6 +18,7 @@ export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, r
   const [partial, setPartial] = useState<PartialDiscoveryContact[]>([]);
   const jobRef = useRef<string | null>(null);
   const [fullName, setFullName] = useState("");
+  const [bluesky, setBluesky] = useState(false);
   const [publicProfiles, setPublicProfiles] = useState(false);
   const [hasData, setHasData] = useState(false);
   const [tinyFish, setTinyFish] = useState(false);
@@ -75,7 +76,7 @@ export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, r
         setVerifying("");
         setResult(undefined); setProgress([]); setPartial([]); jobRef.current = null;
         try {
-          const input = { fullName, ...(remember && persistenceEnabled ? { remember: true, retentionHours } : {}), ...(tinyFish && domain ? { tinyFish: true } : {}), ...(hasData && domain ? { hasData: true } : {}), ...(publicProfiles ? { publicProfiles } : {}), ...(mode === "company" ? { companyName, ...(domain ? { domain } : {}) } : { domain }) };
+          const input = { fullName, ...(remember && persistenceEnabled ? { remember: true, retentionHours } : {}), ...(tinyFish && domain ? { tinyFish: true } : {}), ...(hasData && domain ? { hasData: true } : {}), ...(publicProfiles ? { publicProfiles } : {}), ...(bluesky ? { bluesky: true } : {}), ...(mode === "company" ? { companyName, ...(domain ? { domain } : {}) } : { domain }) };
           const useBackground = background && jobsEnabled && !!domain;
           const response = await fetch(useBackground ? "/api/discovery-jobs" : "/api/email-finder", {
             method: "POST", headers: { "Content-Type": "application/json" },
@@ -121,6 +122,8 @@ export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, r
             <Input ref={domainRef} id="finder-domain" name="domain" value={domain} onChange={event => setDomain(event.target.value)} required maxLength={300} autoCapitalize="none" spellCheck={false} autoComplete="off" placeholder="company.com" aria-invalid={error?.field === "domain"} aria-describedby={error?.field === "domain" ? "finder-error" : "finder-domain-help"} />
             <p id="finder-domain-help" className="finder-help">Use the company’s own website. We check public HTTPS pages on this domain.</p>
           </div>}
+          <label className="finder-help"><input type="checkbox" checked={bluesky} onChange={event => setBluesky(event.target.checked)} /> Include Bluesky public profiles</label>
+          <p className="finder-help">Sends the name to Bluesky public search. Only exact-name profiles with an explicit matching company email in their bio qualify. No API key needed.</p>
           <label className="finder-help"><input type="checkbox" checked={publicProfiles} onChange={event => setPublicProfiles(event.target.checked)} /> Include public developer profiles</label>
           <p className="finder-help">Sends the name to GitHub and GitLab. GitLab may require server configuration. Only public profiles matching the full name and exact email domain qualify.</p>
           {tinyFishEnabled && <div className="grid gap-1">
@@ -189,7 +192,7 @@ export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, r
               catch { setCopyError(true); }
             }}>{copied === item.email ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}{copied === item.email ? "Copied" : "Copy"}</Button></div>
             <dl className="finder-checks"><div><dt>Email syntax</dt><dd>Valid</dd></div><div><dt>Domain mail records</dt><dd>{item.checks.mx === "present" ? "Present" : item.checks.mx === "missing" ? "Not found" : "Unknown"}</dd></div><div><dt>Mailbox</dt><dd>Not checked</dd></div></dl>
-            <div className="finder-evidence"><h4>Public evidence</h4>{item.evidence.map(source => <div key={source.url + (source.provider ?? "page")} className="finder-source"><p>{source.snippet ? source.provider === "tinyfish" ? "TinyFish search snippet - Check the original page" : "Google snippet via HasData - Check the original page" : source.engine === "crawl4ai" ? "Company page - Crawl4AI extraction" : source.engine === "structured_data" ? "Company page - Structured metadata" : source.provider === "github" ? "GitHub public profile" : source.provider === "gitlab" ? "GitLab public profile" : "Public page - Standard extraction"}</p>{source.thirdParty && <p>Third-party source. Current employment and email ownership are unconfirmed.</p>}<a href={source.url} target="_blank" rel="noopener noreferrer">{source.url.replace(/^https:\/\//, "")}<ExternalLinkIcon aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a><blockquote>{source.excerpt}</blockquote><p>Checked <time dateTime={source.observedAt}>{new Date(source.observedAt).toLocaleString()}</time></p></div>)}</div>
+            <div className="finder-evidence"><h4>Public evidence</h4>{item.evidence.map(source => <div key={source.url + (source.provider ?? "page")} className="finder-source"><p>{source.snippet ? source.provider === "tinyfish" ? "TinyFish search snippet - Check the original page" : "Google snippet via HasData - Check the original page" : source.engine === "crawl4ai" ? "Company page - Crawl4AI extraction" : source.engine === "structured_data" ? "Company page - Structured metadata" : source.provider === "bluesky" ? "Bluesky public profile biography" : source.provider === "github" ? "GitHub public profile" : source.provider === "gitlab" ? "GitLab public profile" : "Public page - Standard extraction"}</p>{source.thirdParty && <p>Third-party source. Current employment and email ownership are unconfirmed.</p>}<a href={source.url} target="_blank" rel="noopener noreferrer">{source.url.replace(/^https:\/\//, "")}<ExternalLinkIcon aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a><blockquote>{source.excerpt}</blockquote><p>Checked <time dateTime={source.observedAt}>{new Date(source.observedAt).toLocaleString()}</time></p></div>)}</div>
             {item.assessment && <p className="finder-help">Evidence basis: {item.assessment.basis.replaceAll("_", " ")}. Identity unconfirmed; no accuracy percentage is assigned.</p>}<ul className="finder-result-limits">{item.limitations.map(limitation => <li key={limitation}>{limitation}</li>)}</ul>
             {verifierEnabled && <div className="verifier-discovery-action"><Button type="button" variant="outline" aria-expanded={verifying === item.email} onClick={() => setVerifying(verifying === item.email ? "" : item.email)}>{verifying === item.email ? "Close verification" : "Verify address"}</Button>
               {verifying === item.email && <section aria-label="Check discovered address"><EmailVerifier key={item.email} initialEmail={item.email} smtpEnabled={smtpEnabled} reacherEnabled={reacherEnabled} persistenceEnabled={persistenceEnabled} retentionHours={retentionHours} compact /></section>}</div>}

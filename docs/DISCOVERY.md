@@ -1,5 +1,9 @@
 # Email discovery
 
+## Optional free Bluesky source
+
+The unchecked **Include Bluesky public profiles** option needs no API key. Selecting it sends the full name to Bluesky public actor search, independently of GitHub/GitLab or TinyFish. One request reviews at most ten bios within4.5s and128KB, with no redirects/retries/pagination. Exact normalized profile name and an explicit compatible work address on the confirmed company email domain are required; visibility/moderation-labeled profiles, personal/masked/ambiguous emails are excluded. Results retain profile links/timestamps and a separate Bluesky report; they do not verify identity, current employment or a mailbox. Existing service policy and optional retention apply. Upstream caching/logging may apply. See [source research and adapter policy](research/FREE_PUBLIC_SOURCES.md).
+
 ## Optional TinyFish search source
 
 Set `TINYFISH_API_KEY` on the server to a dedicated Hobby/free-plan key, then restart. The finder shows an unchecked **Include TinyFish search snippets** option only when a key is configured. Without a key or explicit selection, no TinyFish request runs. The existing Crawlee schedule, guarded company-page transport and optional Crawl4AI extraction continue independently. No new dependency is required.

@@ -265,3 +265,21 @@ test("prevents repeated submits and supports cancellation and field errors", asy
   await expect(page.getByLabel("Official company domain", { exact: true })).toBeFocused();
   await expect(page.getByLabel("Official company domain", { exact: true })).toHaveAccessibleDescription("Enter an official domain.");
 });
+
+
+test("keeps Bluesky separately opt-in and labels public bio evidence", async ({ page }) => {
+  let selected = false;
+  await page.route("**/api/email-finder", route => {
+    selected = route.request().postDataJSON().bluesky === true;
+    return route.fulfill({ json: { ...found, profiles: [{ provider: "Bluesky", status: "checked", checked: 1, matched: 1 }],
+      results: found.results.map(item => ({ ...item, evidence: [{ url: "https://bsky.app/profile/alex.bsky.social", observedAt: found.checkedAt, excerpt: "Alex Morgan: alex.morgan@example.org", provider: "bluesky", thirdParty: true }] })) } });
+  });
+  await page.goto("/email-finder");
+  const checkbox = page.getByLabel("Include Bluesky public profiles");
+  await expect(checkbox).not.toBeChecked();
+  await checkbox.check();
+  await fillSearch(page);
+  await page.getByRole("button", { name: "Find email", exact: true }).click();
+  await expect(page.getByText("Bluesky public profile biography", { exact: true })).toBeVisible();
+  expect(selected).toBe(true);
+});

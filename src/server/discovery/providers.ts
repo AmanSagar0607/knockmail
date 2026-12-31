@@ -5,6 +5,7 @@ export const providerPolicies = {
   website: { label: "Company website", source: "official_pages", retryLimit: 0, retention: "memory" },
   tinyfish: { label: "TinyFish", source: "public_search_snippets", retryLimit: 0, retention: "memory" },
   hasdata: { label: "HasData", source: "company_search_snippets", retryLimit: 0, retention: "memory" },
+  bluesky: { label: "Bluesky", source: "public_profile_api", retryLimit: 0, retention: "memory" },
   github: { label: "GitHub", source: "public_profile_api", retryLimit: 0, retention: "memory" },
   gitlab: { label: "GitLab", source: "public_profile_api", retryLimit: 0, retention: "memory" },
 } as const;

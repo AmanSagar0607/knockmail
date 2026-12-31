@@ -3,7 +3,7 @@ export type CompanyLookup = {
   candidates: { name: string; description: string; domain: string; source: string }[];
 };
 export type MxStatus = "present" | "missing" | "unknown";
-export type DiscoveryEvidence = { url: string; observedAt: string; excerpt: string; snippet?: boolean; thirdParty?: boolean; provider?: "hasdata" | "tinyfish" | "github" | "gitlab"; engine?: "crawl4ai" | "structured_data" };
+export type DiscoveryEvidence = { url: string; observedAt: string; excerpt: string; snippet?: boolean; thirdParty?: boolean; provider?: "hasdata" | "tinyfish" | "github" | "gitlab" | "bluesky"; engine?: "crawl4ai" | "structured_data" };
 export type DiscoveryResult = {
   assessment?: { basis: string; sourceHosts: number; identity: "unconfirmed"; probability: "not_calibrated"; detail: string };
   email: string;
