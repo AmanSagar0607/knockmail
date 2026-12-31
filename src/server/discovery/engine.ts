@@ -72,7 +72,7 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
   }))) : undefined;
   dependencies?.onProgress?.({ provider: "website", state: "running" });
   const report = await crawlPublicSite(domain, siteSignal, {
-    stopWhen: input.fast ? () => publishedCandidate : undefined,
+    stopWhen: input.fast ? () => publishedCandidate : undefined, timeBudgetMs: input.fast ? 5000 : undefined,
     profileName: input.fullName, crawl4ai: dependencies?.crawl4ai,
     fallbackOnFailure: true, allowEmptyReport: !!profiles || snippets.length > 0, pageLimit: 5, depthLimit: 2, transport: dependencies?.transport, now,
     visit: page => {
@@ -84,7 +84,7 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
         results.set(email, result);
       }
       if (extracted.contacts.length) {
-        publishedCandidate = true;
+        foundCandidate();
         dependencies?.onPartial?.([...results.values()].slice(0, 5));
       }
       return { links: extracted.links, preferred: extracted.preferred };
@@ -131,7 +131,7 @@ export async function runDiscovery(input: DiscoveryInput, signal: AbortSignal, d
   }
   response.sourcesChecked = report.sourcesChecked;
   response.coverage = {
-    stoppedAfterMatch: report.stoppedAfterMatch,
+    stoppedAfterMatch: report.stoppedAfterMatch, timeBudgetReached: report.timeBudgetReached,
     checkedPages: report.sourcesChecked.length, attemptedPages: report.attemptedPages,
     skippedPages: report.skippedPages, pageLimit: report.pageLimit, incomplete: report.incomplete || !!response.hasData?.issue || !!response.tinyFish?.issue || !!response.profiles?.some(source => source.status !== "checked"),
   };

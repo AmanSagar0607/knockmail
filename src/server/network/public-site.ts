@@ -7,12 +7,15 @@ import { HttpError } from "../http";
 import { assertPublicUrl, CRAWLER_AGENT, createPublicTransport, PublicWebError, type PublicTransport } from "./public-web";
 
 export type SitePage = { url: string; body: string; observedAt: string; blocks?: MarkdownBlock[]; engine?: "crawl4ai" };
-export async function crawlPublicSite(domain: string, signal: AbortSignal, options: {
-  pageLimit: number; depthLimit: number; stopWhen?: () => boolean;
+export async function crawlPublicSite(domain: string, parentSignal: AbortSignal, options: {
+  pageLimit: number; depthLimit: number; stopWhen?: () => boolean; timeBudgetMs?: number;
   crawl4ai?: boolean; profileName?: string;
   visit: (page: SitePage) => { links: string[]; preferred?: string };
   transport?: PublicTransport; now?: () => Date; fallbackOnFailure?: boolean; allowEmptyReport?: boolean;
 }) {
+  const deadline = options.timeBudgetMs === undefined ? undefined : AbortSignal.timeout(Math.max(50, Math.min(35000, options.timeBudgetMs)));
+  const signal = deadline ? AbortSignal.any([parentSignal, deadline]) : parentSignal;
+  const budgetExpired = () => !!deadline?.aborted && !parentSignal.aborted;
   const pageLimit = Math.max(1, Math.min(8, options.pageLimit));
   const depthLimit = Math.max(0, Math.min(2, options.depthLimit));
   const network = options.transport ? undefined : createPublicTransport(domain);
@@ -31,6 +34,34 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
   const sourcesChecked: { url: string; observedAt: string }[] = [];
   const limitations = new Set<string>();
   const pending: { block: MarkdownBlock; url: string; observedAt: string }[] = [];
+  let fullPagesScheduled = 0, pipelineFailed = false, pipelineProcessed = false;
+  let pipeline = Promise.resolve();
+  const convert = async (items: typeof pending) => {
+    if (signal.aborted || options.stopWhen?.()) return;
+    const lines = await renderBlocks(items.map(item => item.block), signal);
+    if (signal.aborted || options.stopWhen?.()) return;
+    pipelineProcessed = true;
+    for (const [index, line] of lines.entries()) {
+      if (!line) continue;
+      const { url, observedAt } = items[index];
+      const sections = line.split(/\n(?=#{1,6} )/);
+      const paragraphs = (sections.length > 1 ? sections : line.split(/\n\s*\n/)).filter(part => part.length <= 700);
+      for (const paragraph of paragraphs) {
+        if (options.stopWhen?.()) break;
+        const heading = paragraph.match(/^#{1,6}\s+([^\n]+)/)?.[1];
+        if (heading && options.profileName && heading !== "Contact card" &&
+            !heading.normalize("NFKC").toLowerCase().includes(options.profileName.normalize("NFKC").toLowerCase())) continue;
+        const safe = paragraph.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+        options.visit({ url, observedAt, engine: "crawl4ai", body: "<p>" + safe + "</p>" });
+      }
+    }
+  };
+  const schedule = (item: typeof pending[number]) => {
+    // At most one active conversion per search; share the existing bounded Python worker.
+    pipeline = pipeline.then(async () => { if (!pipelineFailed) await convert([item]); }).catch(() => {
+      if (!signal.aborted && !options.stopWhen?.()) pipelineFailed = true;
+    });
+  };
   let mapped = false;
   let nonPublicDns = false;
   const started = performance.now();
@@ -119,8 +150,10 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
           const blocks: MarkdownBlock[] | undefined = options.crawl4ai ? [] : undefined;
           const extracted = options.visit({ url: page.url, body: page.body, observedAt, blocks });
           if (options.stopWhen?.()) break;
-          if (options.crawl4ai && pending.filter(item => item.block.fullPage).length < 5 && Buffer.byteLength(page.body) <= 1048576) {
-            pending.push({ block: { html: page.body, visible: "", fullPage: true }, url: page.url, observedAt });
+          if (options.crawl4ai && fullPagesScheduled < 5 && Buffer.byteLength(page.body) <= 1048576) {
+            fullPagesScheduled++;
+            const item = { block: { html: page.body, visible: "", fullPage: true }, url: page.url, observedAt };
+            if (deadline) schedule(item); else pending.push(item);
           }
           // A detached fragment can lose the staff heading that identifies its owner.
           // Named searches use the full-page sections, not unscoped fragments.
@@ -182,7 +215,7 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
       }
     } catch (error) {
       if (error instanceof PublicWebError && error.reason === "non_public_dns") nonPublicDns = true;
-      if (!successful) skipPage(options.stopWhen?.() ? "Stopped after match" : error instanceof PublicWebError && error.code === "blocked" ? "Access restricted"
+      if (!successful) skipPage(options.stopWhen?.() ? "Stopped after match" : budgetExpired() ? "Fast time budget reached" : error instanceof PublicWebError && error.code === "blocked" ? "Access restricted"
         : signal.aborted ? "Search stopped" : "Request failed");
       if (!options.stopWhen?.()) failed = true;
       if (error instanceof PublicWebError && error.code === "blocked") limitations.add("Some pages could not be accessed under public-network or robots.txt restrictions.");
@@ -194,27 +227,14 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
     }
     if (networkBudgetReached) break;
   }
-  if (signal.aborted && !sourcesChecked.length && !options.stopWhen?.()) throw new HttpError(408, "The search timed out. Try again later.");
-  if (!options.allowEmptyReport && !sourcesChecked.length && failed && !options.stopWhen?.()) throw new HttpError(503, nonPublicDns
+  await pipeline;
+  if (signal.aborted && !sourcesChecked.length && !options.stopWhen?.() && !budgetExpired()) throw new HttpError(408, "The search timed out. Try again later.");
+  if (!options.allowEmptyReport && !sourcesChecked.length && failed && !options.stopWhen?.() && !budgetExpired()) throw new HttpError(503, nonPublicDns
     ? "The company domain resolved to a non-public network address. Public discovery is unavailable."
     : "Public company pages could not be checked. Check the official domain or try again later.");
   if (pending.length && !signal.aborted && !options.stopWhen?.()) {
     try {
-      const lines = await renderBlocks(pending.map(item => item.block), signal);
-      for (const [index, line] of lines.entries()) {
-        if (!line) continue;
-        const { url, observedAt } = pending[index];
-        const sections = line.split(/\n(?=#{1,6} )/);
-        const paragraphs = (sections.length > 1 ? sections : line.split(/\n\s*\n/)).filter(part => part.length <= 700);
-        for (const paragraph of paragraphs) {
-          const heading = paragraph.match(/^#{1,6}\s+([^\n]+)/)?.[1];
-          if (heading && options.profileName && heading !== "Contact card" &&
-              !heading.normalize("NFKC").toLowerCase().includes(options.profileName.normalize("NFKC").toLowerCase())) continue;
-          const safe = paragraph.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-          options.visit({ url, observedAt, engine: "crawl4ai", body: "<p>" + safe + "</p>" });
-        }
-      }
-      limitations.add("Crawl4AI processed eligible page content. Evidence identifies any additional matches.");
+      await convert(pending);
     } catch {
       if (!options.stopWhen?.()) {
         failed = true;
@@ -222,6 +242,10 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
       }
     }
   }
+  if (pipelineProcessed) limitations.add("Crawl4AI processed eligible page content. Evidence identifies any additional matches.");
+  if (pipelineFailed) { failed = true; limitations.add("Local Markdown extraction was unavailable. Standard page results are included."); }
+  const timeBudgetReached = budgetExpired() && !options.stopWhen?.();
+  if (timeBudgetReached) limitations.add("The fast company-page time budget was reached. This is a partial search; turn off fast mode to check more pages and content.");
   const stoppedAfterMatch = !!options.stopWhen?.();
   if (stoppedAfterMatch) limitations.add("Fast search stopped the company crawl after a published candidate was found. Other pages and additional evidence were not checked.");
   const pageLimitReached = attemptedPages >= pageLimit && queue.length > 0;
@@ -229,5 +253,5 @@ export async function crawlPublicSite(domain: string, signal: AbortSignal, optio
   if (failed || signal.aborted && !stoppedAfterMatch) limitations.add("Some pages were unavailable or could not be checked within the search limits.");
   if (pageLimitReached) limitations.add(`The ${pageLimit === 5 ? "five" : pageLimit === 8 ? "eight" : pageLimit}-page search limit was reached. Other public pages may contain additional information.`);
   if (networkBudgetReached) limitations.add("The total network-request budget was reached.");
-  return { stoppedAfterMatch, skippedPages, sourcesChecked, attemptedPages, pageLimit, limitations: [...limitations], incomplete: stoppedAfterMatch || failed || signal.aborted || pageLimitReached || networkBudgetReached || extractionTimeReserved };
+  return { timeBudgetReached, stoppedAfterMatch, skippedPages, sourcesChecked, attemptedPages, pageLimit, limitations: [...limitations], incomplete: timeBudgetReached || stoppedAfterMatch || failed || signal.aborted || pageLimitReached || networkBudgetReached || extractionTimeReserved };
 }

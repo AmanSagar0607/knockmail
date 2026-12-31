@@ -124,7 +124,7 @@ export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, r
             <p id="finder-domain-help" className="finder-help">Use the company’s own website. We check public HTTPS pages on this domain.</p>
           </div>}
           <label className="finder-help"><input type="checkbox" checked={fast} onChange={event => setFast(event.target.checked)} /> Stop after the first published candidate</label>
-          <p className="finder-help">Faster results with less coverage. Stops the remaining company crawl after a match; uncheck to keep checking for more evidence.</p>
+          <p className="finder-help">Checks company pages for up to five seconds and stops earlier after a candidate. Uncheck for more evidence. Selected search services have their own limits.</p>
           <label className="finder-help"><input type="checkbox" checked={bluesky} onChange={event => setBluesky(event.target.checked)} /> Include Bluesky public profiles</label>
           <p className="finder-help">Sends the name to Bluesky public search. Only exact-name profiles with an explicit matching company email in their bio qualify. No API key needed.</p>
           <label className="finder-help"><input type="checkbox" checked={publicProfiles} onChange={event => setPublicProfiles(event.target.checked)} /> Include public developer profiles</label>
@@ -175,7 +175,7 @@ export function EmailFinder({ persistenceEnabled = false, jobsEnabled = false, r
       </div> : <>
         <p className="finder-query">Results for <strong>{result.query.fullName}</strong> at <strong>{result.query.domain}</strong></p>
         {result.coverage && <p className="finder-help">{result.coverage.incomplete && <strong>Partial search. </strong>}
-          {result.coverage.attemptedPages ? `Checked ${result.coverage.checkedPages} of ${result.coverage.attemptedPages} attempted pages.` : result.coverage.stoppedAfterMatch ? "Company crawl stopped after a candidate was found." : "Company website unavailable."}
+          {result.coverage.attemptedPages ? `Checked ${result.coverage.checkedPages} of ${result.coverage.attemptedPages} attempted pages.` : result.coverage.stoppedAfterMatch ? "Company crawl stopped after a candidate was found." : result.coverage.timeBudgetReached ? "Company-page time limit reached." : "Company website unavailable."}
         </p>}
         {Object.entries(result.coverage?.skippedPages ?? {}).map(([reason, count]) =>
           <p key={reason} className="finder-help">{reason} ({count})</p>)}
