@@ -36,7 +36,7 @@ export async function importDump(store: SearchIndexStore, file: string, rows: nu
         if (wikidataId.safeParse(item?.id).success && typeof item.labels?.en?.value === "string") labelRows.push([item.id!, item.labels.en.value.slice(0, 250)]);
       }
       labelOffset += length;
-      if (++scannedRows === 500) { flushLabels(false); scannedRows = 0; }
+      if (++scannedRows === 2000) { flushLabels(false); scannedRows = 0; }
     };
     if (labelOffset < info.size) {
       for await (const chunk of createReadStream(file, { start: labelOffset, signal })) {

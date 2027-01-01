@@ -5,11 +5,18 @@ import { join } from "node:path";
 import { importDump } from "../src/server/search/dump";
 import { SearchIndexStore } from "../src/server/search/store";
 import { webLeads } from "../src/server/search/truememory";
+import { professionalReferenceIds } from "../src/server/search/wikidata";
 
 it("keeps untrusted web leads separate, unwraps DDG, and drops unsafe or duplicate links", () => {
   const hit = { title: "Fixture", snippet: "example" };
   expect(webLeads(["//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.org", "https://example.org/#same", "javascript:alert(1)", "https://127.0.0.1", "https://me@example.org"].map(url => ({ ...hit, url }))))
     .toEqual([{ ...hit, url: "https://example.org/" }]);
+});
+
+it("only resolves professional labels for human entities", () => {
+  const claim = (id: string) => ({ mainsnak: { datavalue: { value: { id } } } });
+  expect(professionalReferenceIds({ claims: { P31: [claim("Q5")], P106: [claim("Q81096")] } })).toEqual(["Q81096"]);
+  expect(professionalReferenceIds({ claims: { P31: [claim("Q4830453")], P106: [claim("Q81096")] } })).toEqual([]);
 });
 
 it("resumes UTF-8 snapshots atomically and respects suppression, quotas and cancellation", async () => {
@@ -104,10 +111,15 @@ it("continues a partially built label index after cancellation", async () => {
   const dir = mkdtempSync(join(tmpdir(), "km-label-resume-")), file = join(dir, "slice.jsonl");
   const store = new SearchIndexStore(":memory:");
   try {
-    const filler = Array.from({ length: 1200 }, (_, i) => JSON.stringify({ id: `Q${10000 + i}`, labels: { en: { value: `Fixture ${i}` } } }));
+    const filler = Array.from({ length: 4500 }, (_, i) => JSON.stringify({ id: `Q${10000 + i}`, labels: { en: { value: `Fixture ${i}` } } }));
     writeFileSync(file, filler.join("\n"));
-    let checks = 0;
-    await expect(importDump(store, file, 1, 1000000, new AbortController().signal, () => ++checks < 3)).rejects.toThrow(/paused/);
-    expect((await importDump(store, file, 2000, 1000000, new AbortController().signal)).complete).toBe(true);
+    const controller = new AbortController(), commit = store.commitLabels.bind(store);
+    store.commitLabels = (...args) => { commit(...args); controller.abort(); };
+    await expect(importDump(store, file, 1, 1000000, controller.signal)).rejects.toThrow();
+    store.commitLabels = commit;
+    const resumed = await importDump(store, file, 5000, 1000000, new AbortController().signal);
+    expect(resumed.complete).toBe(true);
+    expect(resumed.labelBytesScanned).toBeGreaterThan(0);
+    expect(resumed.labelBytesScanned).toBeLessThan(Buffer.byteLength(filler.join("\n")));
   } finally { store.close(); unlinkSync(file); rmdirSync(dir); }
 });

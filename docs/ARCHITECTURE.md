@@ -1,5 +1,7 @@
 # Architecture
 
+2027-01-01 importer check: label batches increased to 2,000 rows and reference lookups restricted to directly classified humans. Fresh isolated 7,000-row real Wikidata slice indexed 1,309 entities (1,240 people, 69 organizations); split resume reused labels with zero scanned label bytes. Baseline and optimized entity documents matched. Resolved occupations 64, employers 9, company domains 62. Search timings and single-run comparison limits are in docs/SEARCH_BACKEND.md. See [benchmark details](SEARCH_BACKEND.md).
+
 100k real benchmark: statement reuse added for importer label lookup and per-batch writes. Official 2026-12-29 Wikidata 1.5 GiB compressed prefix, 633,307 reduced real rows. Fresh isolated SQLite imported 62,474 records from first 200,000 rows in 56.51 s including label scan, then 49,147 from the next 200,000 in 19.31 s with labels reused and zero label bytes scanned. Total 111,621 entities, 106,487 people and 5,134 organizations. Resolved roles 11,713, employers 2,161, company domains 3,862. Search timings, limitations and procedure are in docs/SEARCH_BACKEND.md. See [benchmark and operation](SEARCH_BACKEND.md).
 
 Label scans now checkpoint into the search database and are reused for the same immutable snapshot. A fresh isolated real Wikidata prefix indexed 17,059 entities from 50,718 rows; the resumed run scanned zero label bytes. Cache entries expire after 30 days. See [search backend](SEARCH_BACKEND.md).

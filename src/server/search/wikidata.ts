@@ -11,7 +11,10 @@ export class WikidataSourceError extends Error { constructor(public retryAfter =
 const usable = (entity: Entity, property: string) => (entity.claims?.[property] ?? []).filter(claim => claim.rank !== "deprecated" && claim.mainsnak?.datavalue);
 function itemId(value: unknown) { return value && typeof value === "object" && "id" in value && /^Q[1-9]\d*$/.test(String(value.id)) ? String(value.id) : undefined; }
 function ids(entity: Entity, property: string) { return usable(entity, property).flatMap(claim => { const id = itemId(claim.mainsnak?.datavalue?.value); return id ? [id] : []; }); }
-export function professionalReferenceIds(entity: Entity) { return [...new Set([...ids(entity, "P106").slice(0, 10), ...ids(entity, "P108").slice(0, 10)])]; }
+export function professionalReferenceIds(entity: Entity) {
+  if (!ids(entity, "P31").includes("Q5")) return [];
+  return [...new Set([...ids(entity, "P106").slice(0, 10), ...ids(entity, "P108").slice(0, 10)])];
+}
 function qualifier(claim: Claim, property: string) {
   const value = claim.qualifiers?.[property]?.[0]?.datavalue?.value;
   return value && typeof value === "object" && "time" in value && typeof value.time === "string" ? value.time.slice(0, 50) : undefined;
